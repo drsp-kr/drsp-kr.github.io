@@ -27,6 +27,8 @@ if (!themeColor) throw new Error('tokens.css: no --paper colour for theme-color'
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {/* Google Search Console ownership (public token, not a secret) */}
+    <meta name="google-site-verification" content="OXWObtZNzhSa5XIRZw8w09YwMlPBzp6m_5qR4BGgvf8" />
     {!errorPage && <link rel="canonical" href={canonical} />}
     {/* page-specific metadata: Scholar and Dublin Core tags, JSON-LD (DESIGN.md, Search and scholarly metadata) */}
     <slot name="head" />
