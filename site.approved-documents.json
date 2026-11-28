@@ -1,0 +1,13 @@
+{
+  "about": "Documents the author has decided to publish in full (path under public/, its SHA-256 and a neutral reason). Their text is exempt from the generic patterns only; private values count unless an entry lists the value kind under acknowledged. Checked by scripts/check-dist.mjs and scripts/check-repo.mjs.",
+  "documents": [
+    {
+      "path": "public/research/dissertation/park-2026-justice-that-does-not-travel.pdf",
+      "sha256": "4a3820238badca5f21d4cc31a68e8b895514be78cfe5438f8ae0a856fffe2a5e",
+      "reason": "Doctoral dissertation, published in full by the author's decision (2026-11-28)",
+      "acknowledged": [
+        "private-terms"
+      ]
+    }
+  ]
+}

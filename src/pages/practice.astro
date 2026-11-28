@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import DataTable from '../components/DataTable.astro';
+import ExperienceEntry from '../components/ExperienceEntry.astro';
+import Masthead from '../components/Masthead.astro';
+import ProgrammeFigures from '../components/ProgrammeFigures.astro';
+import Section from '../components/Section.astro';
+import { compiledContent } from '../content/prose/practice.md';
+import { figures } from '../data/figures';
+import { cv, honourRows, pairRows, practiceEntries, programmeAwards } from '../lib/cv';
+import { HONOUR_COLUMNS } from '../lib/table';
+
+const entries = practiceEntries();
+const awardRows = honourRows(programmeAwards());
+const skillRows = pairRows(cv.skills);
+
+/* The figures band follows the paragraph it restates (the account of the
+   KOICA-funded programme, which holds the first two figures), so the
+   Overview is rendered in two parts; its wording is untouched. */
+const paras = (await compiledContent()).split(/(?<=<\/p>)\s*/).filter(Boolean);
+const at = paras.findIndex((p) => figures.slice(0, 2).every((f) => p.includes(f.figure + (f.unit ?? ''))));
+if (at < 0) throw new Error('practice.md: no paragraph holds the first two programme figures');
+const before = paras.slice(0, at + 1).join('\n');
+const after = paras.slice(at + 1).join('\n');
+---
+
+<Base
+  title="Practice: disability inclusion in Uganda | Sinmyung Park, PhD"
+  description="Sinmyung Park's development practice: Head of Programme at IDI Uganda, a KOICA-funded disability-inclusion programme, and earlier work in diplomacy."
+>
+  <Masthead
+    refLine={['Sinmyung Park, PhD', 'Practice']}
+    title="Practice"
+    desc="Programme leadership and disability inclusion in Uganda; earlier, diplomacy in Myanmar."
+  />
+
+  <div class="wrap">
+    <Section headingId="overview-h" label="Overview" indent>
+      <div class="prose" set:html={before} />
+    </Section>
+  </div>
+
+  <ProgrammeFigures />
+
+  <div class="wrap">
+    {
+      after && (
+        <section class="sec sec--cont" aria-labelledby="overview-cont-h">
+          <h2 id="overview-cont-h" class="visually-hidden">Overview, continued</h2>
+          <div class="sec__body indent">
+            <div class="prose" set:html={after} />
+          </div>
+        </section>
+      )
+    }
+    <Section headingId="awards-h" label="Recognition">
+      <DataTable
+        caption="Honours for the KOICA-funded programme, newest first"
+        columns={HONOUR_COLUMNS}
+        rows={awardRows}
+      />
+    </Section>
+
+    <Section headingId="experience-h" label="Experience" more={{ href: '/cv/', text: 'The full CV' }}>
+      <ol class="entries">
+        {entries.map((e) => <ExperienceEntry entry={e} detail="all" />)}
+      </ol>
+    </Section>
+
+    <Section headingId="skills-h" label="Skills">
+      <DataTable caption="Skills" columns={[{ label: 'Area' }, { label: 'Detail' }]} rows={skillRows} />
+    </Section>
+  </div>
+</Base>
+
+<style>
+  /* the rest of the Overview, after the figures band: a continuation, so a
+     shorter gap than a new section and no title of its own */
+  .wrap > .sec--cont {
+    padding-top: 64px;
+  }
+
+  @media (max-width: 720px) {
+    .wrap > .sec--cont {
+      padding-top: 48px;
+    }
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+/*
+  The page GitHub Pages serves for an address that does not exist: the inner
+  masthead and a way back. Not in the sitemap (sitemap.xml.ts leaves 404 out);
+  noindex.
+*/
+import Base from '../layouts/Base.astro';
+import Masthead from '../components/Masthead.astro';
+import Section from '../components/Section.astro';
+---
+
+<Base title="Page not found | Sinmyung Park, PhD" description="This address has no page on the website of Sinmyung Park, PhD.">
+  <Fragment slot="head">
+    <meta name="robots" content="noindex" />
+  </Fragment>
+  <Masthead refLine={['Sinmyung Park, PhD', 'Not found']} title="Page not found" desc="There is no page at this address. It may have moved, or a post may have been taken down." />
+
+  <div class="wrap">
+    <Section headingId="next-h" label="Where to go" indent>
+      <p class="actions">
+        <a class="btn btn--solid" href="/">Home</a>
+        <a class="btn" href="/writing/">Writing</a>
+        <a class="btn" href="/cv/">CV</a>
+      </p>
+    </Section>
+  </div>
+</Base>

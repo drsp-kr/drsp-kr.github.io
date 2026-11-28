@@ -1,0 +1,61 @@
+---
+/* Email, LinkedIn, then the scholarly profiles that are set in src/data/links.ts (rel="me"). */
+import { LINKEDIN, profiles } from '../data/links';
+import { setLinks } from '../lib/scholar';
+
+const email = 'dr.sinmyung.park@gmail.com';
+const links = setLinks([LINKEDIN, profiles.orcid, profiles.googleScholar, profiles.researchGate]);
+---
+
+<footer class="foot dark">
+  <div class="wrap foot__in">
+    <p>&copy; 2026 Sinmyung Park</p>
+    <ul class="foot__links">
+      <li><a href={`mailto:${email}`}>{email}</a></li>
+      {links.map((l) => <li><a href={l.url} rel="me" aria-label={l.label}>{l.text}</a></li>)}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  /* A dark band (--foot-bg: the darkest ground, a step below the page),
+     Open Sans 13px. Its top rule is the strong dark-ground rule, so it stays
+     apart from the contact band above it on home, which shares its ground. */
+  .foot {
+    background: var(--foot-bg);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .foot__in {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 24px;
+    flex-wrap: wrap;
+    padding-top: 28px;
+    padding-bottom: 28px;
+    font-size: 0.8125rem;
+    line-height: 1.5rem;
+    color: var(--ink-2);
+  }
+
+  .foot__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+
+  .foot__links a {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 720px) {
+    .foot__in {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .foot__links {
+      flex-direction: column;
+    }
+  }
+</style>

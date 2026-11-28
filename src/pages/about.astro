@@ -1,0 +1,148 @@
+---
+import Base from '../layouts/Base.astro';
+import Entry from '../components/Entry.astro';
+import Masthead from '../components/Masthead.astro';
+import Section from '../components/Section.astro';
+import { Content as Prose } from '../content/prose/about.md';
+import { timeline, wordRanges } from '../lib/cv';
+
+const items = timeline();
+---
+
+<Base
+  title="About Sinmyung Park, PhD | Human rights, diplomacy and development"
+  description="Sinmyung Park: the course of a career in human rights, diplomacy, doctoral research and disability-inclusive development, from Geneva and Myanmar to Uganda."
+>
+  <Masthead
+    refLine={['Sinmyung Park, PhD', 'About']}
+    title="About"
+    desc="Practice and research in human rights and disability-inclusive development."
+  />
+
+  <div class="wrap">
+    <Section headingId="profile-h" label="Profile" indent>
+      <div class="prose"><Prose /></div>
+    </Section>
+
+    <Section headingId="timeline-h" label="Timeline" more={{ href: '/cv/', text: 'The full CV' }}>
+      <ol class="entries timeline">
+        {items.map((t) => <Entry title={t.title} org={wordRanges(t.org)} range={t.range} minor />)}
+      </ol>
+    </Section>
+  </div>
+</Base>
+
+<style>
+  /*
+    Timeline (DESIGN.md, Motion): a hairline in the gap between the date
+    column and the entries, with a small square marker at each entry's title.
+    Ink on the page ground (brass is for dark grounds only).
+    Decoration only; static without JavaScript or with reduced motion.
+    With motion: where scroll-driven animations exist, the line grows with
+    the reader's scroll (its tip --timeline-tip above the bottom of the
+    window, a point the end of the list can always reach) and each marker
+    pops in as the tip passes it; elsewhere motion.ts draws it once on
+    entering. A hovered row keeps only its tint: the timeline's markers are
+    its marks, so the row marker is off here.
+  */
+  .timeline {
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--label-w) + var(--gap) / 2);
+    top: 11px;
+    bottom: 16px;
+    width: 1px;
+    background: var(--rule-strong);
+    transform-origin: 50% 0;
+  }
+
+  .timeline > :global(li) {
+    position: relative;
+  }
+
+  .timeline > :global(li)::before {
+    content: none;
+  }
+
+  .timeline > :global(li)::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--label-w) + var(--gap) / 2 - 3px);
+    top: 35px;
+    width: 7px;
+    height: 7px;
+    background: var(--marker);
+  }
+
+  .timeline > :global(li:first-child)::after {
+    top: 11px;
+  }
+
+  @media (max-width: 720px) {
+    .timeline::before,
+    .timeline > :global(li)::after {
+      display: none;
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      :global(.js) .timeline {
+        view-timeline: --timeline block;
+        view-timeline-inset: calc(100% - var(--timeline-tip)) var(--timeline-tip);
+      }
+
+      :global(.js) .timeline::before {
+        animation: timeline-draw linear both;
+      }
+
+      :global(.js) .timeline > :global(li)::after {
+        animation: timeline-pop linear both;
+      }
+
+      /* timelines in rules of their own: the minifier would fold them into
+         the shorthands above, which browsers reject */
+      :global(html.js) .timeline::before {
+        animation-timeline: --timeline;
+      }
+
+      :global(html.js) .timeline > :global(li)::after {
+        animation-timeline: view(block calc(100% - var(--timeline-tip)) var(--timeline-tip));
+      }
+    }
+
+    /* fallback, one-time draw: motion.ts sets .pending and --t (0 to 1) */
+    :global(.js) .timeline::before {
+      transition: transform var(--dur-3) var(--ease);
+    }
+
+    :global(.js) .timeline > :global(li)::after {
+      transition: transform var(--dur-2) var(--ease-pop) calc(var(--t, 0) * var(--dur-3));
+    }
+
+    :global(.js) .timeline:global(.pending)::before {
+      transform: scaleY(0);
+    }
+
+    :global(.js) .timeline:global(.pending) > :global(li)::after {
+      transform: scale(0);
+    }
+  }
+
+  @keyframes timeline-draw {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes timeline-pop {
+    from {
+      transform: scale(0);
+      animation-timing-function: var(--ease-pop);
+    }
+  }
+</style>

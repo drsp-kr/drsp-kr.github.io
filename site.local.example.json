@@ -1,0 +1,12 @@
+{
+  "cvSource": "/path/to/the/folder/with/cv_data.py",
+  "postsDir": "/path/to/the/notes/posts/folder",
+  "attachDir": "/path/to/the/notes/attachments/folder",
+  "cvPython": "/path/to/a/python/with/pymupdf/and/python-docx",
+  "dissertationPdf": "/path/to/the/dissertation.pdf",
+  "publishDir": "/path/to/the/publishing/checkout",
+  "publishIdentity": {
+    "name": "Sinmyung Park",
+    "email": "<id>+<login>@users.noreply.github.com"
+  }
+}

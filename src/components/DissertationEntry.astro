@@ -1,0 +1,11 @@
+---
+/* The doctoral dissertation as one Entry, from cv.json's latest degree; the title links to its page. */
+import Entry from './Entry.astro';
+import { dissertation } from '../lib/cv';
+
+const diss = dissertation();
+---
+
+<Entry title={diss.title} href="/research/dissertation/" lead={`${diss.degree}, ${diss.school}.`}>
+  <Fragment slot="date">Dissertation, <time datetime={diss.year}>{diss.year}</time></Fragment>
+</Entry>

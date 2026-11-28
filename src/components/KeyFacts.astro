@@ -1,0 +1,123 @@
+---
+/*
+  Key-facts cells (DESIGN.md): a <dl> of label/value cells (four, or three
+  when cv.json has no nationality) ruled along the bottom edge of a dark
+  masthead, one equal column per cell. Tracked Dosis labels, Open Sans values;
+  2 columns under 1000px, label/value rows under 720px. Values come from
+  cv.json only. A space goes before each `.facts__sub` so the DOM text does
+  not run together.
+*/
+export interface Fact {
+  label: string;
+  value: string;
+  sub?: string;
+  /** The value is a cv.json place or org, marked for the pre-publish check. */
+  field?: 'place' | 'org';
+}
+
+interface Props {
+  facts: Fact[];
+}
+
+const { facts } = Astro.props;
+---
+
+<dl class="facts">
+  {
+    facts.map((f) => (
+      <div>
+        <dt>{f.label}</dt>
+        <dd>{f.field ? <span data-cv-field={f.field}>{f.value}</span> : f.value}{f.sub && ' '}{f.sub && <span class="facts__sub">{f.sub}</span>}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .facts {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .facts > div {
+    padding: 20px 24px 8px 0;
+  }
+
+  .facts > div + div {
+    padding-left: 24px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .facts dt {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    letter-spacing: var(--track-small);
+    word-spacing: 0.15em;
+    color: var(--ink-2);
+    padding-bottom: 6px;
+  }
+
+  .facts dd {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+  }
+
+  .facts__sub {
+    display: block;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    color: var(--ink-2);
+    padding-top: 2px;
+  }
+
+  @media (max-width: 1000px) {
+    .facts {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* the first cell of each row: `+ div` keeps this above `.facts > div + div` once scoped */
+    .facts > div + div:nth-child(odd) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .facts > div:nth-child(n + 3) {
+      border-top: 1px solid var(--rule);
+      padding-top: 16px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .facts {
+      grid-template-columns: 1fr;
+    }
+
+    .facts > div,
+    .facts > div + div,
+    .facts > div:nth-child(n + 3) {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      column-gap: 12px;
+      padding: 12px 0;
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .facts > div:first-child {
+      border-top: 0;
+    }
+
+    .facts dt {
+      padding: 2px 0 0;
+      letter-spacing: 0.2em;
+    }
+  }
+</style>

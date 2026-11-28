@@ -1,0 +1,177 @@
+---
+/*
+  The programme figures (DESIGN.md, Figures): a full-bleed dark band on
+  /practice/, set after the account of the KOICA-funded programme. Four
+  figures in brass Dosis (2 under 1000px), captions in Open Sans. Figures and
+  the context line come from src/data/figures.ts, checked against cv.json at
+  build time. The count-up lives in src/scripts/motion.ts.
+*/
+import { checkedFigures, checkedFiguresContext } from '../lib/cv';
+
+const figs = checkedFigures();
+const note = checkedFiguresContext();
+---
+
+<section class="numbers band dark" aria-labelledby="numbers-h">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 id="numbers-h" class="sec__title">By the numbers</h2>
+      <p class="numbers__src">{note}</p>
+    </div>
+    <ul class="figs">
+      {
+        figs.map((f) => (
+          <li>
+            <span class="fig">
+              <span class="visually-hidden">{f.figure}{f.unit}</span>
+              <span class="fig__n" aria-hidden="true" data-width={f.figure}><span data-count>{f.figure}</span></span>
+              {f.unit && <span class="fig__unit" aria-hidden="true">{f.unit}</span>}
+            </span>
+            <span class="fig__cap">{f.caption}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .numbers .sec__head {
+    margin-bottom: 56px;
+  }
+
+  /* the context line is a long phrase: Open Sans, not tracked capitals */
+  .numbers__src {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--ink-2);
+    text-align: right;
+    max-width: 30em;
+  }
+
+  .fig {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 7.5rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--brass);
+    margin-left: -0.04em;
+    padding-bottom: 24px;
+    font-variant-numeric: lining-nums;
+  }
+
+  /*
+    The visible numeral (aria-hidden; screen readers get the visually hidden
+    copy, which never changes). A hidden ghost of the final value stays in the
+    flow and sets the box, so the count-up in src/scripts/motion.ts never
+    moves the unit or anything else. The counting span is laid over it: its
+    box starts at the ghost's right edge and a transform pulls it back by its
+    own width, so it is right-aligned without its layout position ever
+    changing (no layout shift), and a passing value wider than the final one
+    overhangs to the left, away from the "%".
+  */
+  .fig__n {
+    display: inline-block;
+    position: relative;
+  }
+
+  .fig__n::before {
+    content: attr(data-width);
+    visibility: hidden;
+  }
+
+  .fig__n > span {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    transform: translateX(-100%);
+    white-space: nowrap;
+  }
+
+  .fig__unit {
+    font-size: 0.42em;
+    vertical-align: 1.18em;
+    margin-left: 0.06em;
+    /* an atomic box, so the count-up beside it never registers as a text shift */
+    display: inline-block;
+    line-height: 1;
+  }
+
+  .fig__cap {
+    display: block;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--ink);
+    max-width: 16em;
+  }
+
+  /*
+    Band motion (DESIGN.md, Motion), with motion
+    allowed and JavaScript on. motion.ts marks the band .pending while it is
+    below the fold; on entering, the rules between figures draw top to bottom
+    (a strip of band colour over each rule shrinks away downwards), the
+    figures count one --stagger apart, and each caption fades up when its
+    figure has finished.
+  */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(.js) .figs li {
+      position: relative;
+    }
+
+    :global(.js) .figs li::before {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--dark);
+      transform: scaleY(0);
+      transform-origin: 50% 100%;
+      transition: transform var(--dur-3) var(--ease);
+    }
+
+    :global(.js) .numbers.pending .figs li::before {
+      transform: none;
+    }
+
+    :global(.js) .fig__cap {
+      transition:
+        opacity var(--dur-3) var(--ease),
+        transform var(--dur-3) var(--ease);
+    }
+
+    :global(.js) .fig__cap.pending {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .fig {
+      font-size: 6rem;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .numbers .sec__head {
+      margin-bottom: 40px;
+    }
+
+    .numbers__src {
+      text-align: left;
+    }
+
+    .fig {
+      font-size: 4.5rem;
+      padding-bottom: 16px;
+    }
+
+    .fig__cap {
+      font-size: 0.875rem;
+      line-height: 1.375rem;
+    }
+  }
+</style>

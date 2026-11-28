@@ -1,0 +1,64 @@
+---
+/*
+  Typed table (DESIGN.md): real caption, column heads, a row header in the
+  first cell of each row, and explicit ARIA roles because the table reflows
+  under 720px. Cells are plain data; links, notes, dates and status tags are
+  set through the cell fields, never through markup in the caller. An empty
+  meta cell (an honour with no awarding body) is announced as "not stated"
+  and shows nothing.
+*/
+import StatusTag from './StatusTag.astro';
+
+import { NOT_STATED, unstated, type Column, type Row } from '../lib/table';
+export type { Cell, Column, Row } from '../lib/table';
+
+interface Props {
+  caption: string;
+  /** Captions are visually hidden by default; the section label names the table. */
+  showCaption?: boolean;
+  columns: Column[];
+  rows: Row[];
+}
+
+const { caption, showCaption = false, columns, rows } = Astro.props;
+const cls = (c?: Column) => (c?.kind === 'meta' ? 'col-meta' : c?.kind === 'num' ? 'num' : undefined);
+---
+
+<table class:list={['tbl', columns.length === 2 && !columns[1].kind && 'tbl--pair']} role="table">
+  <caption class:list={[!showCaption && 'visually-hidden']}>{caption}</caption>
+  <thead role="rowgroup">
+    <tr role="row">
+      {columns.map((c) => <th role="columnheader" scope="col" class={cls(c)}>{c.label}</th>)}
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    {
+      rows.map((r) => (
+        <tr role="row">
+          <th role="rowheader" scope="row" class={cls(columns[0])}>
+            {r.head.href ? <a href={r.head.href} lang={r.head.lang}>{r.head.text}</a> : r.head.lang ? <span lang={r.head.lang}>{r.head.text}</span> : r.head.text}
+            {r.head.href && r.head.archived && <span class="archived"> (archived)</span>}
+            {r.head.note && <span class="note">{r.head.note}</span>}
+          </th>
+          {r.cells.map((c, i) => (
+            <td role="cell" class={cls(columns[i + 1])}>
+              {unstated(c, columns[i + 1]) ? (
+                <span class="visually-hidden">{NOT_STATED}</span>
+              ) : c.status ? (
+                <StatusTag text={c.text} />
+              ) : c.iso ? (
+                <time datetime={c.iso}>{c.text}</time>
+              ) : c.href ? (
+                <a href={c.href}>{c.text}</a>
+              ) : c.cite ? (
+                <cite>{c.text}</cite>
+              ) : (
+                c.text
+              )}
+            </td>
+          ))}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

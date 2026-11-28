@@ -1,0 +1,20 @@
+---
+/* The cv.json "Under review" items as Entries, each with the group name as its status tag. */
+import Entry from './Entry.astro';
+import StatusTag from './StatusTag.astro';
+import { underReview } from '../lib/cv';
+
+const review = underReview();
+---
+
+{
+  review.items.map((r) => (
+    <Entry title={r.title}>
+      <Fragment slot="date">
+        {r.isBook ? 'Book proposal' : 'Article'}
+        <StatusTag text={review.group} />
+      </Fragment>
+      <p class="entry__text">{r.isBook ? r.outlet : <cite>{r.outlet}</cite>}</p>
+    </Entry>
+  ))
+}

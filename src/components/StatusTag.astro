@@ -1,0 +1,9 @@
+---
+/* Status tag (DESIGN.md): text always comes from data, never hardcoded. */
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+---
+
+<span class="status">{text}</span>

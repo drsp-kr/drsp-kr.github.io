@@ -1,0 +1,37 @@
+---
+/*
+  Section (DESIGN.md): a tracked Dosis h2 at left and an optional "more"
+  link at right, over a rule; the body below. `indent` sets the body in the
+  second column, level with entry titles (prose, a lede).
+*/
+import { isLong } from '../lib/caps';
+
+interface Props {
+  /** id of the h2; the section is labelled by it. */
+  headingId: string;
+  label: string;
+  /** Optional id on the section itself, for in-page links. */
+  id?: string;
+  more?: { href: string; text: string };
+  /** Render the section but keep it hidden (e.g. a list that is still empty). */
+  hidden?: boolean;
+  indent?: boolean;
+  class?: string;
+  /** Slug of a publication group (data-group), for the filter on /writing/. */
+  group?: string;
+}
+
+const { headingId, label, id, more, hidden = false, indent = false, class: extra, group } = Astro.props;
+/* Tracked capitals are for short labels: a longer title takes the label tracking (DESIGN.md, Tracking). */
+const long = isLong(label);
+---
+
+<section class:list={['sec', extra]} id={id} aria-labelledby={headingId} hidden={hidden || undefined} data-group={group}>
+  <div class="sec__head">
+    <h2 id={headingId} class:list={['sec__title', long && 'sec__title--long']}>{label}</h2>
+    {more && <a class="sec__more" href={more.href}>{more.text}</a>}
+  </div>
+  <div class:list={['sec__body', indent && 'indent']}>
+    <slot />
+  </div>
+</section>

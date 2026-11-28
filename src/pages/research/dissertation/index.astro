@@ -1,0 +1,171 @@
+---
+/*
+  The doctoral dissertation's own page (DESIGN.md, Search and scholarly
+  metadata): the abstract in full, the PDF beside this page in the same
+  folder (Google Scholar requires it there), copies elsewhere from
+  src/data/links.ts, and three citation forms built from one record. The
+  Scholar and Dublin Core tags and the Thesis JSON-LD go into the head
+  through Base's "head" slot, on this page only. Facts come from cv.json
+  and src/data/dissertation.json (generated with the PDF by
+  scripts/build_dissertation_pdf.py).
+*/
+import Base from '../../../layouts/Base.astro';
+import Masthead from '../../../components/Masthead.astro';
+import Section from '../../../components/Section.astro';
+import { dissertation } from '../../../lib/cv';
+import { apa, bibtex, chicago, dissertationRecord, scholarMeta, serializeJsonLd, setLinks, thesisJsonLd } from '../../../lib/scholar';
+import { dissertationCopies, dissertationDoi } from '../../../data/links';
+import data from '../../../data/dissertation.json';
+
+const rec = dissertationRecord(dissertation(), data, Astro.site!);
+const copies = setLinks(dissertationCopies);
+const meta = scholarMeta(rec);
+const jsonLd = thesisJsonLd(Astro.site!, rec, copies.map((c) => c.url));
+const cites = [
+  { id: 'cite-apa', style: 'APA 7', note: 'Published doctoral dissertation', cite: apa(rec), code: false },
+  { id: 'cite-chicago', style: 'Chicago', note: 'Author-date', cite: chicago(rec), code: false },
+  { id: 'cite-bibtex', style: 'BibTeX', note: '@phdthesis entry', cite: bibtex(rec), code: true },
+];
+---
+
+<Base
+  title={`${rec.title.split(':')[0]} (PhD dissertation) | Sinmyung Park, PhD`}
+  description="Doctoral dissertation by Sinmyung Park (Arizona State University, 2026) on why disability justice fails to reach persons with disabilities in Western Uganda."
+>
+  <Fragment slot="head">
+    {meta.map((m) => <meta name={m.name} content={m.content} />)}
+    <script is:inline type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
+  </Fragment>
+
+  <Masthead variant="post" refLine={['Sinmyung Park, PhD', 'Research']} title={rec.title} desc={rec.line} />
+
+  {/* data-still: motion.ts never hides this content for a reveal (crawlers that render JavaScript but never scroll) */}
+  <div class="wrap" data-still>
+    <Section headingId="abstract-h" label="Abstract" indent more={{ href: '/research/', text: 'All research' }}>
+      {/* as the author wrote it, in American English (src/data/dissertation.json) */}
+      <div class="prose" lang="en-US">
+        {rec.abstract.map((p) => <p>{p}</p>)}
+      </div>
+    </Section>
+
+    <Section headingId="fulltext-h" label="Full text" indent>
+      <ul class="plain">
+        <li>
+          <a href={rec.pdfPath} aria-describedby="diss-pdf-note">Download the dissertation (PDF, {rec.pages} pages, {rec.size})</a>
+          <span class="visually-hidden" id="diss-pdf-note">PDF, not tagged for screen readers.</span>
+        </li>
+        {copies.map((c) => (
+          <li>
+            <a href={c.url}>{c.text}</a>
+          </li>
+        ))}
+        {
+          dissertationDoi && (
+            <li>
+              DOI <a href={`https://doi.org/${dissertationDoi}`}>{dissertationDoi}</a>
+            </li>
+          )
+        }
+      </ul>
+    </Section>
+
+    <Section headingId="cite-h" label="How to cite">
+      <div class="cites">
+        {
+          cites.map((c) => (
+            <div class="cite">
+              <div>
+                <h3 id={c.id} class="cite__style">{c.style}</h3>
+                <p class="note">{c.note}</p>
+              </div>
+              {c.code ? (
+                <pre class="cite__text cite__text--code"><code>{c.cite.text}</code></pre>
+              ) : (
+                <p class="cite__text">{c.cite.runs.map((r) => (r.italic ? <i>{r.text}</i> : r.text))}</p>
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </Section>
+  </div>
+</Base>
+
+<style>
+  /*
+    How to cite: the label column holds the style's name (tracked, short) and
+    a note; the citation sits in the content column. One click selects a whole
+    citation (user-select: all), so it copies without JavaScript. Long URLs
+    and the BibTeX lines wrap inside the column, never past it.
+  */
+  .cite {
+    display: grid;
+    grid-template-columns: var(--label-w) minmax(0, 1fr);
+    column-gap: var(--gap);
+    padding: 24px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .cite:first-child {
+    padding-top: 0;
+  }
+
+  .cite__style {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    line-height: 1.5rem;
+    letter-spacing: var(--track-label);
+    word-spacing: 0.15em;
+    color: var(--ink-2);
+    padding-top: 2px;
+  }
+
+  .cite .note {
+    padding-top: 2px;
+  }
+
+  .cite__text {
+    max-width: 42em;
+    font-size: 1rem;
+    line-height: 1.75rem;
+    overflow-wrap: anywhere;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+
+  .cite__text i {
+    font-style: italic;
+  }
+
+  /* BibTeX keeps its lines and indents: the platform monospace face (nothing
+     downloaded), on the row tint as code is in posts */
+  .cite__text--code {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    white-space: pre-wrap;
+    background: var(--row-tint);
+    padding: 12px 16px;
+  }
+
+  @media (max-width: 720px) {
+    .cite {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 8px;
+      padding: 20px 0;
+    }
+
+    .cite__text {
+      font-size: 0.9375rem;
+      line-height: 1.625rem;
+    }
+
+    .cite__text--code {
+      font-size: 0.8125rem;
+      line-height: 1.375rem;
+      padding: 12px;
+    }
+  }
+</style>

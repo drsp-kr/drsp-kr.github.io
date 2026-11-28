@@ -1,0 +1,223 @@
+---
+import Base from '../layouts/Base.astro';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pdfFacts } from '../lib/pdf-facts';
+import DataTable from '../components/DataTable.astro';
+import DissertationEntry from '../components/DissertationEntry.astro';
+import Entry from '../components/Entry.astro';
+import ExperienceEntry from '../components/ExperienceEntry.astro';
+import KeyFacts from '../components/KeyFacts.astro';
+import Masthead from '../components/Masthead.astro';
+import PostList from '../components/PostList.astro';
+import ReviewEntries from '../components/ReviewEntries.astro';
+import Section from '../components/Section.astro';
+import {
+  awards,
+  currentRole,
+  cv,
+  educationRows,
+  fellowship,
+  honourRows,
+  latestDegree,
+  practiceEntries,
+  publicationTableRows,
+  selectedPublications,
+  teaching,
+} from '../lib/cv';
+import { EDUCATION_COLUMNS, HONOUR_COLUMNS, PUBLICATION_COLUMNS } from '../lib/table';
+import { recentPosts } from '../lib/posts';
+import { homeJsonLd, KNOWS_ABOUT, personName, serializeJsonLd, setLinks } from '../lib/scholar';
+import { LINKEDIN, profiles } from '../data/links';
+
+const email = 'dr.sinmyung.park@gmail.com';
+const cvPdf = '/cv/Sinmyung-Park-CV.pdf';
+/* page count and size from the committed file, as the dissertation link does */
+const cvFacts = pdfFacts(readFileSync(join(process.cwd(), 'public', cvPdf)));
+const cvLabel = `Download CV (PDF, ${cvFacts.pages} pages, ${cvFacts.size})`;
+const summary =
+  'I work where disability rights meet development practice, leading an inclusion programme in Uganda and studying how ideas of justice change as they travel between global policy and local lives.';
+
+const role = currentRole();
+const degree = latestDegree();
+const facts = [
+  { label: 'Role', value: role.role, sub: role.roleSub },
+  { label: 'Organisation', value: role.org, sub: role.orgSub },
+  { label: 'Workplace', value: role.place, field: 'place' },
+  { label: 'Degree', value: degree.degree, sub: `${degree.school}, ${degree.year}` },
+];
+const practiceItems = practiceEntries();
+const teach = teaching();
+const fellow = fellowship();
+const posts = await recentPosts(3);
+
+const awardRows = honourRows(awards());
+const pubRows = publicationTableRows(selectedPublications());
+const eduRows = educationRows();
+
+/* WebSite and Person (DESIGN.md, Search and scholarly metadata): facts shown on the site only. */
+const jsonLd = homeJsonLd(Astro.site!, {
+  name: personName(cv.name),
+  jobTitle: role.role,
+  org: role.org,
+  schools: cv.education.map((e) => e.school),
+  knowsAbout: KNOWS_ABOUT,
+  sameAs: setLinks([profiles.researchGate, profiles.googleScholar, profiles.orcid, LINKEDIN]).map((l) => l.url),
+});
+---
+
+<Base
+  title="A Life of Praxis | Sinmyung Park, PhD"
+  description="Sinmyung Park, PhD: a life of praxis, connecting theory and practice in disability inclusion, justice and development in Uganda and East Africa."
+>
+  <Fragment slot="head">
+    {jsonLd.map((block) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(block)} />)}
+  </Fragment>
+  <Masthead
+    variant="name"
+    refLine={['Profile', 'Practice, research, writing']}
+    title="Sinmyung Park, PhD"
+    tagline="A Life of Praxis"
+    desc="Connecting theory and practice in disability, justice and development in East Africa."
+  >
+    <KeyFacts facts={facts} />
+  </Masthead>
+
+  <div class="wrap">
+    <Section headingId="summary-h" id="summary" label="Summary" indent class="sec--summary">
+      <p class="lede">{summary}</p>
+      <p class="actions">
+        <a class="btn btn--solid" href={cvPdf} aria-describedby="cv-pdf-note">{cvLabel}</a>
+        <a class="btn" href="/writing/">Read the writing</a>
+        <a class="btn" href={`mailto:${email}`}>Get in touch</a>
+      </p>
+      <p class="note pdf-note" id="cv-pdf-note">PDF, not tagged for screen readers. <a href="/cv/">The CV page</a> is the accessible version.</p>
+    </Section>
+
+    <Section headingId="practice-h" label="Practice" more={{ href: '/practice/', text: 'All practice' }}>
+      <ol class="entries">
+        {practiceItems.map((p, i) => <ExperienceEntry entry={p} detail={i < 2 ? 'lead' : 'none'} />)}
+      </ol>
+    </Section>
+
+    <Section headingId="awards-h" label="Recognition" more={{ href: '/cv/#honours', text: 'All honours' }}>
+      <DataTable
+        caption="Honours, newest first"
+        columns={HONOUR_COLUMNS}
+        rows={awardRows}
+      />
+    </Section>
+
+    <Section headingId="research-h" label="Research" more={{ href: '/research/', text: 'All research' }}>
+      <ol class="entries">
+        <DissertationEntry />
+        <ReviewEntries />
+        <Entry title={teach.title} range={teach.range} org={teach.org} lead={teach.lead} minor />
+        <Entry title={fellow.title} range={fellow.range} minor />
+      </ol>
+    </Section>
+
+    <Section headingId="writing-h" id="writing" label="Writing" more={{ href: '/writing/', text: 'All writing' }}>
+      <DataTable
+        caption="Selected writing, newest first"
+        columns={PUBLICATION_COLUMNS}
+        rows={pubRows}
+      />
+    </Section>
+
+    <PostList posts={posts} id="recent-posts" label="Recent posts" more={{ href: '/writing/#posts', text: 'All posts' }} />
+
+    <Section headingId="edu-h" label="Education" more={{ href: '/cv/#education', text: 'All education' }}>
+      <DataTable
+        caption="Degrees"
+        columns={EDUCATION_COLUMNS}
+        rows={eduRows}
+      />
+    </Section>
+  </div>
+
+  <div class="band dark contact-band">
+    <div class="wrap">
+      <Section headingId="contact-h" id="contact" label="Contact">
+        <dl class="contact indent">
+          <div>
+            <dt>Email</dt>
+            <dd><a href={`mailto:${email}`}>{email}</a></dd>
+          </div>
+          {
+            LINKEDIN.url && (
+              <div>
+                <dt>LinkedIn</dt>
+                <dd><a href={LINKEDIN.url} rel="me">{LINKEDIN.text}</a></dd>
+              </div>
+            )
+          }
+        </dl>
+        <p class="actions indent">
+          <a class="btn btn--solid" href={cvPdf} aria-describedby="cv-pdf-note-contact">{cvLabel}</a>
+          <a class="btn" href={`mailto:${email}`}>Get in touch</a>
+        </p>
+        <p class="note pdf-note indent" id="cv-pdf-note-contact">PDF, not tagged for screen readers. <a href="/cv/">The CV page</a> is the accessible version.</p>
+      </Section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  /* the PDF is not tagged: say so beside each button (DESIGN.md, Notes), as on /cv/ */
+  .pdf-note {
+    padding-top: var(--b);
+  }
+
+  /* the Summary follows the hero with a little more air (DESIGN.md, Spacing) */
+  .wrap > :global(.sec--summary) {
+    padding-top: 136px;
+  }
+
+  /* ---------- Contact: the closing dark band ---------- */
+  .contact > div {
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: baseline;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .contact > div:first-child {
+    padding-top: 0;
+  }
+
+  .contact dt {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    letter-spacing: var(--track-small);
+    color: var(--ink-2);
+  }
+
+  .contact dd {
+    font-size: 1.625rem;
+    line-height: 2.5rem;
+    font-weight: 300;
+  }
+
+  @media (max-width: 720px) {
+    .wrap > :global(.sec--summary) {
+      padding-top: 72px;
+    }
+
+    .contact > div {
+      grid-template-columns: 1fr;
+      row-gap: 4px;
+    }
+
+    .contact dd {
+      font-size: 1.1875rem;
+      line-height: 1.875rem;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

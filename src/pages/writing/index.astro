@@ -1,0 +1,188 @@
+---
+import Base from '../../layouts/Base.astro';
+import Masthead from '../../components/Masthead.astro';
+import PostList from '../../components/PostList.astro';
+import PublicationList from '../../components/PublicationList.astro';
+import { cv, publicationRows, publicationTableRows } from '../../lib/cv';
+import { isLong } from '../../lib/caps';
+import { groupSlug } from '../../lib/filter';
+import { recentPosts } from '../../lib/posts';
+import { personName, serializeJsonLd, writingJsonLd } from '../../lib/scholar';
+
+const posts = await recentPosts();
+/* The filter offers "All" and each group the list shows (DESIGN.md, Motion). */
+const groups = cv.publications
+  .map(publicationRows)
+  .filter((g) => publicationTableRows(g.items).length > 0)
+  .map((g) => ({ title: g.group, slug: groupSlug(g.group) }));
+/* The published items as an ItemList (DESIGN.md, Search and scholarly metadata); work under review is left out. */
+const jsonLd = writingJsonLd(Astro.site!, personName(cv.name), cv.publications.map(publicationRows));
+---
+
+<Base
+  title="Writing on disability, Uganda and Myanmar | Sinmyung Park, PhD"
+  description="Publications by Sinmyung Park on disability, inclusion and development in Uganda and Africa, and on Myanmar and Southeast Asia, with work under review."
+>
+  <script is:inline slot="head" type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
+  <Masthead
+    refLine={['Sinmyung Park, PhD', 'Writing']}
+    title="Writing"
+    desc={posts.length ? 'Posts, then publications and work under review, grouped as in my CV.' : 'Publications and work under review, grouped as in my CV.'}
+  />
+
+  <div class="wrap">
+    <PostList posts={posts} id="posts" label="Posts" />
+    {
+      groups.length > 1 && (
+        <div class="filter" role="group" aria-labelledby="filter-label">
+          <p id="filter-label" class="filter__label">Filter</p>
+          <div class="filter__buttons">
+            <button type="button" class="btn filter__btn" aria-pressed="true" data-filter="">All</button>
+            {groups.map((g) => (
+              <button type="button" class:list={['btn', 'filter__btn', isLong(g.title) && 'filter__btn--long']} aria-pressed="false" data-filter={g.slug}>
+                {g.title}
+              </button>
+            ))}
+          </div>
+          <p class="visually-hidden" aria-live="polite"></p>
+        </div>
+      )
+    }
+    <PublicationList groups={cv.publications} sections idPrefix="group" />
+  </div>
+  {/*
+    A linked filter (?group=<slug>) applies before first paint, so nothing
+    moves once the page shows; src/lib/filter.ts reads it the same way and
+    src/scripts/motion.ts takes over, marking <html data-filter="ready">.
+    If that never happens (the module failed or was not run), every group
+    shows again at `load` and the controls are hidden. Without JavaScript
+    every group shows.
+  */}
+  <script is:inline>
+    (function () {
+      try {
+        var g = new URLSearchParams(location.search).get('group');
+        var groups = [].slice.call(document.querySelectorAll('section[data-group]'));
+        addEventListener('load', function () {
+          if (document.documentElement.dataset.filter) return;
+          groups.forEach(function (s) { s.hidden = false; });
+          var f = document.querySelector('.filter');
+          if (f) f.hidden = true;
+        });
+        if (!groups.some(function (s) { return s.dataset.group === g; })) return;
+        groups.forEach(function (s) { s.hidden = s.dataset.group !== g; });
+        document.querySelectorAll('.filter [data-filter]').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.dataset.filter === g));
+        });
+      } catch (e) {}
+    })();
+  </script>
+</Base>
+
+<style>
+  /*
+    The publication filter (DESIGN.md, Motion): a labelled group of toggle
+    buttons in the grid's label and content columns, above the tables.
+    Shown only once JavaScript runs (the .js class is set before first
+    paint, so it never pushes the tables down). Buttons are the outlined
+    .btn, small; the pressed one is filled. Long group titles take the
+    label tracking at a smaller step (DESIGN.md, Tracking).
+  */
+  .filter {
+    display: none;
+  }
+
+  :global(.js) .filter {
+    display: grid;
+    grid-template-columns: var(--label-w) minmax(0, 1fr);
+    column-gap: var(--gap);
+    align-items: start;
+    padding-top: var(--sec-space);
+  }
+
+  /* the first group shown after the filter sits closer to it */
+  :global(.js .filter ~ .sec:not([hidden]):not(.filter ~ .sec:not([hidden]) ~ *)) {
+    padding-top: 64px;
+  }
+
+  .filter__label {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    letter-spacing: var(--track-small);
+    word-spacing: 0.15em;
+    color: var(--ink-2);
+    padding-top: 9px;
+  }
+
+  .filter__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn.filter__btn {
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    padding: 7px 14px 7px 16px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  /* Only the pressed button is filled. Hover and focus on the others take
+     the row tint and a second line inside the border, so the button you are
+     on never looks like the current filter. */
+  .btn.filter__btn:not([aria-pressed='true']):is(:hover, :focus-visible) {
+    background-size: 0 100%;
+    background-color: var(--row-tint);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+
+  .btn.filter__btn--long {
+    letter-spacing: 0.14em;
+    word-spacing: 0.12em;
+    padding-left: 15px;
+  }
+
+  /* Forced colours drop the fill and the inner line, and base.css underlines
+     hover, focus and the pressed button alike: there, hover and focus on the
+     others take an inner outline instead, and the pressed one a 2px border. */
+  @media (forced-colors: active) {
+    .btn.filter__btn:not([aria-pressed='true']):is(:hover, :focus-visible) {
+      text-decoration: none;
+      outline: 1px solid CanvasText;
+      outline-offset: -3px;
+    }
+
+    .btn.filter__btn[aria-pressed='true'] {
+      border-width: 2px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    :global(.js) .filter {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 8px;
+    }
+
+    :global(.js .filter ~ .sec:not([hidden]):not(.filter ~ .sec:not([hidden]) ~ *)) {
+      padding-top: 48px;
+    }
+
+    .filter__label {
+      padding-top: 0;
+    }
+
+    .btn.filter__btn {
+      padding: 7px 12px 7px 14px;
+      letter-spacing: 0.18em;
+    }
+
+    .btn.filter__btn--long {
+      letter-spacing: 0.12em;
+    }
+  }
+</style>

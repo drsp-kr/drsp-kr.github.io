@@ -1,0 +1,50 @@
+---
+/*
+  Publications as typed tables (title, outlet, date), one per cv.json group,
+  linked where the item has a url. Pending items show their status tag in the
+  date column. With `sections`, each group is its own label-and-rule section
+  (h2), carrying the group's slug for the filter on /writing/; otherwise each
+  group gets an h3 inside the caller's section.
+*/
+import DataTable from './DataTable.astro';
+import Section from './Section.astro';
+import { publicationRows, publicationTableRows, type CvPublicationGroup } from '../lib/cv';
+import { PUBLICATION_COLUMNS } from '../lib/table';
+import { groupSlug } from '../lib/filter';
+
+interface Props {
+  groups: CvPublicationGroup[];
+  sections?: boolean;
+  /** Prefix for heading ids, so two lists on one page stay unique. */
+  idPrefix?: string;
+}
+
+const { groups, sections = false, idPrefix = 'pubs' } = Astro.props;
+
+const tables = groups
+  .map(publicationRows)
+  .map((g, i) => ({ group: g.group, rows: publicationTableRows(g.items), id: `${idPrefix}-${i + 1}` }))
+  .filter((t) => t.rows.length > 0);
+const columns = PUBLICATION_COLUMNS;
+---
+
+{
+  sections
+    ? tables.map((t) => (
+        <Section headingId={t.id} label={t.group} group={groupSlug(t.group)}>
+          <DataTable caption={t.group} columns={columns} rows={t.rows} />
+        </Section>
+      ))
+    : tables.map((t) => (
+        <div class="pubgroup">
+          <h3 id={t.id} class="subhead">{t.group}</h3>
+          <DataTable caption={t.group} columns={columns} rows={t.rows} />
+        </div>
+      ))
+}
+
+<style>
+  .pubgroup + .pubgroup {
+    padding-top: 40px;
+  }
+</style>

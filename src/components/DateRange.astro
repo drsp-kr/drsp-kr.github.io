@@ -1,0 +1,19 @@
+---
+import type { CvDate, CvRange } from '../lib/cv';
+
+interface Props {
+  range: CvRange;
+}
+
+const { range } = Astro.props;
+const parts: CvDate[] = range.to ? [range.from, range.to] : [range.from];
+---
+
+{
+  parts.map((d, i) => (
+    <>
+      {i > 0 && ' to '}
+      {d.iso ? <time datetime={d.iso}>{d.text}</time> : d.text}
+    </>
+  ))
+}

@@ -1,0 +1,89 @@
+/*
+  Long-form prose for posts (src/pages/writing/[slug].astro), the Markdown
+  that scripts/sync-posts.mjs brings from the vault. Follows DESIGN.md's type
+  scale: prose 17/30 with a 38em measure, headings in Open Sans (post
+  headings can be long, so never tracked capitals), captions and footnotes
+  at the secondary 15/24.
+  Vertical measures are multiples of 8. No colour or font literals: tokens only.
+*/
+/* long words and URLs wrap inside the column; code and tables scroll in
+   their own boxes, so nothing widens the page from 320px up */
+.post { max-width: 38em; min-width: 0; font-size: 1.0625rem; line-height: 1.875rem; overflow-wrap: break-word; }
+.post > * + * { margin-top: 18px; }
+
+/* headings: h2 at 24px, h3 as an entry title, h4 to h6 at the body size */
+.post :is(h2, h3, h4, h5, h6) { color: var(--ink); }
+.post h2 { font-size: 1.5rem; line-height: 2.25rem; font-weight: 500; letter-spacing: -0.01em; }
+.post h3 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.005em; }
+.post :is(h4, h5, h6) { font-size: 1rem; line-height: 1.75rem; font-weight: 600; }
+.post > h2 { margin-top: 48px; }
+.post > :is(h3, h4, h5, h6) { margin-top: 32px; }
+.post > :is(h2, h3, h4, h5, h6) + * { margin-top: 8px; }
+.post > :first-child { margin-top: 0; }
+
+.post strong { font-weight: 600; }
+.post em { font-style: italic; }
+
+/* lists */
+.post ul { list-style: disc; padding-left: 24px; }
+.post ol { list-style: decimal; padding-left: 24px; }
+.post li + li, .post li > :is(ul, ol) { margin-top: 8px; }
+.post li::marker { color: var(--ink-2); }
+
+/* quotes, including converted Obsidian callouts */
+.post blockquote {
+  margin-inline: 0; margin-block-end: 0; padding-left: 16px;
+  border-left: 2px solid var(--rule-strong);
+  color: var(--ink-2);
+}
+.post blockquote > * + * { margin-top: 8px; }
+
+/* images, alone in a paragraph or in a figure with a caption */
+.post img { display: block; max-width: 100%; height: auto; }
+.post > p:has(> img:only-child), .post > figure { margin-top: 32px; margin-bottom: 32px; }
+.post figcaption {
+  padding-top: 8px; font-size: 0.9375rem; line-height: 1.5rem; color: var(--ink-2);
+}
+
+/* code: the platform's monospace face (nothing downloaded) on the row tint
+   (ink on tint is a checked pair) */
+.post code { font-family: var(--font-mono); font-size: 0.85em; }
+.post :not(pre) > code { background: var(--row-tint); padding: 2px 4px; }
+.post pre {
+  background: var(--row-tint); color: var(--ink);
+  padding: 16px; overflow-x: auto;
+  font-size: 0.875rem; line-height: 1.5rem;
+  word-break: normal;
+}
+.post pre code { font-size: inherit; }
+
+.post hr { border: 0; border-top: 1px solid var(--rule); margin: 32px 0; }
+
+/* GFM tables, in the manner of the typed tables; header cells in Open Sans,
+   since their length is not known */
+.post table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5rem; }
+.post th {
+  font-size: 0.8125rem; font-weight: 600; color: var(--ink-2);
+  text-align: left; padding: 0 16px 8px 0; border-bottom: 1px solid var(--rule-strong);
+}
+.post td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+
+/* footnotes: reference numbers, notes at the secondary size under a hairline */
+.post sup { font-size: 0.75rem; line-height: 0; }
+.post sup a { font-variant-numeric: lining-nums; }
+.post .footnotes {
+  margin-top: 48px; padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9375rem; line-height: 1.5rem; color: var(--ink-2);
+}
+.post .footnotes ol { padding-left: 24px; }
+.post .footnotes p { display: inline; }
+.post .sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .post h2 { font-size: 1.3125rem; line-height: 2rem; }
+  .post > h2 { margin-top: 40px; }
+}

@@ -1,0 +1,45 @@
+---
+/*
+  One dated row in an <ol class="entries"> (DESIGN.md). The date column shows
+  `range` unless a "date" slot is given; the default slot goes after the text.
+*/
+import DateRange from './DateRange.astro';
+import type { CvRange } from '../lib/cv';
+
+interface Props {
+  title: string;
+  /** Links the title (a page of its own, such as the dissertation's). */
+  href?: string;
+  range?: CvRange;
+  org?: string;
+  /** A cv.json place shown after the org; org and place are marked for the pre-publish check. */
+  place?: string;
+  lead?: string;
+  bullets?: string[];
+  minor?: boolean;
+}
+
+const { title, href, range, org, place, lead, bullets, minor = false } = Astro.props;
+---
+
+<li class:list={['entry', minor && 'entry--minor']}>
+  <p class="entry__date">
+    <slot name="date">{range && <DateRange range={range} />}</slot>
+  </p>
+  <div>
+    <h3 class="entry__title">{href ? <a href={href}>{title}</a> : title}</h3>
+    {org && !place && <p class="entry__org">{org}</p>}
+    {org && place && <p class="entry__org"><span data-cv-field="org">{org}</span>, <span data-cv-field="place">{place}</span></p>}
+    {lead && <p class="entry__text">{lead}</p>}
+    {
+      bullets && bullets.length > 0 && (
+        <ul class="entry__list">
+          {bullets.map((b) => (
+            <li>{b}</li>
+          ))}
+        </ul>
+      )
+    }
+    <slot />
+  </div>
+</li>

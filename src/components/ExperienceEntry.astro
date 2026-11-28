@@ -1,0 +1,28 @@
+---
+/*
+  A cv.json experience entry as an Entry. `detail` picks how much of it shows:
+  "none" (title and organisation), "lead" (its first bullet) or "all" (every
+  bullet, verbatim).
+*/
+import Entry from './Entry.astro';
+import { parseRange, wordRanges, type CvEntry, type CvRange } from '../lib/cv';
+
+interface Props {
+  entry: CvEntry & { range?: CvRange };
+  detail?: 'none' | 'lead' | 'all';
+  minor?: boolean;
+}
+
+const { entry, detail = 'all', minor } = Astro.props;
+const range = entry.range ?? parseRange(entry.dates);
+---
+
+<Entry
+  title={entry.title}
+  range={range}
+  org={wordRanges(entry.org)}
+  place={entry.place}
+  lead={detail === 'lead' ? wordRanges(entry.bullets[0]) : undefined}
+  bullets={detail === 'all' ? entry.bullets.map(wordRanges) : undefined}
+  minor={minor ?? detail === 'none'}
+/>

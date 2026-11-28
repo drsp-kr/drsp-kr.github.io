@@ -1,0 +1,204 @@
+/*
+  Dossier x Rhythm tokens (see DESIGN.md).
+  The ONLY file that may contain colour literals, font-family names, or
+  duration and easing values.
+  Monochrome and dark only: light grey ink on a near-black page, darker
+  bands (bar, hero, mastheads, figures, contact, footer) one step below it,
+  and one brass accent used only on those bands (the current nav item on
+  the bar, the hairline under the name, the figures on Practice, focus
+  rings on the bands). The one light palette is the print block at the end.
+*/
+
+/* ---------- Fonts: self-hosted, OFL (public/fonts/OFL-*.txt) ---------- */
+@font-face {
+  font-family: "Dosis";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/dosis-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Dosis";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/dosis-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url("/fonts/open-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url("/fonts/open-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Open Sans";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url("/fonts/open-sans-latin-ext-wght-italic.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Open Sans";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url("/fonts/open-sans-latin-wght-italic.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- The palette (dark only) ---------- */
+:root {
+  color-scheme: dark;
+
+  /* page ground: the near-black page between the bands */
+  --paper: #232323;
+  --ink: #ececec;
+  --ink-2: #ababab;            /* secondary text: dates, labels, cells */
+  --rule: #363636;             /* hairlines between rows (decorative) */
+  --rule-strong: #8c8c8c;      /* the rule under a section title */
+  --link-underline: #6e6e6e;   /* resting underline (decorative) */
+  --foot-bg: #111111;          /* footer band */
+
+  /* dark grounds (bands): the bar, the hero, inner mastheads, the figures
+     band, the contact band, a step below the page ground */
+  --dark: #111111;
+  --dark-2: #252525;
+  --on-dark: #f2f2f2;
+  --on-dark-2: #b0b0b0;
+  --dark-rule: #363636;        /* hairlines on dark */
+  --dark-rule-strong: #5a5a5a; /* section-title rule and facts rule on dark */
+  --dark-underline: #777777;   /* resting link underline on dark */
+  --brass: #dcae5a;            /* the one accent: dark grounds only */
+  --bar-bg: color-mix(in srgb, #111111 96%, transparent);
+  --hero-centre: #1c1c1c;      /* the hero's soft radial ground */
+  --hero-edge: #0c0c0c;
+  --texture: #ffffff;          /* contour lines, at --texture-alpha */
+  --texture-alpha: 0.075;
+
+  /* derived: re-declared for the bands in the .dark block below */
+  --focus: var(--ink);
+  --button-bg: var(--ink);
+  --button-fg: var(--paper);
+  --status-border: var(--ink);
+  --row-tint: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  --marker: var(--ink);
+
+  /* type */
+  --font-display: "Dosis", "Arial Narrow", sans-serif;
+  --font-text: "Open Sans", system-ui, sans-serif;
+  /* code in posts only: platform monospace faces, nothing downloaded */
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Korean text (lang="ko"): Open Sans for Latin letters and figures, then
+     the platform's Hangul face (macOS and iOS, Android and Linux, Windows) */
+  --font-text-ko: "Open Sans", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --text-features: "kern", "liga";
+
+  /* tracking scale for Dosis capitals (DESIGN.md, Tracking) */
+  --track-name: 0.5em;
+  --track-title: 0.42em;
+  --track-label: 0.24em;
+  --track-small: 0.26em;
+
+  /* motion (DESIGN.md, Motion): the only duration and easing values */
+  --dur-1: 150ms;      /* hover, press, tint */
+  --dur-2: 250ms;      /* underline draw, nav marker, button fill, bar, page cross-fade */
+  --dur-3: 450ms;      /* entrance and reveal: rules drawing, content rising; filter relayout */
+  --dur-count: 900ms;  /* the one count-up, on Practice */
+  --dur-cue: 900ms;    /* one nudge of the hero's scroll cue (three in all) */
+  --dur-hero: 10s;     /* the hero texture's one slow scale-up on load */
+  --stagger: 80ms;     /* step between masthead entrance items and between figures */
+  --cascade: 40ms;     /* step between rows, key-facts cells */
+  --ease: cubic-bezier(0.25, 1, 0.5, 1);  /* ease-out (quart): quick start, soft landing */
+  --ease-pop: cubic-bezier(0.3, 1.4, 0.5, 1);  /* timeline markers only: a small overshoot */
+  --ease-slow: cubic-bezier(0.33, 0.2, 0.3, 1);  /* the hero scale-up: a gentle ease-out */
+  --ease-nudge: cubic-bezier(0.45, 0, 0.55, 1);  /* the scroll cue: in and out */
+
+  /* motion amounts */
+  --hero-zoom: 1.04;     /* the texture's final scale */
+  --hero-drift: 24px;    /* how far the texture lags the hero as it scrolls away */
+  --cue-travel: 6px;     /* the scroll cue's nudge */
+
+  /* motion triggers, read by src/scripts/motion.ts */
+  --reveal-ahead: 32px;    /* reveal this far before an element enters */
+  --reveal-safety: 1500ms; /* reveal everything if the observer has not reported by then */
+  --count-from: 0.2;       /* share of a numeral in view that starts the count */
+  --timeline-tip: 160px;   /* About timeline: its tip sits this far above the window's
+                              foot; less than the space below the list (--sec-space
+                              plus the footer), so the end of the line is reachable */
+
+  /* sticky bar: height, and how far it tucks up when condensed */
+  --bar-h: 64px;
+  --bar-tuck: 8px;
+  --bar-solid-at: 96px;  /* home: the bar over the hero is solid after this much scroll */
+
+  /* layout */
+  --b: 8px;
+  --label-w: 232px;
+  --gap: 32px;
+  --wrap: 1216px;
+  --gutter: 40px;
+  --sec-space: 120px;
+}
+
+/* ---------- Dark grounds (bands) ----------
+   Re-scopes the page tokens, so every component inside a .dark band (links,
+   buttons, rules, tables, section heads) takes the band values (the bands
+   are darker than the page and carry brass). Derived
+   tokens are re-declared here because a var() resolves where it is declared. */
+.dark {
+  color-scheme: dark;
+  --paper: var(--dark);
+  --ink: var(--on-dark);
+  --ink-2: var(--on-dark-2);
+  --rule: var(--dark-rule);
+  --rule-strong: var(--dark-rule-strong);
+  --link-underline: var(--dark-underline);
+  --focus: var(--brass);
+  --button-bg: var(--on-dark);
+  --button-fg: var(--dark);
+  --status-border: var(--on-dark);
+  --row-tint: color-mix(in srgb, var(--on-dark) 6%, var(--dark));
+  --marker: var(--brass);
+  background-color: var(--dark);
+  color: var(--on-dark);
+}
+
+/* ---------- Print: the one light palette ----------
+   A dark page prints badly: dark text on white paper, every band included
+   (the .dark block above resolves to these values too), brass as ink. */
+@media print {
+  :root {
+    color-scheme: light;
+    --paper: #ffffff;
+    --ink: #111111;
+    --ink-2: #4d4d4d;
+    --rule: #dcdcdc;
+    --rule-strong: #111111;
+    --link-underline: #9a9a9a;
+    --foot-bg: #ffffff;
+    --dark: #ffffff;
+    --dark-2: #ffffff;
+    --on-dark: #111111;
+    --on-dark-2: #4d4d4d;
+    --dark-rule: #dcdcdc;
+    --dark-rule-strong: #111111;
+    --dark-underline: #9a9a9a;
+    --brass: #111111;
+    --bar-bg: #ffffff;
+    --hero-centre: #ffffff;
+    --hero-edge: #ffffff;
+  }
+}

@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import DissertationEntry from '../components/DissertationEntry.astro';
+import Entry from '../components/Entry.astro';
+import ExperienceEntry from '../components/ExperienceEntry.astro';
+import Masthead from '../components/Masthead.astro';
+import ReviewEntries from '../components/ReviewEntries.astro';
+import Section from '../components/Section.astro';
+import { Content as Prose } from '../content/prose/research.md';
+import { fellowship, teachingEntry, underReview } from '../lib/cv';
+import { profiles } from '../data/links';
+import { setLinks } from '../lib/scholar';
+
+const review = underReview();
+const teach = teachingEntry();
+const fellow = fellowship();
+/* scholarly profiles set in src/data/links.ts; the section goes when none is set */
+const profileLinks = setLinks([profiles.orcid, profiles.googleScholar, profiles.researchGate]);
+---
+
+<Base
+  title="Research on disability justice in Uganda | Sinmyung Park, PhD"
+  description="Sinmyung Park's research on disability justice and inclusion in Western Uganda: the dissertation Justice That Does Not Travel, work under review, and teaching."
+>
+  <Masthead
+    refLine={['Sinmyung Park, PhD', 'Research']}
+    title="Research"
+    desc="Why disability justice fails to travel from law into practice in Western Uganda."
+  />
+
+  <div class="wrap">
+    <Section headingId="overview-h" label="Overview" indent>
+      <div class="prose"><Prose /></div>
+    </Section>
+
+    <Section headingId="diss-h" label="Dissertation">
+      <ol class="entries">
+        <DissertationEntry />
+      </ol>
+    </Section>
+
+    <Section headingId="review-h" label={review.group} more={{ href: '/writing/', text: 'All writing' }}>
+      <ol class="entries">
+        <ReviewEntries />
+      </ol>
+    </Section>
+
+    <Section headingId="teaching-h" label="Teaching and fellowship">
+      <ol class="entries">
+        <ExperienceEntry entry={teach} detail="all" />
+        <Entry title={fellow.title} range={fellow.range} minor />
+      </ol>
+    </Section>
+
+    {
+      profileLinks.length > 0 && (
+        <Section headingId="profiles-h" label="Profiles" indent>
+          <ul class="plain">
+            {profileLinks.map((l) => (
+              <li>
+                <a href={l.url} rel="me" aria-label={l.label}>{l.text}</a>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )
+    }
+  </div>
+</Base>

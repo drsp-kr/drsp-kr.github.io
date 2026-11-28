@@ -1,0 +1,117 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import tokens from '../styles/tokens.css?raw';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: 'en' | 'ko';
+}
+
+const { title, description, lang = 'en' } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+/* the 404 page has no address of its own: no canonical link or og:url */
+const errorPage = /^\/404(?:\.html|\/)?$/.test(Astro.url.pathname);
+/* the browser chrome takes the page ground, read from the token file (the only place with colour literals) */
+const themeColor = /--paper:\s*(#[0-9a-f]{6})/i.exec(tokens)?.[1];
+if (!themeColor) throw new Error('tokens.css: no --paper colour for theme-color');
+---
+
+<!doctype html>
+<html lang={lang === 'ko' ? 'ko' : 'en-GB'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!errorPage && <link rel="canonical" href={canonical} />}
+    {/* page-specific metadata: Scholar and Dublin Core tags, JSON-LD (DESIGN.md, Search and scholarly metadata) */}
+    <slot name="head" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sinmyung Park, PhD" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!errorPage && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content={lang === 'ko' ? 'ko_KR' : 'en_GB'} />
+    <meta property="og:image" content={new URL('/og-image.png', Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sinmyung Park, PhD. A Life of Praxis." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content={themeColor} />
+    {/* the first screen: Dosis (bar, name, titles) and Open Sans roman (descriptor, facts) */}
+    <link rel="preload" href="/fonts/dosis-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {/*
+      Mark that JavaScript runs, before first paint. With
+      src/scripts/motion.ts and the filter's script on /writing/, the only
+      scripts on the site (DESIGN.md, Behaviour). The notes live here, outside the script, so they cost no
+      bytes in the page.
+
+      .still skips the masthead entrance (and the hero's cue and texture
+      scale-up): on landing at a #fragment (the masthead is out of view) and
+      on arrival by page cross-fade, where the title morph takes its place.
+      A reload plays it like a first visit (off screen when the reload
+      restores a position further down). The title and the brass rule carry
+      their transition names only while on screen, so nothing flies in from
+      afar; '' restores the stylesheet's name (after a return from the
+      back-forward cache).
+    */}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (location.hash) document.documentElement.classList.add('still');
+      (function () {
+        function onScreen(e) {
+          if (!e.viewTransition) return;
+          ['.mast__title', '.mast__rule'].forEach(function (s) {
+            var el = document.querySelector(s);
+            if (!el) return;
+            var r = el.getBoundingClientRect();
+            el.style.viewTransitionName = r.bottom < 0 || r.top > innerHeight ? 'none' : '';
+          });
+        }
+        addEventListener('pageswap', onScreen);
+        addEventListener('pagereveal', function (e) {
+          if (!e.viewTransition) return;
+          document.documentElement.classList.add('still');
+          onScreen(e);
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/motion.ts';
+    </script>
+  </body>
+</html>
+
+<style>
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex: 1;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

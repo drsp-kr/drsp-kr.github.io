@@ -1,0 +1,17 @@
+.superpowers/
+node_modules/
+dist/
+.astro/
+.venv/
+public/cv/*.docx
+.DS_Store
+.env
+.env.production
+npm-debug.log*
+.idea/
+__pycache__/
+mockups/
+
+# local folders (vault, CV source) and the private-terms list: never public
+site.local.json
+site.private-terms.json

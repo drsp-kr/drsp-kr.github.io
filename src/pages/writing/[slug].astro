@@ -1,0 +1,87 @@
+---
+/*
+  One post (DESIGN.md, Posts): the masthead carries the title and the summary;
+  below it, one section ("Post", with "All posts" at right) whose label
+  column holds the date and language and whose body is an <article lang>, in the long-form prose
+  styles of src/styles/post.css. Motion comes from the shared components.
+*/
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Masthead from '../../components/Masthead.astro';
+import { LANG_NAME, postEntries, type PostEntry } from '../../lib/posts';
+import { postDate } from '../../lib/post-order';
+import '../../styles/post.css';
+
+export async function getStaticPaths() {
+  return (await postEntries()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: PostEntry;
+}
+
+const { entry } = Astro.props;
+const { title, summary, lang } = entry.data;
+const date = postDate(entry.data.date);
+const { Content } = await render(entry);
+---
+
+<Base title={`${title} | Sinmyung Park, PhD`} description={summary}>
+  <Masthead variant="post" refLine={['Sinmyung Park, PhD', 'Writing']} title={title} desc={summary} lang={lang} />
+
+  <div class="wrap">
+    <div class="sec post-sec">
+      <div class="sec__head">
+        <p class="sec__title">Post</p>
+        <a class="sec__more" href="/writing/#posts">All posts</a>
+      </div>
+      <div class="sec__body split">
+        <dl class="post__meta">
+          <div>
+            <dt>Published</dt>
+            <dd><time datetime={date.iso}>{date.text}</time></dd>
+          </div>
+          <div>
+            <dt>Language</dt>
+            <dd>{LANG_NAME[lang]}</dd>
+          </div>
+        </dl>
+        <article class="post" lang={lang} aria-labelledby="page-title">
+          <Content />
+        </article>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .post__meta > div + div {
+    padding-top: 16px;
+  }
+
+  .post__meta dt {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    letter-spacing: var(--track-small);
+    color: var(--ink-2);
+  }
+
+  .post__meta dd {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+  }
+
+  @media (max-width: 720px) {
+    .post__meta {
+      display: flex;
+      gap: 32px;
+    }
+
+    .post__meta > div + div {
+      padding-top: 0;
+    }
+  }
+</style>

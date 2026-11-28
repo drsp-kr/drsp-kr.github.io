@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pdfFacts } from '../lib/pdf-facts';
+import DataTable from '../components/DataTable.astro';
+import Entry from '../components/Entry.astro';
+import ExperienceEntry from '../components/ExperienceEntry.astro';
+import KeyFacts, { type Fact } from '../components/KeyFacts.astro';
+import Masthead from '../components/Masthead.astro';
+import PublicationList from '../components/PublicationList.astro';
+import Section from '../components/Section.astro';
+import { currentRole, cv, earlier, experience, honourRows, honours, latestDegree, pairRows, wordRanges } from '../lib/cv';
+import { HONOUR_COLUMNS } from '../lib/table';
+
+const cvPdf = '/cv/Sinmyung-Park-CV.pdf';
+/* page count and size from the committed file, as the dissertation link does */
+const cvFacts = pdfFacts(readFileSync(join(process.cwd(), 'public', cvPdf)));
+
+const role = currentRole();
+const degree = latestDegree();
+/* Header facts a CV reader looks for first; nationality only when cv.json has it. */
+const facts: Fact[] = [
+  { label: 'Role', value: role.role, sub: role.roleSub },
+  { label: 'Organisation', value: role.org, sub: role.orgSub },
+  { label: 'Degree', value: degree.degree, sub: `${degree.school}, ${degree.year}` },
+  ...(cv.nationality ? [{ label: 'Nationality', value: cv.nationality }] : []),
+];
+
+const honourList = honourRows(honours());
+const languageRows = pairRows(cv.languages);
+const skillRows = pairRows(cv.skills);
+---
+
+<Base
+  title="Curriculum vitae | Sinmyung Park, PhD"
+  description="Curriculum vitae of Sinmyung Park, PhD, development practitioner and human rights researcher: disability inclusion, education, publications and honours."
+>
+  <Masthead refLine={['Sinmyung Park, PhD', 'Curriculum vitae']} title="Curriculum vitae" desc="Experience, education, publications, honours and skills.">
+    <KeyFacts facts={facts} />
+    <p class="actions cv-actions">
+      <a class="btn btn--solid" href={cvPdf} aria-describedby="cv-pdf-note">Download CV (PDF, {cvFacts.pages} pages, {cvFacts.size})</a>
+    </p>
+    <p class="note cv-pdf-note" id="cv-pdf-note">PDF, not tagged for screen readers. This page is the accessible version.</p>
+  </Masthead>
+
+  <div class="wrap">
+    <Section headingId="profile-h" id="profile" label="Profile" indent>
+      <div class="prose"><p>{cv.profile}</p></div>
+    </Section>
+
+    <Section headingId="experience-h" id="experience" label="Experience">
+      <ol class="entries">
+        {experience().map((e) => <ExperienceEntry entry={e} detail="all" />)}
+      </ol>
+    </Section>
+
+    <Section headingId="earlier-h" id="earlier" label="Earlier experience">
+      <ol class="entries">
+        {earlier().map((e) => <ExperienceEntry entry={e} detail="all" />)}
+      </ol>
+    </Section>
+
+    <Section headingId="education-h" id="education" label="Education">
+      <ol class="entries">
+        {
+          cv.education.map((e) => (
+            <Entry title={e.degree} org={e.school}>
+              <time slot="date" datetime={e.year}>{e.year}</time>
+              {e.notes.map((n) => (
+                <p class="entry__text">{n}</p>
+              ))}
+            </Entry>
+          ))
+        }
+      </ol>
+    </Section>
+
+    <Section headingId="publications-h" id="publications" label="Publications">
+      <PublicationList groups={cv.publications} idPrefix="cv-pubs" />
+    </Section>
+
+    <Section headingId="honours-h" id="honours" label="Honours">
+      <DataTable
+        caption="Honours, awards and fellowships"
+        columns={HONOUR_COLUMNS}
+        rows={honourList}
+      />
+    </Section>
+
+    <Section headingId="training-h" id="training" label="Training">
+      <ul class="plain">
+        {cv.training.map((t) => <li>{wordRanges(t)}</li>)}
+      </ul>
+    </Section>
+
+    <Section headingId="languages-h" id="languages" label="Languages">
+      <DataTable caption="Languages" columns={[{ label: 'Language' }, { label: 'Proficiency' }]} rows={languageRows} />
+    </Section>
+
+    <Section headingId="skills-h" id="skills" label="Skills">
+      <DataTable caption="Skills" columns={[{ label: 'Area' }, { label: 'Detail' }]} rows={skillRows} />
+    </Section>
+
+    <Section headingId="volunteer-h" id="volunteer" label="Volunteer work">
+      <ul class="plain">
+        {cv.volunteer.map((v) => <li>{wordRanges(v)}</li>)}
+      </ul>
+    </Section>
+  </div>
+</Base>
+
+<style>
+  .cv-actions {
+    padding-top: 32px;
+  }
+
+  /* the PDF is not tagged: say so beside the button (DESIGN.md, Notes) */
+  .cv-pdf-note {
+    padding-top: var(--b);
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+/*
+  A section listing posts as a typed table (title, date), newest first. It is
+  always in the page, so its id can be linked, but stays hidden (the hidden
+  attribute, so assistive technology skips it too) while there are no posts.
+  A Korean title carries lang="ko" and a mono note "In Korean".
+*/
+import DataTable, { type Row } from './DataTable.astro';
+import Section from './Section.astro';
+import type { Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  id: string;
+  label: string;
+  more?: { href: string; text: string };
+}
+
+const { posts, id, label, more } = Astro.props;
+const rows: Row[] = posts.map((p) => ({
+  head: { text: p.title, href: p.href, ...(p.lang === 'ko' ? { lang: 'ko' as const, note: 'In Korean' } : {}) },
+  cells: [{ text: p.date.text, iso: p.date.iso }],
+}));
+---
+
+<Section headingId={`${id}-h`} id={id} label={label} more={posts.length ? more : undefined} hidden={posts.length === 0}>
+  <DataTable caption={`${label}, newest first`} columns={[{ label: 'Title' }, { label: 'Date', kind: 'num' }]} rows={rows} />
+</Section>

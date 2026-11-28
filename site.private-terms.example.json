@@ -1,0 +1,10 @@
+{
+  "about": "Copy to site.private-terms.json (git-ignored) and replace these invented examples. Group names are free and stay in that file: the check names a group only by its number. Entry keys: pattern, and optionally requires (a word that must also be in the sentence or entry), scope (unit, sentence or entry), allowedContext (matches that are fine) and caseSensitive.",
+  "categories": {
+    "group1": [{ "pattern": "\\bZorblex\\b" }],
+    "group2": [{ "pattern": "(?<!\\d)QX-4417(?!\\d)" }],
+    "group3": [{ "pattern": "\\bGlimmerwick\\b", "requires": "\\b(?:teapots?|kettles?)\\b", "allowedContext": ["\\bGlimmerwick[–-]Snorrel\\b"], "scope": "sentence" }],
+    "group4": [{ "pattern": "\\bWuffle Lane\\b", "caseSensitive": true }],
+    "group5": [{ "pattern": "\\b(?:blue|green) velvet\\b", "requires": "Plonkett Chess Club", "scope": "entry" }]
+  }
+}
