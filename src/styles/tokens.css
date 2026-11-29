@@ -2,11 +2,12 @@
   Dossier x Rhythm tokens (see DESIGN.md).
   The ONLY file that may contain colour literals, font-family names, or
   duration and easing values.
-  Midnight navy and brass: navy ink on a cool near-white page, midnight
-  navy bands (bar, hero, mastheads, figures, contact, footer) between the
-  light sections, and one brass accent used only on those bands (the
-  current nav item on the bar, the hairline under the name, the figures on
-  Practice, focus rings on the bands). Print has its own block at the end.
+  Two palettes that follow the system setting: light (white page, deep
+  UN-blue bands, sky-blue accent) and dark (the original grey page, near-black
+  bands, brass accent). In both, the bands (bar, hero, mastheads, figures,
+  contact, footer) carry the one accent (the current nav item on the bar, the
+  hairline under the name, the figures on Practice, focus rings on the
+  bands). Print has its own block at the end.
 */
 
 /* ---------- Fonts: self-hosted, OFL (public/fonts/OFL-*.txt) ---------- */
@@ -59,34 +60,39 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ---------- The palette: midnight navy and brass ---------- */
+/* ---------- The palettes: light (UN blue) and dark (grey and brass) ----------
+   The site follows the visitor's system setting (prefers-color-scheme); there
+   is no toggle. Light is the default: a white page, UN-blue section rules and
+   deep UN-blue bands with a sky-blue accent. Dark is the original palette:
+   light grey ink on a near-black page, darker bands, a brass accent. The
+   accent token keeps the name --brass in both. */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 
-  /* page ground: the light page between the bands */
-  --paper: #f4f6f9;
-  --ink: #121a26;
-  --ink-2: #4f5b6b;            /* secondary text: dates, labels, cells */
-  --rule: #d6dce4;             /* hairlines between rows (decorative) */
-  --rule-strong: #5f6b7a;      /* the rule under a section title */
-  --link-underline: #94a0ae;   /* resting underline (decorative) */
-  --foot-bg: #0e1726;          /* footer band */
+  /* page ground: the white page between the bands */
+  --paper: #ffffff;
+  --ink: #1a2b3c;
+  --ink-2: #4a5a6b;            /* secondary text: dates, labels, cells */
+  --rule: #dde3ea;             /* hairlines between rows (decorative) */
+  --rule-strong: #0a6ebd;      /* the rule under a section title: UN blue */
+  --link-underline: #8fb4d3;   /* resting underline (decorative) */
+  --foot-bg: #00305a;          /* footer band */
 
   /* dark grounds (bands): the bar, the hero, inner mastheads, the figures
-     band, the contact band: midnight navy between the light sections */
-  --dark: #0e1726;
-  --dark-2: #1a2536;
-  --on-dark: #eef2f7;
-  --on-dark-2: #a9b4c3;
-  --dark-rule: #233047;        /* hairlines on dark */
-  --dark-rule-strong: #3e4d66; /* section-title rule and facts rule on dark */
-  --dark-underline: #6f7d93;   /* resting link underline on dark */
-  --brass: #d6a957;            /* the one accent: dark grounds only */
-  --bar-bg: color-mix(in srgb, #0e1726 96%, transparent);
-  --hero-centre: #15223a;      /* the hero's soft radial ground */
-  --hero-edge: #09101c;
+     band, the contact band: deep UN blue between the white sections */
+  --dark: #00305a;
+  --dark-2: #0a3f6d;
+  --on-dark: #ffffff;
+  --on-dark-2: #bdd5ea;
+  --dark-rule: #164a76;        /* hairlines on dark */
+  --dark-rule-strong: #3b6d96; /* section-title rule and facts rule on dark */
+  --dark-underline: #7fa6c6;   /* resting link underline on dark */
+  --brass: #5cc8f2;            /* the one accent, sky blue: dark grounds only */
+  --bar-bg: color-mix(in srgb, #00305a 96%, transparent);
+  --hero-centre: #003766;      /* the hero's soft radial ground */
+  --hero-edge: #001c37;
   --texture: #ffffff;          /* contour lines, at --texture-alpha */
-  --texture-alpha: 0.065;
+  --texture-alpha: 0.05;
 
   /* derived: re-declared for the bands in the .dark block below */
   --focus: var(--ink);
@@ -153,10 +159,36 @@
   --sec-space: 120px;
 }
 
+/* ---------- Dark: the original grey and brass palette ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #232323;
+    --ink: #ececec;
+    --ink-2: #ababab;
+    --rule: #363636;
+    --rule-strong: #8c8c8c;
+    --link-underline: #6e6e6e;
+    --foot-bg: #111111;
+    --dark: #111111;
+    --dark-2: #252525;
+    --on-dark: #f2f2f2;
+    --on-dark-2: #b0b0b0;
+    --dark-rule: #363636;
+    --dark-rule-strong: #5a5a5a;
+    --dark-underline: #777777;
+    --brass: #dcae5a;
+    --bar-bg: color-mix(in srgb, #111111 96%, transparent);
+    --hero-centre: #1c1c1c;
+    --hero-edge: #0c0c0c;
+    --texture-alpha: 0.075;
+  }
+}
+
 /* ---------- Dark grounds (bands) ----------
    Re-scopes the page tokens, so every component inside a .dark band (links,
    buttons, rules, tables, section heads) takes the band values (the bands
-   are navy against the light page and carry brass). Derived
+   are darker than the page and carry the accent). Derived
    tokens are re-declared here because a var() resolves where it is declared. */
 .dark {
   color-scheme: dark;

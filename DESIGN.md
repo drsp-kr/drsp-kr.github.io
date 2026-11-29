@@ -1,6 +1,6 @@
 # DESIGN.md: Dossier x Rhythm
 
-The rulebook for every page. Structure: **Dossier** (a labelled record: label column, hairline rules, typed tables). Visual language: **Rhythm** (midnight navy and brass: light reading sections between navy bands, wide-tracked Dosis capitals for short labels, Open Sans for reading, one brass accent on the navy grounds). Approved reference: `mockups/12-rhythm-hybrid/`. Reference implementation: `src/pages/index.astro`.
+The rulebook for every page. Structure: **Dossier** (a labelled record: label column, hairline rules, typed tables). Visual language: **Rhythm** (two palettes that follow the system setting: light, white reading sections between deep UN-blue bands with a sky-blue accent; dark, the original grey page with near-black bands and a brass accent; wide-tracked Dosis capitals for short labels, Open Sans for reading). Approved reference: `mockups/12-rhythm-hybrid/`. Reference implementation: `src/pages/index.astro`.
 
 ## Files
 
@@ -18,65 +18,66 @@ The rulebook for every page. Structure: **Dossier** (a labelled record: label co
 
 ## Colour tokens
 
-**Midnight navy and brass** (chosen by the client on 2026-11-29, replacing the earlier dark-only grey palette): a cool near-white page for reading, midnight navy bands between the sections, brass only on the bands. Not the cream-and-terracotta of generic generated sites. One palette, defined once on `:root` in `tokens.css` with `color-scheme: light` (also `<meta name="color-scheme" content="light">`, and a `<meta name="theme-color">` read from `--dark` at build time, so the browser chrome matches the navy bar). There is no theme toggle and no stored preference. `html` carries the page ground as its background. Print has its own block (see Print).
+**Two palettes, following the visitor's system setting** (chosen by the client on 2026-11-29): light is "UN blue" (a white page, UN-blue section rules, deep UN-blue bands, a sky-blue accent), dark is the site's original grey-and-brass palette. Not the cream-and-terracotta of generic generated sites. `tokens.css` declares light on `:root` (`color-scheme: light dark`) and dark in `@media (prefers-color-scheme: dark)`; `<meta name="color-scheme" content="light dark">` and two `<meta name="theme-color">` with `media` (each palette's `--dark`, read from `tokens.css` at build time: the first `--dark` is light's, the second dark's). No toggle and no stored preference. The accent token is called `--brass` in both palettes. `html` carries the page ground as its background. Print has its own block (see Print). The accessibility check runs every page in both schemes.
 
-**Page ground** (the light page between the bands):
+| token | light (UN blue) | dark (original) | use |
+|---|---|---|---|
+| `--paper` | `#ffffff` | `#232323` | page ground |
+| `--ink` | `#1a2b3c` | `#ececec` | text |
+| `--ink-2` | `#4a5a6b` | `#ababab` | secondary text: dates, labels, cells, captions |
+| `--rule` | `#dde3ea` | `#363636` | hairlines between rows (decorative) |
+| `--rule-strong` | `#0a6ebd` (UN blue) | `#8c8c8c` | the rule under a section title |
+| `--link-underline` | `#8fb4d3` | `#6e6e6e` | resting underline (decorative) |
+| `--foot-bg` | `#00305a` | `#111111` | footer band |
+| `--dark` / `--dark-2` | `#00305a` / `#0a3f6d` | `#111111` / `#252525` | band ground; `theme-color` / masthead bottom rule |
+| `--on-dark` / `--on-dark-2` | `#ffffff` / `#bdd5ea` | `#f2f2f2` / `#b0b0b0` | text / secondary text on bands |
+| `--dark-rule` / `--dark-rule-strong` | `#164a76` / `#3b6d96` | `#363636` / `#5a5a5a` | hairlines / title rule and facts rule on bands |
+| `--dark-underline` | `#7fa6c6` | `#777777` | resting link underline on bands |
+| `--brass` (the accent) | `#5cc8f2` (sky blue) | `#dcae5a` (brass) | the one accent (see below) |
+| `--bar-bg` | `#00305a` at 96% | `#111` at 96% | the bar |
+| `--hero-centre` / `--hero-edge` | `#003766` / `#001c37` | `#1c1c1c` / `#0c0c0c` | the hero's soft radial ground |
+| `--texture` / `--texture-alpha` | `#ffffff` / `0.05` | `#ffffff` / `0.075` | contour lines |
 
-| token | value | use |
-|---|---|---|
-| `--paper` | `#f4f6f9` | page ground |
-| `--ink` | `#121a26` | text |
-| `--ink-2` | `#4f5b6b` | secondary text: dates, labels, cells, captions |
-| `--rule` | `#d6dce4` | hairlines between rows (decorative) |
-| `--rule-strong` | `#5f6b7a` | the rule under a section title |
-| `--link-underline` | `#94a0ae` | resting underline (decorative) |
-| `--foot-bg` | `#0e1726` | footer band (top rule `--rule-strong`, so it stays apart from the contact band, which shares its ground) |
-| `--focus`, `--button-bg`, `--status-border`, `--marker` | `= --ink` | ring, solid button, status border, row marker; the outlined button's fill |
-| `--button-fg` | `= --paper` | solid button label |
-| `--row-tint` | 5% ink over paper (`#e9ebee`) | row hover and focus-within |
+Derived in both: `--focus`, `--button-bg`, `--status-border`, `--marker` `= --ink`; `--button-fg` `= --paper`; `--row-tint` 5% ink over paper.
 
-**Dark grounds** (bar, hero, inner mastheads, figures band, contact band, footer): midnight navy, 16.59:1 against the page, and every band edge also carries a rule.
+**Bands** (bar, hero, inner mastheads, figures band, contact band, footer) carry a rule on every edge. `.dark` (in `tokens.css`) re-scopes the page tokens to the band values (`--paper: var(--dark)`, `--ink: var(--on-dark)`, `--focus: var(--brass)`, `--marker: var(--brass)` and so on), so any component inside a band just works; derived tokens are re-declared there because a `var()` resolves where it is declared.
 
-| token | value | use |
-|---|---|---|
-| `--dark` / `--dark-2` | `#0e1726` / `#1a2536` | band ground; `theme-color` / masthead bottom rule |
-| `--on-dark` / `--on-dark-2` | `#eef2f7` / `#a9b4c3` | text / secondary text |
-| `--dark-rule` / `--dark-rule-strong` | `#233047` / `#3e4d66` | hairlines / title rule and facts rule |
-| `--dark-underline` | `#6f7d93` | resting link underline |
-| `--brass` | `#d6a957` | the one accent (see below) |
-| `--bar-bg` | `#0e1726` at 96% | the bar |
-| `--hero-centre` / `--hero-edge` | `#15223a` / `#09101c` | the hero's soft radial ground |
-| `--texture` / `--texture-alpha` | `#ffffff` / `0.065` | contour lines |
-
-`.dark` (in `tokens.css`) re-scopes the page tokens to these values (`--paper: var(--dark)`, `--ink: var(--on-dark)`, `--focus: var(--brass)`, `--marker: var(--brass)` and so on), so any component inside a band just works. Derived tokens are re-declared there because a `var()` resolves where it is declared.
-
-**Brass** appears only on dark grounds (the bands): the current nav item and its 1px marker, the hairline under the h1, the figures on /practice/, the reading-progress line on the bar, focus rings and the row marker inside dark bands. Never on the page ground (it would fail contrast there).
+**The accent** appears only on the bands: the current nav item and its 1px marker, the hairline under the h1, the figures on /practice/, the reading-progress line on the bar, focus rings and the row marker inside bands. Never on the page ground.
 
 ## Print
 
-The navy bands print badly, so `@media print` in `tokens.css` swaps every colour token (page and band tokens alike) for the print palette: `--paper`, `--dark`, `--dark-2`, `--foot-bg`, `--bar-bg`, `--hero-centre`, `--hero-edge` `#ffffff`; `--ink`, `--on-dark`, `--rule-strong`, `--dark-rule-strong` and `--brass` `#111111`; `--ink-2` / `--on-dark-2` `#4d4d4d` (8.45:1); `--rule` / `--dark-rule` `#dcdcdc`; underlines `#9a9a9a`. The print rules at the end of `base.css` hide the bar's navigation, the progress line, the skip link, the hero texture and the scroll cue, drop the hero's full-screen height, keep links underlined in ink, set `--sec-space` to 48px, and avoid breaks inside entries, table rows, key-fact cells and contact rows (and after section titles). Checked on `/` and `/cv/` (A4).
+The bands print badly, so `@media print` in `tokens.css` swaps every colour token (page and band tokens alike) for the print palette: `--paper`, `--dark`, `--dark-2`, `--foot-bg`, `--bar-bg`, `--hero-centre`, `--hero-edge` `#ffffff`; `--ink`, `--on-dark`, `--rule-strong`, `--dark-rule-strong` and `--brass` `#111111`; `--ink-2` / `--on-dark-2` `#4d4d4d` (8.45:1); `--rule` / `--dark-rule` `#dcdcdc`; underlines `#9a9a9a`. The print rules at the end of `base.css` hide the bar's navigation, the progress line, the skip link, the hero texture and the scroll cue, drop the hero's full-screen height, keep links underlined in ink, set `--sec-space` to 48px, and avoid breaks inside entries, table rows, key-fact cells and contact rows (and after section titles). Checked on `/` and `/cv/` (A4).
 
 ## Required contrast pairs (WCAG 2.1 AA)
 
-4.5:1 for text under 24px; 3:1 for larger text and for focus rings. Computed (sRGB relative luminance), one palette:
+4.5:1 for text under 24px; 3:1 for larger text and for focus rings. Computed (sRGB relative luminance). The accessibility check also measures both schemes in the browser (`Themes: light and dark`).
+
+**Light (UN blue)**
 
 | ground | foreground on background | min | ratio |
 |---|---|---|---|
-| page | `--ink` on `--paper` (and both buttons at rest and filled, pressed filter, ring) | 4.5 | 16.14 |
-| page | `--ink-2` on `--paper` | 4.5 | 6.38 |
-| page | `--rule-strong` on `--paper` (section-title rule, non-text) | 3 | 5.01 |
-| page | `--ink` / `--ink-2` on `--row-tint` (`#e9ebee`) | 4.5 | 14.63 / 5.78 |
-| bands, footer | `--on-dark` / `--on-dark-2` on `--dark` (`#0e1726`; the footer's `--foot-bg` is the same) | 4.5 | 15.98 / 8.56 |
-| bands | `--brass` on `--dark` (nav item, figures, ring) | 4.5 | 8.27 |
-| bands | solid button `--dark` on `--on-dark`; filled: `--on-dark` on `--dark` | 4.5 | 15.98 |
-| bands | `--on-dark` / `--on-dark-2` on the dark `--row-tint` (`#1b2433`) | 4.5 | 13.87 / 7.43 |
-| bar over the page | `--on-dark` / `--on-dark-2` / `--brass` on the bar over `--paper` (`#17202e`) | 4.5 | 14.56 / 7.80 / 7.54 |
-| hero | `--on-dark` / `--on-dark-2` / `--brass` on `--hero-centre` | 4.5 | 14.13 / 7.57 / 7.32 |
-| hero | the same on a texture line at the hero centre (`#243047`) | 4.5 | 11.76 / 6.30 / 6.09 |
-| hero, clear bar | the same where two lines cross at the hero centre (`#323e53`, computed worst case; also the home tagline) | 4.5 | 9.58 / 5.13 / 4.96 |
-| print | `#111` / `#4d4d4d` on white | 4.5 | 18.88 / 8.45 |
+| page | `--ink` / `--ink-2` on `--paper` (ink also both buttons, pressed filter, ring) | 4.5 | 14.44 / 7.08 |
+| page | `--rule-strong` on `--paper` (non-text) | 3 | 5.28 |
+| page | `--ink` / `--ink-2` on `--row-tint` (`#f4f4f5`) | 4.5 | 13.13 / 6.44 |
+| bands, footer | `--on-dark` / `--on-dark-2` / accent on `--dark` | 4.5 | 13.37 / 8.83 / 7.00 |
+| bands | the same on the band `--row-tint` (`#0f3c64`) | 4.5 | 11.35 / 7.49 / 5.94 |
+| bar over the page | the same on the bar over `--paper` (`#0a3861`) | 4.5 | 11.99 / 7.92 / 6.28 |
+| hero | the same on `--hero-centre` / a texture line (`#0d416e`) / two crossing lines (`#194a75`, worst case) | 4.5 | 12.08 / 7.98 / 6.33; 10.51 / 6.94 / 5.50; 9.22 / 6.09 / 4.83 |
 
-Lowest text pair: 4.96 (brass on two crossing texture lines, computed worst case; the brass there is the 1px hairline and the nav item, never body text); the lowest pair on a flat ground is 5.78; the lowest focus ring is 8.27 (brass on a band; ink on the page 16.14). The accessibility check marks the hero's descriptor and key-fact captions at 375px as `contrast-review` (no dominant ground behind text on the texture): reviewed by eye on 2026-11-29 at 1280 and 375px, readable, and within the computed worst case above. Any new text colour on any ground needs a row here first.
+**Dark (original)**
+
+| ground | foreground on background | min | ratio |
+|---|---|---|---|
+| page | `--ink` / `--ink-2` on `--paper` | 4.5 | 13.30 / 6.84 |
+| page | `--ink` / `--ink-2` on `--row-tint` (`#2d2d2d`) | 4.5 | 11.66 / 6.00 |
+| bands, footer | `--on-dark` / `--on-dark-2` / accent on `--dark` | 4.5 | 16.87 / 8.71 / 9.21 |
+| bands | `--on-dark` / `--on-dark-2` on the band `--row-tint` (`#1e1e1e`) | 4.5 | 14.89 / 7.69 |
+| bar over the page | the same on the bar over `--paper` (`#121212`) | 4.5 | 16.73 / 8.64 / 9.14 |
+| hero | `--on-dark` / `--on-dark-2` on `--hero-centre`; on a texture line (`#2d2d2d`); `--on-dark-2` where two lines cross (`#3d3d3d`, worst case) | 4.5 | 15.22 / 7.86; 12.30 / 6.35; 5.01 |
+
+**Print**: `#111` / `#4d4d4d` on white, 18.88 / 8.45.
+
+Lowest text pair: 4.83 (light, the accent on two crossing texture lines; the accent there is the 1px hairline and the nav item, never body text). Any new text colour on any ground needs a row here first, in both palettes.
 
 ## Typefaces
 
