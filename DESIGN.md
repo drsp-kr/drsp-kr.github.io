@@ -18,27 +18,27 @@ The rulebook for every page. Structure: **Dossier** (a labelled record: label co
 
 ## Colour tokens
 
-**Two palettes, following the visitor's system setting** (chosen by the client on 2026-11-29): light is "UN blue" (a white page, UN-blue section rules, deep UN-blue bands, a sky-blue accent), dark is the site's original grey-and-brass palette. Not the cream-and-terracotta of generic generated sites. `tokens.css` declares light on `:root` (`color-scheme: light dark`) and dark in `@media (prefers-color-scheme: dark)`; `<meta name="color-scheme" content="light dark">` and two `<meta name="theme-color">` with `media` (each palette's `--dark`, read from `tokens.css` at build time: the first `--dark` is light's, the second dark's). A **light/dark button** at the end of the bar (`.theme-toggle`, `src/scripts/theme.ts`; a half-filled circle icon, accessible name "Dark mode", `aria-pressed` true while dark is in effect, in the accent colour then) overrides the system setting: the choice is stored in `localStorage` (`theme`) and set as `data-theme` on `<html>` by the inline head script before first paint on every page; `tokens.css` repeats the dark values under `:root[data-theme='dark']` and limits the system dark block to `:root:not([data-theme='light'])`; the print block outranks both. A chosen theme also rewrites the `theme-color` metas to that palette's `--dark`. Shown only with JavaScript; under 720px it sits at the right of the name's row as a 44px target. There is no way back to "follow the system" except clearing site data (a deliberate simplification). The accent token is called `--brass` in both palettes. `html` carries the page ground as its background. Print has its own block (see Print). The accessibility check runs every page in both schemes.
+**Two palettes, following the visitor's system setting** (chosen by the client on 2026-11-29): light is "UN", modelled on un.org's own computed colours (a white page with charcoal text, UN-blue `#009edb` section rules, charcoal bands like un.org's navigation bar and footer, a UN-blue accent on the bands, pale UN-blue row tints like its section bands), dark is the site's original grey-and-brass palette. Not the cream-and-terracotta of generic generated sites. `tokens.css` declares light on `:root` (`color-scheme: light dark`) and dark in `@media (prefers-color-scheme: dark)`; `<meta name="color-scheme" content="light dark">` and two `<meta name="theme-color">` with `media` (each palette's `--dark`, read from `tokens.css` at build time: the first `--dark` is light's, the second dark's). A **light/dark button** at the end of the bar (`.theme-toggle`, `src/scripts/theme.ts`; a half-filled circle icon, accessible name "Dark mode", `aria-pressed` true while dark is in effect, in the accent colour then) overrides the system setting: the choice is stored in `localStorage` (`theme`) and set as `data-theme` on `<html>` by the inline head script before first paint on every page; `tokens.css` repeats the dark values under `:root[data-theme='dark']` and limits the system dark block to `:root:not([data-theme='light'])`; the print block outranks both. A chosen theme also rewrites the `theme-color` metas to that palette's `--dark`. Shown only with JavaScript; under 720px it sits at the right of the name's row as a 44px target. There is no way back to "follow the system" except clearing site data (a deliberate simplification). The accent token is called `--brass` in both palettes. `html` carries the page ground as its background. Print has its own block (see Print). The accessibility check runs every page in both schemes.
 
-| token | light (UN blue) | dark (original) | use |
+| token | light (UN) | dark (original) | use |
 |---|---|---|---|
 | `--paper` | `#ffffff` | `#232323` | page ground |
-| `--ink` | `#1a2b3c` | `#ececec` | text |
-| `--ink-2` | `#4a5a6b` | `#ababab` | secondary text: dates, labels, cells, captions |
-| `--rule` | `#dde3ea` | `#363636` | hairlines between rows (decorative) |
-| `--rule-strong` | `#0a6ebd` (UN blue) | `#8c8c8c` | the rule under a section title |
-| `--link-underline` | `#8fb4d3` | `#6e6e6e` | resting underline (decorative) |
-| `--foot-bg` | `#00305a` | `#111111` | footer band |
-| `--dark` / `--dark-2` | `#00305a` / `#0a3f6d` | `#111111` / `#252525` | band ground; `theme-color` / masthead bottom rule |
-| `--on-dark` / `--on-dark-2` | `#ffffff` / `#bdd5ea` | `#f2f2f2` / `#b0b0b0` | text / secondary text on bands |
-| `--dark-rule` / `--dark-rule-strong` | `#164a76` / `#3b6d96` | `#363636` / `#5a5a5a` | hairlines / title rule and facts rule on bands |
-| `--dark-underline` | `#7fa6c6` | `#777777` | resting link underline on bands |
-| `--brass` (the accent) | `#5cc8f2` (sky blue) | `#dcae5a` (brass) | the one accent (see below) |
-| `--bar-bg` | `#00305a` at 96% | `#111` at 96% | the bar |
-| `--hero-centre` / `--hero-edge` | `#003766` / `#001c37` | `#1c1c1c` / `#0c0c0c` | the hero's soft radial ground |
-| `--texture` / `--texture-alpha` | `#ffffff` / `0.05` | `#ffffff` / `0.075` | contour lines |
+| `--ink` | `#333333` | `#ececec` | text |
+| `--ink-2` | `#5c5c5c` | `#ababab` | secondary text: dates, labels, cells, captions |
+| `--rule` | `#e0e0e0` | `#363636` | hairlines between rows (decorative) |
+| `--rule-strong` | `#009edb` (UN blue) | `#8c8c8c` | the rule under a section title |
+| `--link-underline` | `#7fc6ea` | `#6e6e6e` | resting underline (decorative) |
+| `--foot-bg` | `#2b2b2b` | `#111111` | footer band |
+| `--dark` / `--dark-2` | `#2b2b2b` / `#3a3a3a` | `#111111` / `#252525` | band ground; `theme-color` / masthead bottom rule |
+| `--on-dark` / `--on-dark-2` | `#ffffff` / `#c8c8c8` | `#f2f2f2` / `#b0b0b0` | text / secondary text on bands |
+| `--dark-rule` / `--dark-rule-strong` | `#404040` / `#5e5e5e` | `#363636` / `#5a5a5a` | hairlines / title rule and facts rule on bands |
+| `--dark-underline` | `#8a8a8a` | `#777777` | resting link underline on bands |
+| `--brass` (the accent) | `#45b8ea` (UN blue, lifted for contrast) | `#dcae5a` (brass) | the one accent (see below) |
+| `--bar-bg` | `#2b2b2b` at 96% | `#111` at 96% | the bar |
+| `--hero-centre` / `--hero-edge` | `#2e2e2e` / `#1c1c1c` | `#1c1c1c` / `#0c0c0c` | the hero's soft radial ground |
+| `--texture` / `--texture-alpha` | `#ffffff` / `0.04` | `#ffffff` / `0.075` | contour lines |
 
-Derived in both: `--focus`, `--button-bg`, `--status-border`, `--marker` `= --ink`; `--button-fg` `= --paper`; `--row-tint` 5% ink over paper.
+Derived in both: `--focus`, `--button-bg`, `--status-border`, `--marker` `= --ink`; `--button-fg` `= --paper`. `--row-tint`: light `#eaf3fb` (pale UN blue), dark 5% ink over paper.
 
 **Bands** (bar, hero, inner mastheads, figures band, contact band, footer) carry a rule on every edge. `.dark` (in `tokens.css`) re-scopes the page tokens to the band values (`--paper: var(--dark)`, `--ink: var(--on-dark)`, `--focus: var(--brass)`, `--marker: var(--brass)` and so on), so any component inside a band just works; derived tokens are re-declared there because a `var()` resolves where it is declared.
 
@@ -52,17 +52,17 @@ The bands print badly, so `@media print` in `tokens.css` swaps every colour toke
 
 4.5:1 for text under 24px; 3:1 for larger text and for focus rings. Computed (sRGB relative luminance). The accessibility check also measures both schemes in the browser (`Themes: light and dark`).
 
-**Light (UN blue)**
+**Light (UN)**
 
 | ground | foreground on background | min | ratio |
 |---|---|---|---|
-| page | `--ink` / `--ink-2` on `--paper` (ink also both buttons, pressed filter, ring) | 4.5 | 14.44 / 7.08 |
-| page | `--rule-strong` on `--paper` (non-text) | 3 | 5.28 |
-| page | `--ink` / `--ink-2` on `--row-tint` (`#f4f4f5`) | 4.5 | 13.13 / 6.44 |
-| bands, footer | `--on-dark` / `--on-dark-2` / accent on `--dark` | 4.5 | 13.37 / 8.83 / 7.00 |
-| bands | the same on the band `--row-tint` (`#0f3c64`) | 4.5 | 11.35 / 7.49 / 5.94 |
-| bar over the page | the same on the bar over `--paper` (`#0a3861`) | 4.5 | 11.99 / 7.92 / 6.28 |
-| hero | the same on `--hero-centre` / a texture line (`#0d416e`) / two crossing lines (`#194a75`, worst case) | 4.5 | 12.08 / 7.98 / 6.33; 10.51 / 6.94 / 5.50; 9.22 / 6.09 / 4.83 |
+| page | `--ink` / `--ink-2` on `--paper` (ink also both buttons, pressed filter, ring) | 4.5 | 12.63 / 6.69 |
+| page | `--rule-strong` on `--paper` (non-text) | 3 | 3.04 |
+| page | `--ink` / `--ink-2` on `--row-tint` (`#eaf3fb`) | 4.5 | 11.26 / 5.96 |
+| bands, footer | `--on-dark` / `--on-dark-2` / accent on `--dark` | 4.5 | 14.16 / 8.46 / 6.27 |
+| bands | the same on the band `--row-tint` (`#383838`) | 4.5 | 11.73 / 7.01 / 5.19 |
+| bar over the page | the same on the bar over `--paper` (`#333333`) | 4.5 | 12.63 / 7.55 / 5.59 |
+| hero | the same on `--hero-centre` / two crossing lines (`#3e3e3e`, worst case) | 4.5 | 13.58 / 8.12 / 6.01; 10.70 / 6.39 / 4.74 |
 
 **Dark (original)**
 
@@ -77,7 +77,7 @@ The bands print badly, so `@media print` in `tokens.css` swaps every colour toke
 
 **Print**: `#111` / `#4d4d4d` on white, 18.88 / 8.45.
 
-Lowest text pair: 4.83 (light, the accent on two crossing texture lines; the accent there is the 1px hairline and the nav item, never body text). Any new text colour on any ground needs a row here first, in both palettes.
+Lowest text pair: 4.74 (light, the accent on two crossing texture lines; the accent there is the 1px hairline and the nav item, never body text). Any new text colour on any ground needs a row here first, in both palettes.
 
 ## Typefaces
 

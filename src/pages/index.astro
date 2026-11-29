@@ -202,6 +202,17 @@ const jsonLd = homeJsonLd(Astro.site!, {
     font-size: 1.625rem;
     line-height: 2.5rem;
     font-weight: 300;
+    overflow-wrap: anywhere;
+  }
+
+  /* up to 1000px the value column beside the labels is too narrow for the
+     email at this size (it ran past the window at 721 to 760px): the label
+     goes above its value, as on phones */
+  @media (max-width: 1000px) {
+    .contact > div {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 4px;
+    }
   }
 
   @media (max-width: 720px) {

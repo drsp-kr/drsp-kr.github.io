@@ -2,8 +2,8 @@
   Dossier x Rhythm tokens (see DESIGN.md).
   The ONLY file that may contain colour literals, font-family names, or
   duration and easing values.
-  Two palettes that follow the system setting: light (white page, deep
-  UN-blue bands, sky-blue accent) and dark (the original grey page, near-black
+  Two palettes that follow the system setting: light (after un.org: white
+  page, charcoal bands, UN-blue rules and accent) and dark (the original grey page, near-black
   bands, brass accent). In both, the bands (bar, hero, mastheads, figures,
   contact, footer) carry the one accent (the current nav item on the bar, the
   hairline under the name, the figures on Practice, focus rings on the
@@ -69,37 +69,36 @@
 :root {
   color-scheme: light dark;
 
-  /* page ground: the white page between the bands */
+  /* page ground: white, as un.org; charcoal text */
   --paper: #ffffff;
-  --ink: #1a2b3c;
-  --ink-2: #4a5a6b;            /* secondary text: dates, labels, cells */
-  --rule: #dde3ea;             /* hairlines between rows (decorative) */
-  --rule-strong: #0a6ebd;      /* the rule under a section title: UN blue */
-  --link-underline: #8fb4d3;   /* resting underline (decorative) */
-  --foot-bg: #00305a;          /* footer band */
+  --ink: #333333;
+  --ink-2: #5c5c5c;            /* secondary text: dates, labels, cells */
+  --rule: #e0e0e0;             /* hairlines between rows (decorative) */
+  --rule-strong: #009edb;      /* the rule under a section title: UN blue */
+  --link-underline: #7fc6ea;   /* resting underline, UN blue tint (decorative) */
+  --foot-bg: #2b2b2b;          /* footer band */
 
-  /* dark grounds (bands): the bar, the hero, inner mastheads, the figures
-     band, the contact band: deep UN blue between the white sections */
-  --dark: #00305a;
-  --dark-2: #0a3f6d;
+  /* dark grounds (bands): charcoal, like un.org's navigation bar and footer */
+  --dark: #2b2b2b;
+  --dark-2: #3a3a3a;
   --on-dark: #ffffff;
-  --on-dark-2: #bdd5ea;
-  --dark-rule: #164a76;        /* hairlines on dark */
-  --dark-rule-strong: #3b6d96; /* section-title rule and facts rule on dark */
-  --dark-underline: #7fa6c6;   /* resting link underline on dark */
-  --brass: #5cc8f2;            /* the one accent, sky blue: dark grounds only */
-  --bar-bg: color-mix(in srgb, #00305a 96%, transparent);
-  --hero-centre: #003766;      /* the hero's soft radial ground */
-  --hero-edge: #001c37;
+  --on-dark-2: #c8c8c8;
+  --dark-rule: #404040;        /* hairlines on dark */
+  --dark-rule-strong: #5e5e5e; /* section-title rule and facts rule on dark */
+  --dark-underline: #8a8a8a;   /* resting link underline on dark */
+  --brass: #45b8ea;            /* the one accent, UN blue lifted for contrast: dark grounds only */
+  --bar-bg: color-mix(in srgb, #2b2b2b 96%, transparent);
+  --hero-centre: #2e2e2e;      /* the hero's soft radial ground */
+  --hero-edge: #1c1c1c;
   --texture: #ffffff;          /* contour lines, at --texture-alpha */
-  --texture-alpha: 0.05;
+  --texture-alpha: 0.04;
 
   /* derived: re-declared for the bands in the .dark block below */
   --focus: var(--ink);
   --button-bg: var(--ink);
   --button-fg: var(--paper);
   --status-border: var(--ink);
-  --row-tint: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  --row-tint: #eaf3fb;          /* light: pale UN blue, as un.org's section bands; dark re-declares it */
   --marker: var(--ink);
 
   /* type */
@@ -182,6 +181,7 @@
     --hero-centre: #1c1c1c;
     --hero-edge: #0c0c0c;
     --texture-alpha: 0.075;
+    --row-tint: color-mix(in srgb, var(--ink) 5%, var(--paper));
   }
 }
 
@@ -207,6 +207,7 @@
   --hero-centre: #1c1c1c;
   --hero-edge: #0c0c0c;
   --texture-alpha: 0.075;
+  --row-tint: color-mix(in srgb, var(--ink) 5%, var(--paper));
 }
 :root[data-theme='light'] {
   color-scheme: light;
