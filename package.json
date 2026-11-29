@@ -25,7 +25,8 @@
     "publish:init": "node scripts/publish.mjs --init",
     "publish:recover": "node scripts/publish.mjs --recover",
     "approved:hash": "node scripts/approved-hash.mjs",
-    "portrait": "node scripts/portrait.mjs"
+    "portrait": "node scripts/portrait.mjs",
+    "og:image": "node scripts/og-image.mjs"
   },
   "dependencies": {
     "astro": "^7.4.13",
