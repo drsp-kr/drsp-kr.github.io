@@ -31,6 +31,14 @@ export const profiles: Record<'orcid' | 'googleScholar' | 'researchGate', Profil
 /** Copies of the dissertation elsewhere, listed after the PDF on this site. */
 export const dissertationCopies: Profile[] = [
   {
+    text: 'ProQuest Dissertations & Theses (Publication No. 32580962)',
+    url: 'https://www.proquest.com/docview/3335804890',
+  },
+  {
+    text: 'ASU Library repository (KEEP): hdl.handle.net/2286/R.2.N.204295',
+    url: 'https://hdl.handle.net/2286/R.2.N.204295',
+  },
+  {
     text: 'Also on ResearchGate',
     url: 'https://www.researchgate.net/publication/407369429_Justice_That_Does_not_Travel_Disability_Inclusion_and_the_Politics_of_Translation_in_Western_Uganda',
   },
