@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rssXml } from './rss.ts';
 
-const SITE = 'https://drsp-kr.github.io';
+const SITE = 'https://sinmyungpark.com';
 const items = [
   { title: 'Rights on paper & in practice', path: '/writing/rights-on-paper/', date: '2026-12-03', summary: 'What <two> years taught me.', lang: 'en' as const },
   { title: '첫 글', path: '/writing/first/', date: '2026-11-30', summary: '한국어 요약', lang: 'ko' as const },

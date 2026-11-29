@@ -420,3 +420,14 @@ test('decoding: a double %xx encoding and invisible-character entities do not hi
     assert.ok(scanBoth(`<p>Fake${e}ville</p>`, ctx(), {}, true).some((f) => f.rule === 'town'), e);
   }
 });
+
+test('account name: the site’s own host is not a leak when it contains the account name; anything else still is', () => {
+  const c = makeContext({ flags: ON, account: 'fakeuser', siteHost: 'fakeuser.com' });
+  const rules = (text) => scanText(text, c).map((f) => f.rule);
+  assert.ok(!rules('Visit https://fakeuser.com/ or www.fakeuser.com today.').includes('account-name'));
+  assert.ok(rules('/Users/fakeuser/Documents/site').includes('account-name')); // privacy-check: allow (fake fixture)
+  assert.ok(rules('fakeuser@example.org').includes('account-name'));
+  assert.ok(rules('fakeuser.co.uk').includes('account-name'));
+  const plain = makeContext({ flags: ON, account: 'fakeuser' });
+  assert.ok(scanText('https://fakeuser.com/', plain).some((f) => f.rule === 'account-name'));
+});

@@ -90,7 +90,7 @@ export function compileTerms(terms) {
   flagRules: from privacy_source.py patterns; account: the computer account
   name; vaultNames: folder names.
 */
-export function makeContext({ priv = null, terms = null, flags, flagRules = [], account = '', host = '', vaultNames = [], owner: ownerName = '' }) {
+export function makeContext({ priv = null, terms = null, flags, flagRules = [], account = '', host = '', vaultNames = [], owner: ownerName = '', siteHost = '' }) {
   const c = { priv, flags, flagRules, account, vaultNames, privateRes: [], patternRes: [], termRes: compileTerms(terms), email: '' };
   const add = (list, rule, re, opts = {}) => list.push({ rule, re, ...opts });
 
@@ -111,7 +111,14 @@ export function makeContext({ priv = null, terms = null, flags, flagRules = [], 
     if (c.email) add(c.privateRes, 'email', new RegExp(esc(c.email), 'gi'), { approvedOnly: true });
   }
   if (account && account.length >= 5 && !GENERIC_ACCOUNTS.has(account.toLowerCase())) {
-    add(c.privateRes, 'account-name', new RegExp(esc(account), 'gi'), { account: true });
+    /* the site's own public address may contain the account name (a personal domain in the
+       owner's name): that one host is not a leak; every other use still is (paths, emails, hosts) */
+    const at = siteHost.toLowerCase().indexOf(account.toLowerCase());
+    const before = at > 0 ? siteHost.slice(0, at) : '';
+    const after = at >= 0 ? siteHost.slice(at + account.length) : '';
+    const notSite = at < 0 ? '' : `${before ? `(?<!${esc(before)})` : ''}`;
+    const notSiteAfter = at < 0 || !after ? '' : `(?!${esc(after)}(?![\\w.-]))`;
+    add(c.privateRes, 'account-name', new RegExp(`${notSite}${esc(account)}${notSiteAfter}`, 'gi'), { account: true });
   }
   const hostName = String(host).replace(/\.(?:local|lan|home)$/i, '');
   if (hostName.length >= 5 && !GENERIC_ACCOUNTS.has(hostName.toLowerCase())) add(c.privateRes, 'host-name', new RegExp(esc(hostName), 'gi'));

@@ -40,7 +40,7 @@ const KNOWN_KINDS = new Set(Object.values(VALUE_KINDS));
 import { pdfText } from './check-python.mjs';
 import { isPortraitPath, portraitErrors } from './image-meta.mjs';
 
-export const ORIGIN = 'https://drsp-kr.github.io';
+export const ORIGIN = 'https://sinmyungpark.com';
 export const PAGE_LIMIT = 200 * 1024;
 export const JS_LIMIT = 10 * 1024;
 export const APPROVED_LIMIT = 5 * 1024 * 1024;

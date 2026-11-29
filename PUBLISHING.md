@@ -85,7 +85,7 @@ Before asking, remind the client that a public site can be copied by search engi
 8. Check that Pages is set to Actions: `gh api repos/drsp-kr/drsp-kr.github.io/pages --jq .build_type` prints `workflow`. The push includes `.github/workflows/deploy.yml`, which GitHub accepts over HTTPS only from a token with the `workflow` scope. Check: `gh auth status --hostname github.com --json hosts --jq '.hosts["github.com"][] | select(.active) | "\(.login): \(.scopes)"'` must print `drsp-kr:` followed by a scope list that includes `workflow`. If `workflow` is missing: `gh auth refresh --hostname github.com --scopes workflow`, then check again. (A fine-grained token shows no scopes; it needs the repository permission "Workflows: Read and write" instead.)
 9. `npm run publish -- --yes`. It runs everything again, then the pre-push hook, then pushes. Expect `올렸습니다. 사이트 주소: https://drsp-kr.github.io/`.
 10. Verify the identities on GitHub itself: `gh api --paginate repos/drsp-kr/drsp-kr.github.io/commits --jq '.[] | "\(.commit.author.name) <\(.commit.author.email)> | \(.commit.committer.name) <\(.commit.committer.email)>"' | sort -u` prints one line, the neutral identity on both sides; `gh api repos/drsp-kr/drsp-kr.github.io/tags --jq length` prints `0`; `gh api repos/drsp-kr/drsp-kr.github.io/branches --jq '.[].name'` prints only `main`.
-11. `gh run watch --repo drsp-kr/drsp-kr.github.io` until the deploy succeeds, then open every page of https://drsp-kr.github.io/ and both PDFs.
+11. `gh run watch --repo drsp-kr/drsp-kr.github.io` until the deploy succeeds, then open every page of the site (https://sinmyungpark.com/) and both PDFs.
 
 ## When something goes wrong
 

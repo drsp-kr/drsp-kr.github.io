@@ -23,7 +23,7 @@ import { htmlToHast } from 'satteri';
 import { walkFiles } from './check-dist.mjs';
 import { displayDate } from '../src/lib/order.ts';
 
-const ORIGIN = 'https://drsp-kr.github.io';
+const ORIGIN = 'https://sinmyungpark.com';
 const DIST = process.argv.includes('--dist') ? process.argv[process.argv.indexOf('--dist') + 1] : join(process.cwd(), 'dist');
 const DISS = 'research/dissertation/index.html';
 const problems = [];

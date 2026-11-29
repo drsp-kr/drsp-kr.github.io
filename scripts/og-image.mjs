@@ -52,7 +52,7 @@ body { width: 1200px; height: 630px; overflow: hidden; color: #fff;
   <p class="name">Sinmyung Park, PhD</p>
   <p class="claim">${esc(claim)}</p>
   <p class="desc">${esc(descriptor)}</p>
-  <p class="url">DRSP-KR.GITHUB.IO</p>
+  <p class="url">SINMYUNGPARK.COM</p>
 </div>
 ${hasPortrait ? `<div class="mat"><img src="${dataUrl(portrait, 'image/jpeg')}" alt=""><div class="cap"><span>${esc(orgShort)}</span><span>${esc(job.place ?? '')}</span></div></div>` : ''}
 </body></html>`;

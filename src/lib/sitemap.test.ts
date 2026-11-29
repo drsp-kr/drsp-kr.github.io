@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { robotsTxt, sitemapXml } from './sitemap.ts';
 
-const SITE = 'https://drsp-kr.github.io';
+const SITE = 'https://sinmyungpark.com';
 
 test('the sitemap lists absolute URLs once each, sorted and escaped', () => {
   const xml = sitemapXml(SITE, ['/', '/research/', '/research/', '/a&b/', '/research/dissertation/x.pdf']);

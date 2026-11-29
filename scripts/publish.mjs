@@ -135,7 +135,7 @@ export function explainGateFailure(text, { publishing = false } = {}) {
 export function siteUrl(siteDir) {
   const f = join(siteDir, 'astro.config.mjs');
   const m = existsSync(f) ? readFileSync(f, 'utf8').match(/\bsite:\s*['"]([^'"]+)['"]/) : null;
-  return (m ? m[1] : 'https://drsp-kr.github.io').replace(/\/?$/, '/');
+  return (m ? m[1] : 'https://sinmyungpark.com').replace(/\/?$/, '/');
 }
 
 /** Paths with uncommitted changes (tracked or untracked, not ignored). */

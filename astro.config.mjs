@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://drsp-kr.github.io',
+  site: 'https://sinmyungpark.com',
   markdown: {
     // Posts publish exactly what was typed; the
     // site's own prose in src/content/prose carries its typographic quotes

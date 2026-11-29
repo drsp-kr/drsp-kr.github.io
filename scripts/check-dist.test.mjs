@@ -175,7 +175,7 @@ test('no requests to another origin; ordinary links to other sites are fine', as
   }
   const css = await run({ 'a/index.html': page('<h1>A</h1>', { head: '<link rel="stylesheet" href="/s.css">' }), 's.css': 'body{background:url("https://example.org/x.png")}' });
   assert.deepEqual(rulesOf(css.errors, 'a/index.html'), ['external-request']);
-  const ok = await run({ 'a/index.html': page('<h1>A</h1><a href="https://example.org/">x</a>', { head: '<link rel="canonical" href="https://drsp-kr.github.io/a/">' }) });
+  const ok = await run({ 'a/index.html': page('<h1>A</h1><a href="https://example.org/">x</a>', { head: '<link rel="canonical" href="https://sinmyungpark.com/a/">' }) });
   assert.deepEqual(rulesOf(ok.errors), []);
 });
 
@@ -236,7 +236,7 @@ test('JSON-LD must parse and name @context and @type; its strings are scanned; i
   assert.deepEqual(rulesOf(priv.errors), ['town']);
 });
 
-const ORIGIN = 'https://drsp-kr.github.io';
+const ORIGIN = 'https://sinmyungpark.com';
 const canon = (path) => `<link rel="canonical" href="${ORIGIN}${path}">`;
 const sitemap = (paths) => `<?xml version="1.0"?><urlset>${paths.map((p) => `<url><loc>${ORIGIN}${p}</loc></url>`).join('')}</urlset>`;
 

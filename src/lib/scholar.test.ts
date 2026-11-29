@@ -27,7 +27,7 @@ import { dissertationCopies, LINKEDIN, profiles } from '../data/links.ts';
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const cv = JSON.parse(read('../data/cv.json'));
 const data: DissertationData = JSON.parse(read('../data/dissertation.json'));
-const SITE = 'https://drsp-kr.github.io';
+const SITE = 'https://sinmyungpark.com';
 const phd = cv.education[0];
 const cvDiss = {
   title: phd.notes.find((n: string) => n.startsWith('Dissertation: ')).slice('Dissertation: '.length),

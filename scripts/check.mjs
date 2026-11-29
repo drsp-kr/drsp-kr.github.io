@@ -224,10 +224,10 @@ export async function runCheck(argv, { write = (s) => process.stdout.write(s) } 
   }
   let c;
   try {
-    c = makeContext({ priv, terms, flags, flagRules, account: userInfo().username, host: hostname(), vaultNames: vaultNames(config), owner });
+    c = makeContext({ priv, terms, flags, flagRules, account: userInfo().username, host: hostname(), vaultNames: vaultNames(config), owner, siteHost: new URL(siteOrigin(a.dir)).hostname });
   } catch (e) {
     setupErr('private-terms', sanitize(e.message, BARE));
-    c = makeContext({ priv, flags, flagRules, account: userInfo().username, host: hostname(), vaultNames: vaultNames(config), owner });
+    c = makeContext({ priv, flags, flagRules, account: userInfo().username, host: hostname(), vaultNames: vaultNames(config), owner, siteHost: new URL(siteOrigin(a.dir)).hostname });
   }
   const cv = loadCv(a.dir);
   if (cv.error) setupErr('cv-json', cv.error);
