@@ -102,7 +102,13 @@ export interface DissertationRecord {
   bytes: number;
   size: string;
   abstract: string[];
+  /** The dissertation's DOI (src/data/links.ts dissertationDoi), when it has one. */
+  doi?: string | null;
 }
+
+const doiUrl = (doi: string) => `https://doi.org/${doi}`;
+/** Where a citation points: the DOI when there is one, else this site's page. */
+const citeUrl = (r: DissertationRecord) => (r.doi ? doiUrl(r.doi) : r.pageUrl);
 
 /** The record every output is built from. Fails if cv.json and the PDF disagree. */
 export function dissertationRecord(cvDiss: CvDissertation, data: DissertationData, site: string | URL, pagePath = '/research/dissertation/'): DissertationRecord {
@@ -149,7 +155,7 @@ export function apa(r: DissertationRecord): Citation {
   const runs = [
     { text: `${invertedName(r.author, true)} (${r.year}). ` },
     { text: sentenceCase(r.title), italic: true },
-    { text: ` [Doctoral dissertation, ${r.institution}]. ${r.pageUrl}` },
+    { text: ` [Doctoral dissertation, ${r.institution}]. ${citeUrl(r)}` },
   ];
   return { runs, text: runs.map((x) => x.text).join('') };
 }
@@ -160,7 +166,7 @@ export function apa(r: DissertationRecord): Citation {
   then the URL, closed by a full stop.
 */
 export function chicago(r: DissertationRecord): Citation {
-  const text = `${invertedName(r.author)}. ${r.year}. “${r.title}.” PhD diss., ${r.institution}. ${r.pageUrl}.`;
+  const text = `${invertedName(r.author)}. ${r.year}. “${r.title}.” PhD diss., ${r.institution}. ${citeUrl(r)}.`;
   return { text, runs: [{ text }] };
 }
 
@@ -176,6 +182,7 @@ export function bibtex(r: DissertationRecord): Citation {
     ['school', r.institution],
     ['year', r.year],
     ['type', 'Doctoral dissertation'],
+    ...(r.doi ? ([['doi', r.doi]] as [string, string][]) : []),
     ['url', r.pageUrl],
   ];
   const w = Math.max(...fields.map(([k]) => k.length));
@@ -195,6 +202,7 @@ export function scholarMeta(r: DissertationRecord): { name: string; content: str
     { name: 'citation_pdf_url', content: r.pdfUrl },
     { name: 'citation_abstract_html_url', content: r.pageUrl },
     { name: 'citation_language', content: 'en' },
+    ...(r.doi ? [{ name: 'citation_doi', content: r.doi }] : []),
     { name: 'DC.title', content: r.title },
     { name: 'DC.creator', content: invertedName(r.author) },
     { name: 'DC.issued', content: r.year },
@@ -271,6 +279,7 @@ export function thesisJsonLd(site: string | URL, r: DissertationRecord, sameAs: 
     url: r.pageUrl,
     encoding: { '@type': 'MediaObject', contentUrl: r.pdfUrl, encodingFormat: 'application/pdf' },
   };
+  if (r.doi) out.identifier = { '@type': 'PropertyValue', propertyID: 'DOI', value: r.doi, url: doiUrl(r.doi) };
   if (sameAs.length) out.sameAs = sameAs;
   return out;
 }

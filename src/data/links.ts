@@ -46,11 +46,9 @@ export const dissertationCopies: Profile[] = [
 
 /*
   Citation forms: src/lib/scholar.ts apa() cites the dissertation as published on
-  this site (APA 7, 10.6). Once ProQuest assigns a publication number, the APA form
-  can name the database instead: "[Doctoral dissertation, Arizona State University].
-  ProQuest Dissertations and Theses Global." followed by the number in parentheses,
-  e.g. "(Publication No. 12345678)"; add the number here and switch apa() then.
+  this site (APA 7, 10.6), pointing to the DOI when dissertationDoi is set. The
+  ProQuest record (Publication No. 32580962) is listed among the copies above.
 */
 
-/** The dissertation's DOI, when it has one (the ResearchGate record has none). Shown only when set. */
-export const dissertationDoi: string | null = null;
+/** The dissertation's DOI (Zenodo, published 2026-11-29). Shown on the page, in the citations, the citation_doi tag and the JSON-LD. */
+export const dissertationDoi: string | null = '10.5281/zenodo.24642969';

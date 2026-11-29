@@ -17,7 +17,7 @@ import { apa, bibtex, chicago, dissertationRecord, scholarMeta, serializeJsonLd,
 import { dissertationCopies, dissertationDoi } from '../../../data/links';
 import data from '../../../data/dissertation.json';
 
-const rec = dissertationRecord(dissertation(), data, Astro.site!);
+const rec = { ...dissertationRecord(dissertation(), data, Astro.site!), doi: dissertationDoi };
 const copies = setLinks(dissertationCopies);
 const meta = scholarMeta(rec);
 const jsonLd = thesisJsonLd(Astro.site!, rec, copies.map((c) => c.url));

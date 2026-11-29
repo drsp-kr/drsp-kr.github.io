@@ -154,3 +154,18 @@ test('Writing: published items only, with derived dates and set URLs', () => {
   assert.equal(list.itemListElement[1].item.datePublished, '2020-06');
   assert.deepEqual(list.itemListElement.map((x) => x.position), [1, 2]);
 });
+
+test('DOI: cited, tagged and in JSON-LD only when set', () => {
+  const doi = '10.5281/zenodo.24642969';
+  const withDoi = { ...rec, doi };
+  assert.ok(apa(withDoi).text.endsWith(`https://doi.org/${doi}`));
+  assert.ok(!apa(withDoi).text.includes(rec.pageUrl));
+  assert.ok(chicago(withDoi).text.endsWith(`https://doi.org/${doi}.`));
+  assert.match(bibtex(withDoi).text, new RegExp(`doi += \\{${doi.replace(/\./g, '\\.')}\\}`));
+  assert.equal(scholarMeta(withDoi).find((m) => m.name === 'citation_doi')?.content, doi);
+  const t = thesisJsonLd(SITE, withDoi, []) as Record<string, unknown>;
+  assert.deepEqual(t.identifier, { '@type': 'PropertyValue', propertyID: 'DOI', value: doi, url: `https://doi.org/${doi}` });
+  assert.ok(!('identifier' in (thesisJsonLd(SITE, rec, []) as Record<string, unknown>)));
+  assert.ok(!scholarMeta(rec).some((m) => m.name === 'citation_doi'));
+  assert.ok(apa(rec).text.endsWith(rec.pageUrl));
+});
