@@ -2,8 +2,8 @@
   Dossier x Rhythm tokens (see DESIGN.md).
   The ONLY file that may contain colour literals, font-family names, or
   duration and easing values.
-  Two palettes that follow the system setting: light (after un.org: white
-  page, charcoal bands, UN-blue rules and accent) and dark (the original grey page, near-black
+  Two palettes that follow the system setting: light (UN-style:
+  white page, deep UN-blue and pale-blue bands, UN-blue section titles) and dark (the original grey page, near-black
   bands, brass accent). In both, the bands (bar, hero, mastheads, figures,
   contact, footer) carry the one accent (the current nav item on the bar, the
   hairline under the name, the figures on Practice, focus rings on the
@@ -69,36 +69,39 @@
 :root {
   color-scheme: light dark;
 
-  /* page ground: white, as un.org; charcoal text */
+  /* page ground: white, grey text and UN-blue section titles */
   --paper: #ffffff;
-  --ink: #333333;
-  --ink-2: #5c5c5c;            /* secondary text: dates, labels, cells */
-  --rule: #e0e0e0;             /* hairlines between rows (decorative) */
-  --rule-strong: #009edb;      /* the rule under a section title: UN blue */
-  --link-underline: #7fc6ea;   /* resting underline, UN blue tint (decorative) */
-  --foot-bg: #2b2b2b;          /* footer band */
+  --ink: #3a3a3a;
+  --ink-2: #666666;            /* secondary text: dates, labels, cells */
+  --heading: #156097;          /* section titles (light only; dark re-declares it) */
+  --rule: #e5e5e5;             /* hairlines between rows (decorative) */
+  --rule-strong: #156097;      /* the rule under a section title */
+  --link-underline: #8fb3d6;   /* resting underline (decorative) */
+  --foot-bg: #1d4a81;          /* footer band */
 
-  /* dark grounds (bands): charcoal, like un.org's navigation bar and footer */
-  --dark: #2b2b2b;
-  --dark-2: #3a3a3a;
+  /* dark grounds (bands): deep UN blue on the bar, the home hero and the
+     footer; inner mastheads, the figures band and the contact band are pale
+     blue instead (the pale-band block below) */
+  --dark: #1c4980;
+  --dark-2: #2a5a93;
   --on-dark: #ffffff;
-  --on-dark-2: #c8c8c8;
-  --dark-rule: #404040;        /* hairlines on dark */
-  --dark-rule-strong: #5e5e5e; /* section-title rule and facts rule on dark */
-  --dark-underline: #8a8a8a;   /* resting link underline on dark */
-  --brass: #45b8ea;            /* the one accent, UN blue lifted for contrast: dark grounds only */
-  --bar-bg: color-mix(in srgb, #2b2b2b 96%, transparent);
-  --hero-centre: #2e2e2e;      /* the hero's soft radial ground */
-  --hero-edge: #1c1c1c;
+  --on-dark-2: #d3e1f0;
+  --dark-rule: #2f5d93;        /* hairlines on dark */
+  --dark-rule-strong: #4f7aab; /* section-title rule and facts rule on dark */
+  --dark-underline: #8fb0d6;   /* resting link underline on dark */
+  --brass: #bfe3fb;            /* the one accent, pale sky blue: dark grounds only */
+  --bar-bg: color-mix(in srgb, #1c4980 96%, transparent);
+  --hero-centre: #1a4f87;      /* the hero's soft radial ground */
+  --hero-edge: #143a66;
   --texture: #ffffff;          /* contour lines, at --texture-alpha */
-  --texture-alpha: 0.04;
+  --texture-alpha: 0.035;
 
   /* derived: re-declared for the bands in the .dark block below */
   --focus: var(--ink);
   --button-bg: var(--ink);
   --button-fg: var(--paper);
   --status-border: var(--ink);
-  --row-tint: #eaf3fb;          /* light: pale UN blue, as un.org's section bands; dark re-declares it */
+  --row-tint: #f2f6fb;          /* light: a breath of blue; dark re-declares it */
   --marker: var(--ink);
 
   /* type */
@@ -182,6 +185,7 @@
     --hero-edge: #0c0c0c;
     --texture-alpha: 0.075;
     --row-tint: color-mix(in srgb, var(--ink) 5%, var(--paper));
+    --heading: var(--ink);
   }
 }
 
@@ -208,6 +212,7 @@
   --hero-edge: #0c0c0c;
   --texture-alpha: 0.075;
   --row-tint: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  --heading: var(--ink);
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -232,8 +237,43 @@
   --status-border: var(--on-dark);
   --row-tint: color-mix(in srgb, var(--on-dark) 6%, var(--dark));
   --marker: var(--brass);
+  --heading: var(--on-dark);
   background-color: var(--dark);
   color: var(--on-dark);
+}
+
+/* ---------- Light: pale-blue bands ----------
+   In the light palette the inner mastheads, the figures band and the contact
+   band are pale blue with dark-blue text (white mixed in);
+   the bar, the home hero and the footer stay deep UN blue. Screen only: print
+   keeps its own palette. The .dark block derives the rest from these. */
+@media screen and (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) :is(.mast--page, .numbers, .contact-band) {
+    color-scheme: light;
+    --dark: #eef4fb;
+    --dark-2: #dbe7f4;
+    --on-dark: #1c3a5e;
+    --on-dark-2: #4a5d73;
+    --dark-rule: #d3e0ee;
+    --dark-rule-strong: #156097;
+    --dark-underline: #8fb0d6;
+    --brass: #156097;
+    --heading: #156097;
+  }
+}
+@media screen {
+  :root[data-theme='light'] :is(.mast--page, .numbers, .contact-band) {
+    color-scheme: light;
+    --dark: #eef4fb;
+    --dark-2: #dbe7f4;
+    --on-dark: #1c3a5e;
+    --on-dark-2: #4a5d73;
+    --dark-rule: #d3e0ee;
+    --dark-rule-strong: #156097;
+    --dark-underline: #8fb0d6;
+    --brass: #156097;
+    --heading: #156097;
+  }
 }
 
 /* ---------- Print ----------
@@ -245,6 +285,7 @@
     color-scheme: light;
     --paper: #ffffff;
     --ink: #111111;
+    --heading: #111111;
     --ink-2: #4d4d4d;
     --rule: #dcdcdc;
     --rule-strong: #111111;

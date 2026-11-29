@@ -1,6 +1,6 @@
 # DESIGN.md: Dossier x Rhythm
 
-The rulebook for every page. Structure: **Dossier** (a labelled record: label column, hairline rules, typed tables). Visual language: **Rhythm** (two palettes that follow the system setting: light, white reading sections between deep UN-blue bands with a sky-blue accent; dark, the original grey page with near-black bands and a brass accent; wide-tracked Dosis capitals for short labels, Open Sans for reading). Approved reference: `mockups/12-rhythm-hybrid/`. Reference implementation: `src/pages/index.astro`.
+The rulebook for every page. Structure: **Dossier** (a labelled record: label column, hairline rules, typed tables). Visual language: **Rhythm** (two palettes that follow the system setting: light, a UN-style palette: white reading sections with UN-blue titles, a deep UN-blue bar, hero and footer, pale-blue inner bands; dark, the original grey page with near-black bands and a brass accent; wide-tracked Dosis capitals for short labels, Open Sans for reading). Approved reference: `mockups/12-rhythm-hybrid/`. Reference implementation: `src/pages/index.astro`.
 
 ## Files
 
@@ -18,27 +18,31 @@ The rulebook for every page. Structure: **Dossier** (a labelled record: label co
 
 ## Colour tokens
 
-**Two palettes, following the visitor's system setting** (chosen by the client on 2026-11-29): light is "UN", modelled on un.org's own computed colours (a white page with charcoal text, UN-blue `#009edb` section rules, charcoal bands like un.org's navigation bar and footer, a UN-blue accent on the bands, pale UN-blue row tints like its section bands), dark is the site's original grey-and-brass palette. Not the cream-and-terracotta of generic generated sites. `tokens.css` declares light on `:root` (`color-scheme: light dark`) and dark in `@media (prefers-color-scheme: dark)`; `<meta name="color-scheme" content="light dark">` and two `<meta name="theme-color">` with `media` (each palette's `--dark`, read from `tokens.css` at build time: the first `--dark` is light's, the second dark's). A **light/dark button** at the end of the bar (`.theme-toggle`, `src/scripts/theme.ts`; a half-filled circle icon, accessible name "Dark mode", `aria-pressed` true while dark is in effect, in the accent colour then) overrides the system setting: the choice is stored in `localStorage` (`theme`) and set as `data-theme` on `<html>` by the inline head script before first paint on every page; `tokens.css` repeats the dark values under `:root[data-theme='dark']` and limits the system dark block to `:root:not([data-theme='light'])`; the print block outranks both. A chosen theme also rewrites the `theme-color` metas to that palette's `--dark`. Shown only with JavaScript; under 720px it sits at the right of the name's row as a 44px target. There is no way back to "follow the system" except clearing site data (a deliberate simplification). The accent token is called `--brass` in both palettes. `html` carries the page ground as its background. Print has its own block (see Print). The accessibility check runs every page in both schemes.
+**Two palettes, following the visitor's system setting** (chosen by the client on 2026-11-29): light is a UN-style palette (a white page with grey text and UN-blue section titles, a deep UN-blue bar, home hero and footer, and pale-blue inner bands, so white is mixed through the page); dark is the site's original grey-and-brass palette. Not the cream-and-terracotta of generic generated sites. `tokens.css` declares light on `:root` (`color-scheme: light dark`) and dark in `@media (prefers-color-scheme: dark)`; `<meta name="color-scheme" content="light dark">` and two `<meta name="theme-color">` with `media` (each palette's `--dark`, read from `tokens.css` at build time: the first `--dark` is light's, the second dark's). The accent token is called `--brass` in both palettes. `html` carries the page ground as its background. Print has its own block (see Print). The accessibility check runs every page in both schemes.
 
 | token | light (UN) | dark (original) | use |
 |---|---|---|---|
 | `--paper` | `#ffffff` | `#232323` | page ground |
-| `--ink` | `#333333` | `#ececec` | text |
-| `--ink-2` | `#5c5c5c` | `#ababab` | secondary text: dates, labels, cells, captions |
-| `--rule` | `#e0e0e0` | `#363636` | hairlines between rows (decorative) |
-| `--rule-strong` | `#009edb` (UN blue) | `#8c8c8c` | the rule under a section title |
-| `--link-underline` | `#7fc6ea` | `#6e6e6e` | resting underline (decorative) |
-| `--foot-bg` | `#2b2b2b` | `#111111` | footer band |
-| `--dark` / `--dark-2` | `#2b2b2b` / `#3a3a3a` | `#111111` / `#252525` | band ground; `theme-color` / masthead bottom rule |
-| `--on-dark` / `--on-dark-2` | `#ffffff` / `#c8c8c8` | `#f2f2f2` / `#b0b0b0` | text / secondary text on bands |
-| `--dark-rule` / `--dark-rule-strong` | `#404040` / `#5e5e5e` | `#363636` / `#5a5a5a` | hairlines / title rule and facts rule on bands |
-| `--dark-underline` | `#8a8a8a` | `#777777` | resting link underline on bands |
-| `--brass` (the accent) | `#45b8ea` (UN blue, lifted for contrast) | `#dcae5a` (brass) | the one accent (see below) |
-| `--bar-bg` | `#2b2b2b` at 96% | `#111` at 96% | the bar |
-| `--hero-centre` / `--hero-edge` | `#2e2e2e` / `#1c1c1c` | `#1c1c1c` / `#0c0c0c` | the hero's soft radial ground |
-| `--texture` / `--texture-alpha` | `#ffffff` / `0.04` | `#ffffff` / `0.075` | contour lines |
+| `--ink` | `#3a3a3a` | `#ececec` | text |
+| `--ink-2` | `#666666` | `#ababab` | secondary text: dates, labels, cells, captions |
+| `--heading` | `#156097` | `= --ink` | section titles (`.sec__title`); `= --on-dark` inside bands |
+| `--rule` | `#e5e5e5` | `#363636` | hairlines between rows (decorative) |
+| `--rule-strong` | `#156097` | `#8c8c8c` | the rule under a section title |
+| `--link-underline` | `#8fb3d6` | `#6e6e6e` | resting underline (decorative) |
+| `--foot-bg` | `#1d4a81` | `#111111` | footer band |
+| `--dark` / `--dark-2` | `#1c4980` / `#2a5a93` | `#111111` / `#252525` | band ground; `theme-color` / masthead bottom rule |
+| `--on-dark` / `--on-dark-2` | `#ffffff` / `#d3e1f0` | `#f2f2f2` / `#b0b0b0` | text / secondary text on bands |
+| `--dark-rule` / `--dark-rule-strong` | `#2f5d93` / `#4f7aab` | `#363636` / `#5a5a5a` | hairlines / title rule and facts rule on bands |
+| `--dark-underline` | `#8fb0d6` | `#777777` | resting link underline on bands |
+| `--brass` (the accent) | `#bfe3fb` (pale sky blue) | `#dcae5a` (brass) | the one accent (see below) |
+| `--bar-bg` | `#1c4980` at 96% | `#111` at 96% | the bar |
+| `--hero-centre` / `--hero-edge` | `#1a4f87` / `#143a66` | `#1c1c1c` / `#0c0c0c` | the hero's soft radial ground |
+| `--texture` / `--texture-alpha` | `#ffffff` / `0.035` | `#ffffff` / `0.075` | contour lines |
+| `--row-tint` | `#f2f6fb` | 5% ink over paper | row hover and focus-within |
 
-Derived in both: `--focus`, `--button-bg`, `--status-border`, `--marker` `= --ink`; `--button-fg` `= --paper`. `--row-tint`: light `#eaf3fb` (pale UN blue), dark 5% ink over paper.
+**Pale-blue bands (light only, screen only)**: the inner mastheads (`.mast--page`), the figures band (`.numbers`) and the contact band (`.contact-band`) re-declare the band tokens to a pale blue: `--dark` `#eef4fb`, `--dark-2` `#dbe7f4`, `--on-dark` `#1c3a5e`, `--on-dark-2` `#4a5d73`, `--dark-rule` `#d3e0ee`, `--dark-rule-strong`, `--brass` and `--heading` `#156097`, `--dark-underline` `#8fb0d6` (in `tokens.css`, under `@media screen and (prefers-color-scheme: light)` for `:root:not([data-theme='dark'])` and `@media screen` for `:root[data-theme='light']`). The bar, the home hero and the footer stay deep UN blue.
+
+Derived in both: `--focus`, `--button-bg`, `--status-border`, `--marker` `= --ink`; `--button-fg` `= --paper`.
 
 **Bands** (bar, hero, inner mastheads, figures band, contact band, footer) carry a rule on every edge. `.dark` (in `tokens.css`) re-scopes the page tokens to the band values (`--paper: var(--dark)`, `--ink: var(--on-dark)`, `--focus: var(--brass)`, `--marker: var(--brass)` and so on), so any component inside a band just works; derived tokens are re-declared there because a `var()` resolves where it is declared.
 
@@ -56,13 +60,14 @@ The bands print badly, so `@media print` in `tokens.css` swaps every colour toke
 
 | ground | foreground on background | min | ratio |
 |---|---|---|---|
-| page | `--ink` / `--ink-2` on `--paper` (ink also both buttons, pressed filter, ring) | 4.5 | 12.63 / 6.69 |
-| page | `--rule-strong` on `--paper` (non-text) | 3 | 3.04 |
-| page | `--ink` / `--ink-2` on `--row-tint` (`#eaf3fb`) | 4.5 | 11.26 / 5.96 |
-| bands, footer | `--on-dark` / `--on-dark-2` / accent on `--dark` | 4.5 | 14.16 / 8.46 / 6.27 |
-| bands | the same on the band `--row-tint` (`#383838`) | 4.5 | 11.73 / 7.01 / 5.19 |
-| bar over the page | the same on the bar over `--paper` (`#333333`) | 4.5 | 12.63 / 7.55 / 5.59 |
-| hero | the same on `--hero-centre` / two crossing lines (`#3e3e3e`, worst case) | 4.5 | 13.58 / 8.12 / 6.01; 10.70 / 6.39 / 4.74 |
+| page | `--ink` / `--ink-2` / `--heading` on `--paper` (ink also both buttons, pressed filter, ring) | 4.5 | 11.37 / 5.74 / 6.66 |
+| page | `--rule-strong` on `--paper` (non-text) | 3 | 6.66 |
+| page | `--ink` / `--ink-2` on `--row-tint` (`#f2f6fb`) | 4.5 | 10.48 / 5.29 |
+| deep-blue bands, footer | `--on-dark` / `--on-dark-2` / accent on `--dark` | 4.5 | 9.07 / 6.83 / 6.74 |
+| deep-blue bands | the same on the band `--row-tint` (`#2a5488`) | 4.5 | 7.71 / 5.80 / 5.73 |
+| bar over the page | the same on the bar over `--paper` (`#255085`) | 4.5 | 8.19 / 6.16 / 6.08 |
+| hero | the same on `--hero-centre` / two crossing lines (`#2a5b8f`, worst case) | 4.5 | 8.36 / 6.29 / 6.21; 7.02 / 5.28 / 5.21 |
+| pale bands | `--on-dark` / `--on-dark-2` / accent and title on `#eef4fb`; text on its row tint (`#e1e9f2`) | 4.5 | 10.44 / 6.11 / 6.02; 9.44 / 5.52 |
 
 **Dark (original)**
 
@@ -77,7 +82,7 @@ The bands print badly, so `@media print` in `tokens.css` swaps every colour toke
 
 **Print**: `#111` / `#4d4d4d` on white, 18.88 / 8.45.
 
-Lowest text pair: 4.74 (light, the accent on two crossing texture lines; the accent there is the 1px hairline and the nav item, never body text). Any new text colour on any ground needs a row here first, in both palettes.
+Lowest text pair: 5.01 (dark, `--on-dark-2` on two crossing texture lines); in light, 5.21 (the accent on two crossing lines). Any new text colour on any ground needs a row here first, in both palettes.
 
 ## Typefaces
 
