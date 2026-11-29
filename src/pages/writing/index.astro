@@ -31,7 +31,7 @@ const jsonLd = writingJsonLd(Astro.site!, personName(cv.name), cv.publications.m
   />
 
   <div class="wrap">
-    <PostList posts={posts} id="posts" label="Posts" />
+    <PostList posts={posts} id="posts" label="Posts" more={{ href: '/rss.xml', text: 'Subscribe (RSS)' }} />
     {
       groups.length > 1 && (
         <div class="filter" role="group" aria-labelledby="filter-label">
