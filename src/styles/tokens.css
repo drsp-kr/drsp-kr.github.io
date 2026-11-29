@@ -2,31 +2,17 @@
   Dossier x Rhythm tokens (see DESIGN.md).
   The ONLY file that may contain colour literals, font-family names, or
   duration and easing values.
-  Two palettes that follow the system setting: light (UN-style:
-  white page, deep UN-blue and pale-blue bands, UN-blue section titles) and dark (the original grey page, near-black
-  bands, brass accent). In both, the bands (bar, hero, mastheads, figures,
-  contact, footer) carry the one accent (the current nav item on the bar, the
-  hairline under the name, the figures on Practice, focus rings on the
-  bands). Print has its own block at the end.
+  Two palettes that follow the system setting (the bar's button can fix
+  one): light (an editorial layout: a pale grey-blue page and light bar,
+  deep UN-blue hero, inner mastheads and footer, pale-blue figures and
+  contact bands, UN-blue section titles) and dark (the original grey page,
+  near-black bar and bands, brass accent). Serif (Georgia) for headings,
+  Open Sans for reading and for short uppercase labels. Print has its own
+  block at the end.
 */
 
-/* ---------- Fonts: self-hosted, OFL (public/fonts/OFL-*.txt) ---------- */
-@font-face {
-  font-family: "Dosis";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 800;
-  src: url("/fonts/dosis-latin-ext-wght-normal.woff2") format("woff2-variations");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Dosis";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 800;
-  src: url("/fonts/dosis-latin-wght-normal.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* ---------- Fonts: Open Sans self-hosted, OFL (public/fonts/OFL-Open-Sans.txt);
+   the serif (Georgia) is a system face, nothing downloaded ---------- */
 @font-face {
   font-family: "Open Sans";
   font-style: normal;
@@ -62,26 +48,27 @@
 
 /* ---------- The palettes: light (UN blue) and dark (grey and brass) ----------
    The site follows the visitor's system setting (prefers-color-scheme) until
-   the bar's button sets data-theme on <html> (src/scripts/theme.ts). Light is the default: a white page, UN-blue section rules and
-   deep UN-blue bands with a sky-blue accent. Dark is the original palette:
-   light grey ink on a near-black page, darker bands, a brass accent. The
-   accent token keeps the name --brass in both. */
+   the bar's button sets data-theme on <html> (src/scripts/theme.ts). Light is
+   the default: a pale grey-blue page with dark ink and UN-blue section
+   titles, a light bar, deep UN-blue bands with a sky-blue accent. Dark is the
+   original palette: light grey ink on a near-black page, darker bands and
+   bar, a brass accent. The accent token keeps the name --brass in both. */
 :root {
   color-scheme: light dark;
 
-  /* page ground: white, grey text and UN-blue section titles */
-  --paper: #ffffff;
+  /* page ground: pale grey-blue, dark grey text and UN-blue section titles */
+  --paper: #f6f7fb;
   --ink: #3a3a3a;
   --ink-2: #666666;            /* secondary text: dates, labels, cells */
   --heading: #156097;          /* section titles (light only; dark re-declares it) */
-  --rule: #e5e5e5;             /* hairlines between rows (decorative) */
+  --rule: #dfe3ea;             /* hairlines between rows (decorative) */
   --rule-strong: #156097;      /* the rule under a section title */
   --link-underline: #8fb3d6;   /* resting underline (decorative) */
   --foot-bg: #1d4a81;          /* footer band */
 
-  /* dark grounds (bands): deep UN blue on the bar, the home hero and the
-     footer; inner mastheads, the figures band and the contact band are pale
-     blue instead (the pale-band block below) */
+  /* dark grounds (bands): deep UN blue on the home hero, the inner
+     mastheads and the footer; the bar, the figures band and the contact
+     band take light values instead (the light-band blocks below) */
   --dark: #1c4980;
   --dark-2: #2a5a93;
   --on-dark: #ffffff;
@@ -90,23 +77,28 @@
   --dark-rule-strong: #4f7aab; /* section-title rule and facts rule on dark */
   --dark-underline: #8fb0d6;   /* resting link underline on dark */
   --brass: #bfe3fb;            /* the one accent, pale sky blue: dark grounds only */
-  --bar-bg: color-mix(in srgb, #1c4980 96%, transparent);
-  --hero-centre: #1a4f87;      /* the hero's soft radial ground */
+  --bar-ground: #f6f7fb;       /* the bar (and the browser chrome, theme-color) */
+  --bar-bg: var(--bar-ground);
+  --bar-accent: #156097;       /* the reading-progress line and the skip link's ring, over the bar */
+  --hero-centre: #1a4f87;      /* the hero's soft gradient ground */
   --hero-edge: #143a66;
-  --texture: #ffffff;          /* contour lines, at --texture-alpha */
-  --texture-alpha: 0.035;
+  --frame: #dce6f4;            /* the portrait's mat on the hero */
+  --frame-ink: #1c3a5e;        /* the caption labels on the mat */
 
   /* derived: re-declared for the bands in the .dark block below */
   --focus: var(--ink);
   --button-bg: var(--ink);
   --button-fg: var(--paper);
   --status-border: var(--ink);
-  --row-tint: #f2f6fb;          /* light: a breath of blue; dark re-declares it */
+  --row-tint: #eceff5;          /* light: a breath of blue; dark re-declares it */
   --marker: var(--ink);
 
   /* type */
-  --font-display: "Dosis", "Arial Narrow", sans-serif;
+  /* the serif: headings, the name, titles, the claim, figures, leads; a system face */
+  --font-display: Georgia, "Times New Roman", serif;
   --font-text: "Open Sans", system-ui, sans-serif;
+  /* short uppercase labels (nav, dates, buttons, column heads): the reading face */
+  --font-label: var(--font-text);
   /* code in posts only: platform monospace faces, nothing downloaded */
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   /* Korean text (lang="ko"): Open Sans for Latin letters and figures, then
@@ -114,30 +106,20 @@
   --font-text-ko: "Open Sans", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   --text-features: "kern", "liga";
 
-  /* tracking scale for Dosis capitals (DESIGN.md, Tracking) */
-  --track-name: 0.5em;
-  --track-title: 0.42em;
-  --track-label: 0.24em;
-  --track-small: 0.26em;
+  /* tracking for uppercase sans labels (DESIGN.md, Tracking); serif text is not tracked */
+  --track-name: 0.13em;   /* the bar name (serif capitals) */
+  --track-label: 0.12em;  /* nav, buttons, dates, "more" links */
+  --track-small: 0.14em;  /* 11px labels: column heads, fact labels, kicker */
 
   /* motion (DESIGN.md, Motion): the only duration and easing values */
   --dur-1: 150ms;      /* hover, press, tint */
   --dur-2: 250ms;      /* underline draw, nav marker, button fill, bar, page cross-fade */
   --dur-3: 450ms;      /* entrance and reveal: rules drawing, content rising; filter relayout */
   --dur-count: 900ms;  /* the one count-up, on Practice */
-  --dur-cue: 900ms;    /* one nudge of the hero's scroll cue (three in all) */
-  --dur-hero: 10s;     /* the hero texture's one slow scale-up on load */
   --stagger: 80ms;     /* step between masthead entrance items and between figures */
   --cascade: 40ms;     /* step between rows, key-facts cells */
   --ease: cubic-bezier(0.25, 1, 0.5, 1);  /* ease-out (quart): quick start, soft landing */
   --ease-pop: cubic-bezier(0.3, 1.4, 0.5, 1);  /* timeline markers only: a small overshoot */
-  --ease-slow: cubic-bezier(0.33, 0.2, 0.3, 1);  /* the hero scale-up: a gentle ease-out */
-  --ease-nudge: cubic-bezier(0.45, 0, 0.55, 1);  /* the scroll cue: in and out */
-
-  /* motion amounts */
-  --hero-zoom: 1.04;     /* the texture's final scale */
-  --hero-drift: 24px;    /* how far the texture lags the hero as it scrolls away */
-  --cue-travel: 6px;     /* the scroll cue's nudge */
 
   /* motion triggers, read by src/scripts/motion.ts */
   --reveal-ahead: 32px;    /* reveal this far before an element enters */
@@ -148,9 +130,8 @@
                               plus the footer), so the end of the line is reachable */
 
   /* sticky bar: height, and how far it tucks up when condensed */
-  --bar-h: 64px;
+  --bar-h: 76px;
   --bar-tuck: 8px;
-  --bar-solid-at: 96px;  /* home: the bar over the hero is solid after this much scroll */
 
   /* layout */
   --b: 8px;
@@ -180,10 +161,12 @@
     --dark-rule-strong: #5a5a5a;
     --dark-underline: #777777;
     --brass: #dcae5a;
-    --bar-bg: color-mix(in srgb, #111111 96%, transparent);
+    --bar-ground: #111111;
+    --bar-accent: #dcae5a;
     --hero-centre: #1c1c1c;
     --hero-edge: #0c0c0c;
-    --texture-alpha: 0.075;
+    --frame: #2e2e2e;
+    --frame-ink: #ececec;
     --row-tint: color-mix(in srgb, var(--ink) 5%, var(--paper));
     --heading: var(--ink);
   }
@@ -207,10 +190,12 @@
   --dark-rule-strong: #5a5a5a;
   --dark-underline: #777777;
   --brass: #dcae5a;
-  --bar-bg: color-mix(in srgb, #111111 96%, transparent);
+  --bar-ground: #111111;
+  --bar-accent: #dcae5a;
   --hero-centre: #1c1c1c;
   --hero-edge: #0c0c0c;
-  --texture-alpha: 0.075;
+  --frame: #2e2e2e;
+  --frame-ink: #ececec;
   --row-tint: color-mix(in srgb, var(--ink) 5%, var(--paper));
   --heading: var(--ink);
 }
@@ -221,8 +206,8 @@
 /* ---------- Dark grounds (bands) ----------
    Re-scopes the page tokens, so every component inside a .dark band (links,
    buttons, rules, tables, section heads) takes the band values (the bands
-   are darker than the page and carry the accent). Derived
-   tokens are re-declared here because a var() resolves where it is declared. */
+   carry the accent). Derived tokens are re-declared here because a var()
+   resolves where it is declared. */
 .dark {
   color-scheme: dark;
   --paper: var(--dark);
@@ -242,13 +227,27 @@
   color: var(--on-dark);
 }
 
-/* ---------- Light: pale-blue bands ----------
-   In the light palette the inner mastheads, the figures band and the contact
-   band are pale blue with dark-blue text (white mixed in);
-   the bar, the home hero and the footer stay deep UN blue. Screen only: print
-   keeps its own palette. The .dark block derives the rest from these. */
+/* ---------- Light: the light bar and the pale-blue bands ----------
+   In the light palette the bar is light (the page's grey-blue, dark ink,
+   the current page in UN blue), and the figures band and the contact band
+   are pale blue with dark-blue text; the home hero, the inner mastheads and
+   the footer stay deep UN blue. Screen only: print keeps its own palette.
+   The .dark block derives the rest from these. */
 @media screen and (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) :is(.mast--page, .numbers, .contact-band) {
+  :root:not([data-theme='dark']) .bar {
+    color-scheme: light;
+    --dark: #f6f7fb;
+    --dark-2: #e6e9ef;
+    --on-dark: #262b33;
+    --on-dark-2: #5b6370;
+    --dark-rule: #dfe3ea;
+    --dark-rule-strong: #156097;
+    --dark-underline: #8fb0d6;
+    --brass: #156097;
+    --heading: #156097;
+  }
+
+  :root:not([data-theme='dark']) :is(.numbers, .contact-band) {
     color-scheme: light;
     --dark: #eef4fb;
     --dark-2: #dbe7f4;
@@ -262,7 +261,20 @@
   }
 }
 @media screen {
-  :root[data-theme='light'] :is(.mast--page, .numbers, .contact-band) {
+  :root[data-theme='light'] .bar {
+    color-scheme: light;
+    --dark: #f6f7fb;
+    --dark-2: #e6e9ef;
+    --on-dark: #262b33;
+    --on-dark-2: #5b6370;
+    --dark-rule: #dfe3ea;
+    --dark-rule-strong: #156097;
+    --dark-underline: #8fb0d6;
+    --brass: #156097;
+    --heading: #156097;
+  }
+
+  :root[data-theme='light'] :is(.numbers, .contact-band) {
     color-scheme: light;
     --dark: #eef4fb;
     --dark-2: #dbe7f4;
@@ -299,8 +311,12 @@
     --dark-rule-strong: #111111;
     --dark-underline: #9a9a9a;
     --brass: #111111;
+    --bar-ground: #ffffff;
     --bar-bg: #ffffff;
+    --bar-accent: #111111;
     --hero-centre: #ffffff;
     --hero-edge: #ffffff;
+    --frame: #ffffff;
+    --frame-ink: #111111;
   }
 }

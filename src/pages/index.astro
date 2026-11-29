@@ -7,7 +7,7 @@ import DataTable from '../components/DataTable.astro';
 import DissertationEntry from '../components/DissertationEntry.astro';
 import Entry from '../components/Entry.astro';
 import ExperienceEntry from '../components/ExperienceEntry.astro';
-import KeyFacts from '../components/KeyFacts.astro';
+import KeyFacts, { type Fact } from '../components/KeyFacts.astro';
 import Masthead from '../components/Masthead.astro';
 import PostList from '../components/PostList.astro';
 import ReviewEntries from '../components/ReviewEntries.astro';
@@ -29,6 +29,8 @@ import { EDUCATION_COLUMNS, HONOUR_COLUMNS, PUBLICATION_COLUMNS } from '../lib/t
 import { recentPosts } from '../lib/posts';
 import { homeJsonLd, KNOWS_ABOUT, personName, serializeJsonLd, setLinks } from '../lib/scholar';
 import { EMPLOYER_URL, LINKEDIN, profiles } from '../data/links';
+import { homeClaim } from '../data/home';
+import { portraitFrom } from '../lib/portrait';
 
 const email = 'dr.sinmyung.park@gmail.com';
 const cvPdf = '/cv/Sinmyung-Park-CV.pdf';
@@ -40,12 +42,16 @@ const summary =
 
 const role = currentRole();
 const degree = latestDegree();
-const facts = [
-  { label: 'Role', value: role.role, sub: role.roleSub },
-  { label: 'Organisation', value: role.org, sub: role.orgSub, href: EMPLOYER_URL },
+/* the stats strip under the hero: values only, as cv.json has them */
+const facts: Fact[] = [
+  { label: 'Role', value: role.role },
+  { label: 'Organisation', value: role.org, href: EMPLOYER_URL },
   { label: 'Workplace', value: role.place, field: 'place' },
-  { label: 'Degree', value: degree.degree, sub: `${degree.school}, ${degree.year}` },
+  { label: 'Degree', value: degree.degree },
 ];
+/* the hero's portrait, only when public/portrait.jpg exists (npm run portrait) */
+const photo = portraitFrom(join(process.cwd(), 'public'));
+const portrait = photo ? { ...photo, alt: 'Portrait of Sinmyung Park', caption: [role.orgShort, role.place] as [string, string] } : undefined;
 const practiceItems = practiceEntries();
 const teach = teaching();
 const fellow = fellowship();
@@ -76,23 +82,31 @@ const jsonLd = homeJsonLd(Astro.site!, {
   </Fragment>
   <Masthead
     variant="name"
-    refLine={['Profile', 'Practice, research, writing']}
+    kicker={`${role.role} · ${role.orgShort}`}
     title="Sinmyung Park, PhD"
-    tagline="A Life of Praxis"
+    claim={homeClaim}
     desc="Connecting theory and practice in disability, justice and development in East Africa."
+    portrait={portrait}
   >
-    <KeyFacts facts={facts} />
+    <p class="actions">
+      <a class="btn btn--solid" href={cvPdf} aria-describedby="cv-pdf-note">{cvLabel}</a>
+      <a class="btn" href="/writing/">Read the writing</a>
+    </p>
+    <p class="note pdf-note" id="cv-pdf-note">PDF, not tagged for screen readers. <a href="/cv/">The CV page</a> is the accessible version.</p>
   </Masthead>
+
+  <div class="stats">
+    <div class="wrap">
+      <KeyFacts facts={facts} />
+    </div>
+  </div>
 
   <div class="wrap">
     <Section headingId="summary-h" id="summary" label="Summary" indent class="sec--summary">
       <p class="lede">{summary}</p>
       <p class="actions">
-        <a class="btn btn--solid" href={cvPdf} aria-describedby="cv-pdf-note">{cvLabel}</a>
-        <a class="btn" href="/writing/">Read the writing</a>
         <a class="btn" href={`mailto:${email}`}>Get in touch</a>
       </p>
-      <p class="note pdf-note" id="cv-pdf-note">PDF, not tagged for screen readers. <a href="/cv/">The CV page</a> is the accessible version.</p>
     </Section>
 
     <Section headingId="practice-h" label="Practice" more={{ href: '/practice/', text: 'All practice' }}>
@@ -123,6 +137,7 @@ const jsonLd = homeJsonLd(Astro.site!, {
         caption="Selected writing, newest first"
         columns={PUBLICATION_COLUMNS}
         rows={pubRows}
+        stacked
       />
     </Section>
 
@@ -170,9 +185,9 @@ const jsonLd = homeJsonLd(Astro.site!, {
     padding-top: var(--b);
   }
 
-  /* the Summary follows the hero with a little more air (DESIGN.md, Spacing) */
-  .wrap > :global(.sec--summary) {
-    padding-top: 136px;
+  /* the stats strip: the key facts on the page ground, ruled beneath */
+  .stats {
+    border-bottom: 1px solid var(--rule);
   }
 
   /* ---------- Contact: the closing dark band ---------- */
@@ -190,8 +205,8 @@ const jsonLd = homeJsonLd(Astro.site!, {
   }
 
   .contact dt {
-    font-family: var(--font-display);
-    font-weight: 500;
+    font-family: var(--font-label);
+    font-weight: 600;
     text-transform: uppercase;
     font-size: 0.6875rem;
     line-height: 1.25rem;
@@ -200,9 +215,9 @@ const jsonLd = homeJsonLd(Astro.site!, {
   }
 
   .contact dd {
+    font-family: var(--font-display);
     font-size: 1.625rem;
     line-height: 2.5rem;
-    font-weight: 300;
     overflow-wrap: anywhere;
   }
 
@@ -217,10 +232,6 @@ const jsonLd = homeJsonLd(Astro.site!, {
   }
 
   @media (max-width: 720px) {
-    .wrap > :global(.sec--summary) {
-      padding-top: 72px;
-    }
-
     .contact > div {
       grid-template-columns: 1fr;
       row-gap: 4px;

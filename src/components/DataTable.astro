@@ -18,13 +18,15 @@ interface Props {
   showCaption?: boolean;
   columns: Column[];
   rows: Row[];
+  /** Publication rows: the date and outlet on a small line above the serif title, at every width (base.css, .tbl--stacked). */
+  stacked?: boolean;
 }
 
-const { caption, showCaption = false, columns, rows } = Astro.props;
+const { caption, showCaption = false, columns, rows, stacked = false } = Astro.props;
 const cls = (c?: Column) => (c?.kind === 'meta' ? 'col-meta' : c?.kind === 'num' ? 'num' : undefined);
 ---
 
-<table class:list={['tbl', columns.length === 2 && !columns[1].kind && 'tbl--pair']} role="table">
+<table class:list={['tbl', columns.length === 2 && !columns[1].kind && 'tbl--pair', stacked && 'tbl--stacked']} role="table">
   <caption class:list={[!showCaption && 'visually-hidden']}>{caption}</caption>
   <thead role="rowgroup">
     <tr role="row">

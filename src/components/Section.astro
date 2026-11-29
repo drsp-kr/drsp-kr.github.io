@@ -1,7 +1,7 @@
 ---
 /*
-  Section (DESIGN.md): a tracked Dosis h2 at left and an optional "more"
-  link at right, over a rule; the body below. `indent` sets the body in the
+  Section (DESIGN.md): a serif h2 in sentence case at left and an optional
+  "more" link (uppercase sans) at right, over a rule; the body below. `indent` sets the body in the
   second column, level with entry titles (prose, a lede).
 */
 import { isLong } from '../lib/caps';
@@ -22,7 +22,7 @@ interface Props {
 }
 
 const { headingId, label, id, more, hidden = false, indent = false, class: extra, group } = Astro.props;
-/* Tracked capitals are for short labels: a longer title takes the label tracking (DESIGN.md, Tracking). */
+/* A longer title is set a step smaller (DESIGN.md, Type scale). */
 const long = isLong(label);
 ---
 

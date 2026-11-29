@@ -3,6 +3,9 @@
   against cv.json at build time in src/lib/cv.ts.
 */
 
+/** The one-line claim in the home hero, in sentence case as it should read (the client may change it). */
+export const homeClaim = 'A Life of Praxis';
+
 /** Publications shown on the home page, by exact cv.json title, in display order. */
 export const selectedWriting: string[] = [
   'When Good Law Is Not Enough: Disability Employment in Uganda after the African Disability Protocol',

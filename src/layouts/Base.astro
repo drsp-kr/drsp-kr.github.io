@@ -16,9 +16,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 /* the 404 page has no address of its own: no canonical link or og:url */
 const errorPage = /^\/404(?:\.html|\/)?$/.test(Astro.url.pathname);
 /* the browser chrome takes the bar's ground in each scheme, read from the token file (the only place with colour literals):
-   the first --dark is the light palette's, the second the dark palette's (in the prefers-color-scheme block) */
-const [themeLight, themeDark] = [...tokens.matchAll(/--dark:\s*(#[0-9a-f]{6})/gi)].map((m) => m[1]);
-if (!themeLight || !themeDark) throw new Error('tokens.css: no light and dark --dark colours for theme-color');
+   the first --bar-ground is the light palette's, the second the dark palette's (in the prefers-color-scheme block) */
+const [themeLight, themeDark] = [...tokens.matchAll(/--bar-ground:\s*(#[0-9a-f]{6})/gi)].map((m) => m[1]);
+if (!themeLight || !themeDark) throw new Error('tokens.css: no light and dark --bar-ground colours for theme-color');
 ---
 
 <!doctype html>
@@ -51,8 +51,7 @@ if (!themeLight || !themeDark) throw new Error('tokens.css: no light and dark --
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content={themeLight} />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content={themeDark} />
-    {/* the first screen: Dosis (bar, name, titles) and Open Sans roman (descriptor, facts) */}
-    <link rel="preload" href="/fonts/dosis-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {/* the first screen: Open Sans roman (bar labels, kicker, facts labels); the serif is a system face */}
     <link rel="preload" href="/fonts/open-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     {/*
       Mark that JavaScript runs, before first paint. With
@@ -60,14 +59,12 @@ if (!themeLight || !themeDark) throw new Error('tokens.css: no light and dark --
       scripts on the site (DESIGN.md, Behaviour). The notes live here, outside the script, so they cost no
       bytes in the page.
 
-      .still skips the masthead entrance (and the hero's cue and texture
-      scale-up): on landing at a #fragment (the masthead is out of view) and
+      .still skips the masthead entrance: on landing at a #fragment (the masthead is out of view) and
       on arrival by page cross-fade, where the title morph takes its place.
       A reload plays it like a first visit (off screen when the reload
-      restores a position further down). The title and the brass rule carry
-      their transition names only while on screen, so nothing flies in from
-      afar; '' restores the stylesheet's name (after a return from the
-      back-forward cache).
+      restores a position further down). The title carries its transition
+      name only while on screen, so nothing flies in from afar; '' restores
+      the stylesheet's name (after a return from the back-forward cache).
     */}
     <script is:inline>
       document.documentElement.classList.add('js');
@@ -80,7 +77,7 @@ if (!themeLight || !themeDark) throw new Error('tokens.css: no light and dark --
       (function () {
         function onScreen(e) {
           if (!e.viewTransition) return;
-          ['.mast__title', '.mast__rule'].forEach(function (s) {
+          ['.mast__title'].forEach(function (s) {
             var el = document.querySelector(s);
             if (!el) return;
             var r = el.getBoundingClientRect();

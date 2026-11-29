@@ -1,8 +1,10 @@
 /*
-  Dossier x Rhythm base styles: reset, type, grid and the shared components
-  (sections with a title over a rule, entries, tables, status tag, buttons,
-  links, figures). No colour or font literals here: everything comes from
-  tokens.css. Baseline 8px; body 16/28. See DESIGN.md.
+  Dossier base styles in the editorial layout: reset, type, grid and the
+  shared components (sections with a serif title over a rule, entries,
+  tables, status tag, buttons, links, figures). Serif (--font-display) for
+  titles and leads, Open Sans for reading, uppercase Open Sans
+  (--font-label) for short labels. No colour or font literals here:
+  everything comes from tokens.css. Baseline 8px; body 17/30. See DESIGN.md.
 */
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -16,8 +18,8 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
-  font-size: 1rem;
-  line-height: 1.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.875rem;
   font-feature-settings: var(--text-features);
   -webkit-font-smoothing: antialiased;
 }
@@ -66,27 +68,27 @@ a:hover { text-decoration-color: currentColor; }
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-/* Tracked capitals: Dosis, uppercase, wide letter- and word-spacing.
-   Short strings only (DESIGN.md, Tracking). */
+/* Uppercase labels: Open Sans, moderate tracking. Short strings only
+   (DESIGN.md, Tracking). */
 .caps {
-  font-family: var(--font-display); font-weight: 500; text-transform: uppercase;
+  font-family: var(--font-label); font-weight: 600; text-transform: uppercase;
   font-size: 0.75rem; line-height: 1.5rem;
-  letter-spacing: var(--track-label); word-spacing: 0.15em;
+  letter-spacing: var(--track-label); word-spacing: 0.1em;
 }
 
 .skip-link {
   position: absolute; left: 16px; top: -64px; z-index: 20;
   background: var(--paper); color: var(--ink); padding: 8px 16px;
-  font-family: var(--font-display); font-weight: 500; text-transform: uppercase;
-  font-size: 0.8125rem; line-height: 1.5rem; letter-spacing: 0.2em; word-spacing: 0.15em;
+  font-family: var(--font-label); font-weight: 600; text-transform: uppercase;
+  font-size: 0.8125rem; line-height: 1.5rem; letter-spacing: var(--track-label); word-spacing: 0.1em;
 }
-/* it appears over the dark bar, so its ring is the dark grounds' brass */
+/* it appears over the bar, so its ring is the bar's accent */
 .skip-link:focus { top: 12px; }
-.skip-link:focus-visible { outline-color: var(--brass); }
+.skip-link:focus-visible { outline-color: var(--bar-accent); }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 
-/* ---------- Sections: tracked title at left, "more" at right, over a rule ---------- */
+/* ---------- Sections: serif title at left, "more" at right, over a rule ---------- */
 .sec { padding-top: var(--sec-space); }
 .sec:last-child { padding-bottom: var(--sec-space); }
 .sec__head {
@@ -100,20 +102,18 @@ a:hover { text-decoration-color: currentColor; }
   background: var(--rule-strong); transform-origin: 0 50%;
 }
 .sec__title {
-  font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
-  font-size: 1.375rem; line-height: 2rem;
-  letter-spacing: var(--track-title); word-spacing: 0.2em;
+  font-family: var(--font-display); font-weight: 400;
+  font-size: 2.75rem; line-height: 3.25rem; letter-spacing: -0.015em;
   text-wrap: balance;
   color: var(--heading);
 }
-/* a title over 20 characters (Section.astro adds the class; DESIGN.md,
-   Tracking): the label tracking, so it keeps to one line where it can and
-   wraps evenly where it cannot */
-.sec__title--long { letter-spacing: var(--track-label); word-spacing: 0.15em; }
+/* a title over 20 characters (Section.astro adds the class): a step
+   smaller, so a publication group keeps to one or two even lines */
+.sec__title--long { font-size: 2.25rem; line-height: 2.75rem; }
 .sec__more {
   display: inline-block; white-space: nowrap;
-  font-family: var(--font-display); font-weight: 500; text-transform: uppercase;
-  font-size: 0.75rem; line-height: 1.5rem; letter-spacing: var(--track-label); word-spacing: 0.15em;
+  font-family: var(--font-label); font-weight: 600; text-transform: uppercase;
+  font-size: 0.75rem; line-height: 1.5rem; letter-spacing: var(--track-label); word-spacing: 0.1em;
   text-decoration: none;
   border-bottom: 1px solid currentColor;
 }
@@ -127,7 +127,8 @@ a:hover { text-decoration-color: currentColor; }
 .split__aside { color: var(--ink-2); }
 
 .lede {
-  font-size: 1.75rem; line-height: 2.75rem; font-weight: 300; letter-spacing: -0.005em;
+  font-family: var(--font-display);
+  font-size: 1.75rem; line-height: 2.625rem; font-weight: 400; letter-spacing: -0.005em;
   max-width: 30em;
 }
 
@@ -141,9 +142,9 @@ a:hover { text-decoration-color: currentColor; }
   --btn-ground: transparent; --btn-fill: var(--ink);
   --btn-fg: var(--ink); --btn-fg-on: var(--paper);
   display: inline-block;
-  font-family: var(--font-display); font-weight: 500; text-transform: uppercase;
-  font-size: 0.75rem; line-height: 1.25rem; letter-spacing: var(--track-label); word-spacing: 0.15em;
-  padding: 13px 24px 13px 26px;
+  font-family: var(--font-label); font-weight: 600; text-transform: uppercase;
+  font-size: 0.75rem; line-height: 1.25rem; letter-spacing: var(--track-label); word-spacing: 0.1em;
+  padding: 14px 24px 14px 25px;
   border: 1px solid var(--ink);
   color: var(--btn-fg);
   background: linear-gradient(var(--btn-fill), var(--btn-fill)) 0 0 / 0 100% no-repeat var(--btn-ground);
@@ -174,14 +175,14 @@ a:hover { text-decoration-color: currentColor; }
 }
 .entries > li:first-child { padding-top: 0; }
 .entry__date {
-  font-family: var(--font-display); font-weight: 500; text-transform: uppercase;
-  font-size: 0.75rem; line-height: 1.5rem; letter-spacing: 0.2em; word-spacing: 0.12em;
-  color: var(--ink-2); padding-top: 2px;
+  font-family: var(--font-label); font-weight: 600; text-transform: uppercase;
+  font-size: 0.75rem; line-height: 1.5rem; letter-spacing: 0.1em; word-spacing: 0.08em;
+  color: var(--ink-2); padding-top: 4px;
 }
-.entry__title { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.005em; max-width: 40em; }
+.entry__title { font-family: var(--font-display); font-size: 1.3125rem; line-height: 1.875rem; font-weight: 400; max-width: 34em; }
 .entry__org { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.5rem; padding-top: 2px; max-width: 42em; }
 .entry__text { color: var(--ink-2); padding-top: 6px; max-width: 42em; }
-.entry--minor .entry__title { font-weight: 500; font-size: 1.0625rem; }
+.entry--minor .entry__title { font-size: 1.1875rem; line-height: 1.75rem; }
 .entry__list { padding-top: 8px; max-width: 42em; color: var(--ink-2); }
 .entry__list > li { position: relative; padding-left: 20px; }
 .entry__list > li + li { margin-top: 8px; }
@@ -192,7 +193,8 @@ a:hover { text-decoration-color: currentColor; }
 
 /* sub-heading inside a section body, e.g. a publication group */
 .subhead {
-  font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.005em;
+  font-family: var(--font-display);
+  font-size: 1.5rem; line-height: 2rem; font-weight: 400;
   padding-bottom: 16px;
 }
 
@@ -210,9 +212,9 @@ a:hover { text-decoration-color: currentColor; }
 /* status tag, e.g. "Under review" */
 .status {
   display: table; margin-top: 8px;
-  font-family: var(--font-display); font-weight: 500; text-transform: uppercase;
-  font-size: 0.6875rem; line-height: 1rem; letter-spacing: 0.2em; word-spacing: 0.12em;
-  padding: 3px 6px 3px 8px;
+  font-family: var(--font-label); font-weight: 600; text-transform: uppercase;
+  font-size: 0.6875rem; line-height: 1rem; letter-spacing: 0.1em; word-spacing: 0.08em;
+  padding: 3px 7px 3px 8px;
   border: 1px solid var(--status-border); color: var(--ink);
 }
 
@@ -222,8 +224,8 @@ a:hover { text-decoration-color: currentColor; }
    during the cascade instead of being painted ahead of it by the table. */
 .tbl { width: 100%; border-collapse: separate; border-spacing: 0; }
 .tbl thead th {
-  font-family: var(--font-display); font-weight: 500; text-transform: uppercase;
-  font-size: 0.6875rem; line-height: 1.25rem; letter-spacing: var(--track-small); word-spacing: 0.15em;
+  font-family: var(--font-label); font-weight: 600; text-transform: uppercase;
+  font-size: 0.6875rem; line-height: 1.25rem; letter-spacing: var(--track-small); word-spacing: 0.1em;
   color: var(--ink-2); text-align: left;
   padding: 0 24px 12px 0; border-bottom: 1px solid var(--rule);
 }
@@ -232,12 +234,12 @@ a:hover { text-decoration-color: currentColor; }
   padding: 18px 24px 18px 0;
   border-bottom: 1px solid var(--rule);
 }
-.tbl tbody th { font-weight: 600; font-size: 1.0625rem; line-height: 1.75rem; }
+.tbl tbody th { font-family: var(--font-display); font-weight: 400; font-size: 1.1875rem; line-height: 1.75rem; }
 .tbl td { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.75rem; }
 .tbl .num {
   text-align: right; padding-right: 0; white-space: nowrap;
-  font-family: var(--font-display); font-weight: 500; text-transform: uppercase;
-  font-size: 0.875rem; letter-spacing: 0.16em; word-spacing: 0.12em;
+  font-family: var(--font-label); font-weight: 600; text-transform: uppercase;
+  font-size: 0.75rem; letter-spacing: 0.1em; word-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
 }
 .tbl tbody .num { color: var(--ink); width: 112px; }
@@ -256,6 +258,26 @@ a:hover { text-decoration-color: currentColor; }
 }
 /* "(archived)" after a link to an archive snapshot */
 .archived { font-size: 0.8125rem; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
+
+/* Publication rows (.tbl--stacked; DESIGN.md, Components): at every width
+   each row is a small uppercase date and the outlet on one line, the serif
+   title beneath. Still a table (header cells, ARIA roles): only the layout
+   changes. The column heads are visually hidden, as the reflowed tables'. */
+.tbl.tbl--stacked thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.tbl.tbl--stacked, .tbl.tbl--stacked tbody { display: block; }
+.tbl.tbl--stacked tr {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: baseline;
+  padding: 20px 0 22px; border-bottom: 1px solid var(--rule);
+}
+.tbl.tbl--stacked tbody tr:first-child { padding-top: 0; }
+.tbl.tbl--stacked tbody :is(th, td) { border: 0; padding: 0; width: auto; }
+.tbl.tbl--stacked tbody th { grid-row: 2; grid-column: 1 / -1; padding-top: 6px; font-size: 1.3125rem; line-height: 1.875rem; max-width: 36em; }
+.tbl.tbl--stacked tbody th:first-child { position: static; }
+.tbl.tbl--stacked tbody .num { grid-row: 1; grid-column: 1; text-align: left; color: var(--ink-2); }
+.tbl.tbl--stacked tbody .col-meta { grid-row: 1; grid-column: 2; font-size: 0.875rem; line-height: 1.5rem; }
+.tbl.tbl--stacked td:empty { display: none; }
+.tbl.tbl--stacked .num .status { margin: 0; }
 
 /* ---------- Figures (a dark band on Practice) ---------- */
 .figs { display: grid; grid-template-columns: repeat(4, 1fr); }
@@ -278,15 +300,15 @@ a:hover { text-decoration-color: currentColor; }
 @media (max-width: 720px) {
   :root { --gutter: 16px; --sec-space: 80px; }
   .sec__head { flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 28px; }
-  .sec__title { font-size: 1.125rem; letter-spacing: 0.3em; word-spacing: 0.15em; }
-  .sec__title--long { font-size: 1rem; line-height: 1.75rem; letter-spacing: 0.2em; word-spacing: 0.12em; }
+  .sec__title { font-size: 2rem; line-height: 2.5rem; }
+  .sec__title--long { font-size: 1.75rem; line-height: 2.25rem; }
   .indent { margin-left: 0; }
   .split { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
   .lede { font-size: 1.3125rem; line-height: 2rem; }
   .actions { padding-top: 32px; }
-  .btn { padding: 12px 16px 12px 18px; letter-spacing: 0.18em; }
+  .btn { padding: 12px 16px 12px 17px; letter-spacing: 0.1em; }
   .entries > li { grid-template-columns: 1fr; row-gap: 4px; padding: 20px 0; }
-  .entry__title { font-size: 1.0625rem; line-height: 1.625rem; }
+  .entry__title { font-size: 1.1875rem; line-height: 1.75rem; }
   .band { padding: 80px 0 88px; }
   .figs { column-gap: 0; row-gap: 40px; }
   .figs > li, .figs > li + li { padding: 0 12px 0 0; border-left: 0; }
@@ -301,10 +323,10 @@ a:hover { text-decoration-color: currentColor; }
   }
   .tbl tbody tr:first-child { padding-top: 0; }
   .tbl tbody th, .tbl tbody td { border: 0; padding: 0; width: auto; }
-  .tbl tbody th { grid-column: 1 / -1; padding-bottom: 6px; font-size: 1rem; line-height: 1.625rem; }
+  .tbl tbody th { grid-column: 1 / -1; padding-bottom: 6px; font-size: 1.125rem; line-height: 1.625rem; }
   .tbl td { font-size: 0.875rem; line-height: 1.5rem; }
   .tbl td:empty { display: none; }
-  .tbl .num { grid-column: -2 / -1; font-size: 0.8125rem; line-height: 1.5rem; }
+  .tbl .num { grid-column: -2 / -1; font-size: 0.75rem; line-height: 1.5rem; }
   .tbl tbody .num, .tbl .col-meta { width: auto; }
 }
 
@@ -381,7 +403,7 @@ a:hover { text-decoration-color: currentColor; }
 .sec__more:is(:hover, :focus-visible) { transform: translateX(3px); }
 .sec__more:focus-visible { transition: none; }
 
-/* Reading progress: a 2px brass line along the top of the dark bar that
+/* Reading progress: a 2px line in the bar's accent along the top of the bar that
    fills with the page's scroll, by a CSS scroll-driven animation (no
    JavaScript). Absent without support, without JavaScript, with reduced
    motion and in print; it steps aside while a bar control has focus. */
@@ -390,7 +412,7 @@ a:hover { text-decoration-color: currentColor; }
   @media screen and (prefers-reduced-motion: no-preference) {
     .js .progress {
       display: block; position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 30;
-      background: var(--brass); pointer-events: none;
+      background: var(--bar-accent); pointer-events: none;
       transform: scaleX(0); transform-origin: 0 50%;
       animation: progress linear both;
     }
@@ -457,18 +479,17 @@ a:hover { text-decoration-color: currentColor; }
 
 /* Print (DESIGN.md, Print): tokens.css swaps in the light print palette;
    here the screen-only parts go (navigation, progress line, skip link, the
-   hero's texture and scroll cue), the hero drops its full-screen height,
+   portrait's shadow), the hero loses its gradient and most of its padding,
    links stay underlined in ink, and entries, table rows and key facts are
    not split across pages. !important: these beat the components' scoped
    rules. */
 @media print {
   :root { --sec-space: 48px; }
-  .bar nav, .progress, .skip-link, .mast__tex, .mast__cue { display: none !important; }
+  .bar nav, .progress, .skip-link { display: none !important; }
+  .mast__photo { box-shadow: none !important; }
   .bar { position: static !important; }
-  .mast--name { margin-top: 0 !important; padding-top: 0 !important; background: var(--paper) !important; }
-  .mast--name .mast__in { min-height: 0 !important; }
-  .mast--name .mast__main { padding-top: 24px !important; padding-bottom: 24px !important; }
-  .mast--name .mast__main::before { display: none !important; }
+  .mast--name { background: var(--paper) !important; }
+  .mast--name .mast__in { padding-top: 24px !important; padding-bottom: 24px !important; }
   a { color: var(--ink); }
   .entries > li, .tbl tr, .facts > *, .contact > div, figure { break-inside: avoid; }
   .sec__head, h1, h2, h3 { break-after: avoid; }

@@ -32,13 +32,13 @@ const columns = PUBLICATION_COLUMNS;
   sections
     ? tables.map((t) => (
         <Section headingId={t.id} label={t.group} group={groupSlug(t.group)}>
-          <DataTable caption={t.group} columns={columns} rows={t.rows} />
+          <DataTable caption={t.group} columns={columns} rows={t.rows} stacked />
         </Section>
       ))
     : tables.map((t) => (
         <div class="pubgroup">
           <h3 id={t.id} class="subhead">{t.group}</h3>
-          <DataTable caption={t.group} columns={columns} rows={t.rows} />
+          <DataTable caption={t.group} columns={columns} rows={t.rows} stacked />
         </div>
       ))
 }

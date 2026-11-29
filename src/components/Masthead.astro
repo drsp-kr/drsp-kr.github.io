@@ -1,71 +1,92 @@
 ---
 /*
-  Masthead (DESIGN.md): a dark band holding the reference line, the page's
-  only h1, the brass hairline and the descriptor.
-  - "name" (home): full-viewport hero, the contour texture, the name in
-    tracked Dosis capitals centred, the optional tagline (a short tracked
-    line under the hairline, not a heading), key facts (the slot) ruled
-    along the bottom edge.
-  - "page" (section pages): a low band, the short title in tracked capitals.
-  - "post" (a post): the same low band, the long title in Open Sans.
-  Anything in the default slot follows the descriptor. Each word of the
-  title carries its index (--w) for the entrance, set here at build time so
-  it is there from the first frame.
+  Masthead (DESIGN.md, Components): a deep-blue band holding the page's only
+  h1.
+  - "name" (home): the split hero. Left: the kicker (current role and
+    organisation, small uppercase sans), the h1 (the name, a serif line),
+    the claim (a <p> set very large in the serif), the introduction (serif)
+    and the default slot (the buttons). Right, from 1000px: the portrait in
+    a pale mat with two caption labels, only when a portrait is given;
+    without one the text takes the full width. Under 1000px the portrait
+    follows the text.
+  - "page" (section pages): a lower band, the reference line, the title in
+    the serif (sentence case) and a serif lead; the slot follows (CV: key
+    facts and the download button).
+  - "post" (a post): the same band; a long title, a little smaller.
+  Each word of the title (home: of the claim) carries its index (--w) for
+  the entrance, set here at build time so it is there from the first frame.
 */
-import { contourPaths, TEXTURE_VIEWBOX } from '../lib/texture';
+import type { Portrait } from '../lib/portrait';
 
 interface Props {
   title: string;
   desc: string;
-  /** Left and right parts of the reference line. */
-  refLine: [string, string];
+  /** Left and right parts of the reference line (inner pages). */
+  refLine?: [string, string];
   variant?: 'name' | 'page' | 'post';
   /** Language of the title and descriptor when not English (a Korean post). */
   lang?: 'en' | 'ko';
-  /** A short line under the hairline, before the descriptor (home only). */
-  tagline?: string;
+  /** Home: the large one-line claim under the name. */
+  claim?: string;
+  /** Home: the small line above the name (current role and organisation). */
+  kicker?: string;
+  /** Home: the portrait and its two caption labels (the second a cv.json place, marked for the pre-publish check). */
+  portrait?: Portrait & { alt: string; caption: [string, string] };
 }
 
-const { title, desc, refLine, variant = 'page', lang, tagline } = Astro.props;
+const { title, desc, refLine, variant = 'page', lang, claim, kicker, portrait } = Astro.props;
 const textLang = lang === 'ko' ? 'ko' : undefined;
-/* Each word gets a mask for the entrance; the heading's name stays the plain title. */
-const words = title.split(' ');
+const home = variant === 'name';
+/* Each word gets a mask for the entrance; the element's name stays the plain text. */
+const words = (home && claim ? claim : title).split(' ');
 const hasSlot = Astro.slots.has('default');
-const paths = variant === 'name' ? contourPaths() : [];
+const masked = words.map((w, i) => ({ w, i }));
 ---
 
-<section class:list={['mast', 'dark', `mast--${variant}`]} aria-labelledby="page-title">
-  {
-    variant === 'name' && (
-      <svg class="mast__tex" viewBox={TEXTURE_VIEWBOX} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-        <g fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke">
-          {paths.map((d) => <path d={d} />)}
-        </g>
-      </svg>
-    )
-  }
+<section class:list={['mast', 'dark', `mast--${variant}`, home && portrait && 'mast--photo']} aria-labelledby="page-title">
   <div class="wrap mast__in">
-    <p class="mast__ref"><span>{refLine[0]}</span><span aria-hidden={refLine[1].toLowerCase() === title.toLowerCase() ? 'true' : undefined}>{refLine[1]}</span></p>
-    <div class="mast__main">
-      <h1 id="page-title" class="mast__title" aria-label={title} lang={textLang}>
-        {words.map((w, i) => <Fragment>{i > 0 && ' '}<span class="mast__w" style={`--w: ${i}`}><span>{w}</span></span></Fragment>)}
-      </h1>
-      <hr class="mast__rule" />
-      {tagline && <p class="mast__tag">{tagline}</p>}
-      <p class="mast__desc" lang={textLang}>{desc}</p>
-      {
-        variant === 'name' && (
-          <span class="mast__cue" aria-hidden="true">
-            <svg viewBox="0 0 32 16" width="32" height="16" focusable="false"><path d="M1 1 L16 15 L31 1" fill="none" stroke="currentColor" stroke-width="1.25" /></svg>
-          </span>
-        )
-      }
-    </div>
     {
-      hasSlot && (
-        <div class="mast__slot">
-          <slot />
+      home ? (
+        <div class="mast__main">
+          {kicker && <p class="mast__kicker">{kicker}</p>}
+          <h1 id="page-title" class="mast__title mast__name">{title}</h1>
+          {claim && (
+            <p class="mast__claim">
+              {masked.map(({ w, i }) => <Fragment>{i > 0 && ' '}<span class="mast__w" style={`--w: ${i}`}><span>{w}</span></span></Fragment>)}
+            </p>
+          )}
+          <p class="mast__desc">{desc}</p>
+          {hasSlot && (
+            <div class="mast__slot">
+              <slot />
+            </div>
+          )}
         </div>
+      ) : (
+        <Fragment>
+          {refLine && (
+            <p class="mast__ref"><span>{refLine[0]}</span><span aria-hidden={refLine[1].toLowerCase() === title.toLowerCase() ? 'true' : undefined}>{refLine[1]}</span></p>
+          )}
+          <div class="mast__main">
+            <h1 id="page-title" class="mast__title" aria-label={title} lang={textLang}>
+              {masked.map(({ w, i }) => <Fragment>{i > 0 && ' '}<span class="mast__w" style={`--w: ${i}`}><span>{w}</span></span></Fragment>)}
+            </h1>
+            <p class="mast__desc" lang={textLang}>{desc}</p>
+          </div>
+          {hasSlot && (
+            <div class="mast__slot">
+              <slot />
+            </div>
+          )}
+        </Fragment>
+      )
+    }
+    {
+      home && portrait && (
+        <figure class="mast__photo">
+          <img src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.alt} decoding="async" fetchpriority="high" />
+          <figcaption><span>{portrait.caption[0]}</span> <span data-cv-field="place">{portrait.caption[1]}</span></figcaption>
+        </figure>
       )
     }
   </div>
@@ -76,200 +97,155 @@ const paths = variant === 'name' ? contourPaths() : [];
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    border-bottom: 1px solid var(--dark-2);
   }
 
   .mast__in {
     position: relative;
   }
 
-  /* ---------- reference line: two short tracked labels ---------- */
+  /* ---------- small uppercase lines: the kicker, the reference line ---------- */
+  .mast__kicker,
+  .mast__ref {
+    font-family: var(--font-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    letter-spacing: var(--track-small);
+    word-spacing: 0.1em;
+    color: var(--ink-2);
+  }
+
   .mast__ref {
     display: flex;
     justify-content: space-between;
     gap: 8px 24px;
     flex-wrap: wrap;
-    font-family: var(--font-display);
-    font-weight: 500;
-    text-transform: uppercase;
     font-size: 0.6875rem;
-    line-height: 1.25rem;
-    letter-spacing: var(--track-small);
-    word-spacing: 0.15em;
-    color: var(--ink-2);
   }
 
-  /* ---------- the brass hairline ---------- */
-  /* a border, not a background: borders snap to whole device pixels, so the
-     hairline stays crisp brass wherever the centred hero places it, and it
-     survives forced colours */
-  .mast__rule {
-    border: 0;
-    border-top: 1px solid var(--brass);
-    margin: 0;
-    width: 72px;
-    height: 0;
-  }
-
+  /* ---------- the serif lead under every title ---------- */
   .mast__desc {
-    font-size: 1.1875rem;
-    line-height: 2rem;
-    font-weight: 350;
-    letter-spacing: 0.01em;
-    max-width: 40em;
-  }
-
-  /* ---------- home: the full-viewport hero ----------
-     From 721px, where the bar is sticky, the hero starts under the bar
-     (Header.astro makes the bar clear over it), so hero and bar together
-     fill exactly one screen. */
-  .mast--name {
-    background: radial-gradient(120% 90% at 50% 42%, var(--hero-centre) 0%, var(--dark) 62%, var(--hero-edge) 100%);
-  }
-
-  @media (min-width: 721px) {
-    .mast--name {
-      margin-top: calc(-1 * var(--bar-h));
-      padding-top: var(--bar-h);
-    }
-  }
-
-  .mast__tex {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-    color: var(--texture);
-    opacity: var(--texture-alpha);
-    transform-origin: 50% 50%;
-  }
-
-  /* the scroll cue: a decorative chevron, not a link and not announced,
-     centred in the gap between the descriptor and the facts rule. The cue
-     is the lower of two equal spacers around the centred name block (the
-     upper one is .mast__main::before), so the block stays where it was;
-     the chevron is out of the flow and moves nothing. The gap also holds
-     the bottom padding of .mast__main (--pad-b), hence the extra half. */
-  .mast--name .mast__main::before {
-    content: '';
-    flex: 1 0 0;
-  }
-
-  .mast__cue {
-    flex: 1 0 0;
-    position: relative;
-    align-self: stretch;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 2.125rem;
+    max-width: 34em;
     color: var(--ink-2);
-    line-height: 0;
   }
 
-  .mast__cue svg {
-    display: block;
-    position: absolute;
-    left: 50%;
-    top: calc(50% + var(--pad-b) / 2);
-    translate: -50% -50%;
+  /* ---------- home: the split hero ---------- */
+  .mast--name {
+    background: linear-gradient(155deg, var(--hero-centre) 0%, var(--dark) 55%, var(--hero-edge) 100%);
   }
 
   .mast--name .mast__in {
     display: grid;
-    grid-template-rows: auto 1fr auto;
-    min-height: calc(100vh - var(--bar-h));
-    min-height: calc(100svh - var(--bar-h));
-    padding-top: 24px;
-    padding-bottom: 40px;
-  }
-
-  .mast--name .mast__main {
-    position: relative;
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px 72px;
     align-items: center;
-    justify-content: center;
-    text-align: center;
-    --pad-b: 64px;
-    padding: 48px 0 var(--pad-b);
+    padding-top: 104px;
+    padding-bottom: 112px;
   }
 
-  /* The name: tracked Dosis capitals. Lines wrap only between words; the
-     left padding equals the tracking, which balances the tracking after the
-     last letter of every line, so each line is optically centred. */
-  .mast--name .mast__title {
+  @media (min-width: 1000px) {
+    .mast--photo .mast__in {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    }
+  }
+
+  /* the h1: the name, a serif line between the kicker and the claim */
+  .mast__name {
     font-family: var(--font-display);
     font-weight: 400;
-    text-transform: uppercase;
-    font-size: clamp(1.875rem, 4.4vw, 3.75rem);
-    line-height: 1.2;
-    letter-spacing: var(--track-name);
-    word-spacing: 0.3em;
-    padding-left: var(--track-name);
-    text-wrap: balance;
-  }
-
-  .mast--name .mast__rule {
-    margin-top: 36px;
-  }
-
-  .mast--name .mast__desc {
-    padding-top: 28px;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    padding-top: 20px;
     color: var(--ink);
   }
 
-  /* the tagline: a short string in tracked Dosis capitals (DESIGN.md,
-     Tracking), smaller than the name and quieter than the descriptor; the
-     left padding balances the trailing tracking, as on the name */
-  .mast__tag {
+  /* the claim: the hero's one large statement, sentence case, tight */
+  .mast__claim {
     font-family: var(--font-display);
-    font-weight: 500;
-    text-transform: uppercase;
-    font-size: 0.9375rem;
-    line-height: 1.5rem;
-    letter-spacing: var(--track-title);
-    word-spacing: 0.2em;
-    padding-left: var(--track-title);
-    padding-top: calc(var(--b) * 3);
-    color: var(--ink-2);
+    font-weight: 400;
+    font-size: clamp(3rem, 7.2vw, 6.25rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    padding-top: 16px;
     text-wrap: balance;
+    color: var(--ink);
   }
 
-  .mast--name .mast__tag ~ .mast__desc {
-    padding-top: calc(var(--b) * 2);
+  .mast--name .mast__desc {
+    padding-top: 36px;
+    max-width: 30em;
   }
 
-  /* ---------- section pages and posts: a low band ---------- */
-  .mast--page,
-  .mast--post {
-    border-bottom: 1px solid var(--dark-2);
+  .mast--name .mast__slot :global(.actions) {
+    padding-top: 40px;
   }
 
+  /* the portrait: a pale mat around the photo, two caption labels beneath */
+  .mast__photo {
+    justify-self: end;
+    width: 100%;
+    max-width: 420px;
+    margin: 0;
+    padding: 20px 20px 0;
+    background: var(--frame);
+    box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.45);
+  }
+
+  .mast__photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .mast__photo figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px 16px;
+    flex-wrap: wrap;
+    padding: 14px 2px 16px;
+    font-family: var(--font-label);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: var(--track-small);
+    color: var(--frame-ink);
+  }
+
+  /* ---------- section pages and posts: a lower band ---------- */
   .mast--page .mast__in,
   .mast--post .mast__in {
-    padding-top: 24px;
-    padding-bottom: 56px;
+    padding-top: 40px;
+    padding-bottom: 64px;
   }
 
   .mast--page .mast__main,
   .mast--post .mast__main {
-    padding-top: 56px;
+    padding-top: 40px;
   }
 
-  .mast--page .mast__title {
+  .mast--page .mast__title,
+  .mast--post .mast__title {
     font-family: var(--font-display);
     font-weight: 400;
-    text-transform: uppercase;
-    font-size: 2.5rem;
-    line-height: 3.25rem;
-    letter-spacing: var(--track-title);
-    word-spacing: 0.2em;
+    font-size: 4.5rem;
+    line-height: 4.75rem;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    max-width: 16em;
   }
 
-  /* a post's title is long: Open Sans, sentence case, no tracking */
+  /* a post's title is long: a step smaller */
   .mast--post .mast__title {
-    font-size: 2.25rem;
-    line-height: 3rem;
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    max-width: 24em;
+    font-size: 3rem;
+    line-height: 3.5rem;
+    letter-spacing: -0.015em;
+    max-width: 22em;
   }
 
   /* a Korean post: the Hangul fallback face (tokens.css); keep-all comes from base.css */
@@ -278,15 +254,9 @@ const paths = variant === 'name' ? contourPaths() : [];
     letter-spacing: 0;
   }
 
-  .mast--page .mast__rule,
-  .mast--post .mast__rule {
-    margin-top: 28px;
-  }
-
   .mast--page .mast__desc,
   .mast--post .mast__desc {
     padding-top: 20px;
-    color: var(--ink-2);
   }
 
   .mast--page .mast__slot,
@@ -294,45 +264,37 @@ const paths = variant === 'name' ? contourPaths() : [];
     padding-top: 48px;
   }
 
-  /* page transitions: the title morphs into the next page's title; the rule
-     is carried across rather than cross-faded (Base.astro drops both names
-     when they are off screen, so nothing flies in from far away) */
+  /* page transitions: the title morphs into the next page's title (Base.astro
+     drops the name when it is off screen, so nothing flies in from far away) */
   .mast__title {
     view-transition-name: page-title;
   }
 
-  .mast__rule {
-    view-transition-name: mast-rule;
-  }
-
   /*
     Entrance (DESIGN.md, Motion), on every page:
-      0ms      reference line fades up; each word of the title rises out of
-               its own mask, one --stagger apart (the fourth word on together)
-      240ms    the brass hairline draws from its centre (home) or left
-      320ms    the tagline rises 8px (home), then the descriptor one
-               --cascade later; without a tagline the descriptor at 320ms
-      400ms    the key-facts cells rise one --cascade apart, then the rest
-    Done by about 970ms. Home only, after that: the scroll cue nudges down
-    three times (2.7s) and the contour texture scales up by 4% over 10s,
-    then everything is still; as the hero scrolls away the texture lags
-    it by up to --hero-drift (scroll-driven, where supported).
-    CSS only, once per load, only with JavaScript on and motion allowed,
-    never in print. The entrance, the nudge and the scale-up are skipped
-    under .still (Base.astro). Opacity and transforms only, so the content
-    is in the accessibility tree from the start.
+      0ms      the kicker or reference line (and the name) fade up; each word
+               of the title (home: of the claim) rises out of its own mask,
+               one --stagger apart (the fourth word on together)
+      320ms    the descriptor rises 8px
+      400ms    the portrait; the slot (key-facts cells one --cascade apart,
+               then the buttons)
+    Done by about 970ms, then everything is still. CSS only, once per load, only with JavaScript on and motion
+    allowed, never in print. Skipped under .still (Base.astro). Opacity and
+    transforms only, so the content is in the accessibility tree from the
+    start.
   */
   @media screen and (prefers-reduced-motion: no-preference) {
     :global(.js:not(.still)) .mast__ref,
-    :global(.js:not(.still)) .mast__tag,
+    :global(.js:not(.still)) .mast__kicker,
+    :global(.js:not(.still)) .mast__name,
     :global(.js:not(.still)) .mast__desc,
+    :global(.js:not(.still)) .mast__photo,
     :global(.js:not(.still)) .mast__slot > :global(*:not(.facts)) {
       animation: mast-rise var(--dur-3) var(--ease) both;
     }
 
     /* the mask: a clip a little larger than the word's line box (room for
-       descenders and the tracking after the last letter), held only while
-       the word rises; the word starts below it */
+       descenders), held only while the word rises; the word starts below it */
     :global(.js:not(.still)) .mast__w,
     :global(.js:not(.still)) .mast__w > span {
       display: inline-block;
@@ -348,25 +310,12 @@ const paths = variant === 'name' ? contourPaths() : [];
       animation-delay: inherit;
     }
 
-    :global(.js:not(.still)) .mast__rule {
-      transform-origin: 0 50%;
-      animation: mast-draw var(--dur-3) var(--ease) both;
-      animation-delay: calc(var(--stagger) * 3);
-    }
-
-    :global(.js:not(.still)) .mast--name .mast__rule {
-      transform-origin: 50% 50%;
-    }
-
-    :global(.js:not(.still)) .mast__desc,
-    :global(.js:not(.still)) .mast__tag {
+    :global(.js:not(.still)) .mast__desc {
       animation-delay: calc(var(--stagger) * 4);
     }
 
-    /* with a tagline it rises first, the descriptor one --cascade after it,
-       still ahead of the key facts, so the entrance ends when it did */
-    :global(.js:not(.still)) .mast__tag ~ .mast__desc {
-      animation-delay: calc(var(--stagger) * 4 + var(--cascade));
+    :global(.js:not(.still)) .mast__photo {
+      animation-delay: calc(var(--stagger) * 5);
     }
 
     /* the key-facts cells rise one by one */
@@ -387,73 +336,6 @@ const paths = variant === 'name' ? contourPaths() : [];
     :global(.js:not(.still)) .mast__slot > :global(:focus-within) {
       animation: none;
     }
-
-    /* home: the cue fades up with the descriptor, then nudges three times */
-    :global(.js:not(.still)) .mast__cue {
-      animation:
-        mast-rise var(--dur-3) var(--ease) calc(var(--stagger) * 4) both,
-        cue-nudge var(--dur-cue) var(--ease-nudge) calc(var(--stagger) * 5 + var(--dur-3) * 1.5) 3;
-    }
-
-    :global(.js:not(.still)) .mast__tag ~ .mast__cue {
-      animation:
-        mast-rise var(--dur-3) var(--ease) calc(var(--stagger) * 4 + var(--cascade)) both,
-        cue-nudge var(--dur-cue) var(--ease-nudge) calc(var(--stagger) * 5 + var(--dur-3) * 1.5) 3;
-    }
-
-    :global(.js:not(.still)) .mast__tex {
-      animation: tex-zoom var(--dur-hero) var(--ease-slow) both;
-    }
-
-    @supports (animation-timeline: view()) {
-      .mast--name {
-        view-timeline: --hero block;
-      }
-
-      :global(.js:not(.still)) .mast__tex {
-        animation:
-          tex-zoom var(--dur-hero) var(--ease-slow) both,
-          tex-drift linear both;
-      }
-
-      :global(.js.still) .mast__tex {
-        animation: tex-drift linear both;
-      }
-
-      /* timelines and ranges in rules of their own: the minifier would fold
-         them into the shorthands above, which browsers reject */
-      :global(html.js:not(.still)) .mast__tex {
-        animation-timeline: auto, --hero;
-        animation-range: normal, exit 0% exit 100%;
-      }
-
-      :global(html.js.still) .mast__tex {
-        animation-timeline: --hero;
-        animation-range: exit 0% exit 100%;
-      }
-    }
-  }
-
-  @keyframes tex-zoom {
-    from {
-      scale: 1;
-    }
-
-    to {
-      scale: var(--hero-zoom);
-    }
-  }
-
-  @keyframes tex-drift {
-    to {
-      translate: 0 var(--hero-drift);
-    }
-  }
-
-  @keyframes cue-nudge {
-    50% {
-      transform: translateY(var(--cue-travel));
-    }
   }
 
   @keyframes mast-rise {
@@ -463,109 +345,91 @@ const paths = variant === 'name' ? contourPaths() : [];
     }
   }
 
-  @keyframes mast-draw {
-    from {
-      transform: scaleX(0);
-    }
-  }
-
   @keyframes mast-mask {
     from,
     to {
-      clip-path: inset(-0.3em -0.6em -0.3em -0.15em);
+      clip-path: inset(-0.2em -0.3em -0.25em -0.1em);
     }
   }
 
   @keyframes mast-word {
     from {
-      transform: translateY(145%);
+      transform: translateY(125%);
+    }
+  }
+
+  @media (max-width: 999px) {
+    .mast__photo {
+      justify-self: start;
+      max-width: 360px;
     }
   }
 
   @media (max-width: 1000px) {
     .mast--page .mast__title {
-      font-size: 2.125rem;
-      line-height: 2.75rem;
+      font-size: 3.5rem;
+      line-height: 3.875rem;
+    }
+
+    .mast--post .mast__title {
+      font-size: 2.5rem;
+      line-height: 3rem;
     }
   }
 
   @media (max-width: 720px) {
     .mast--name .mast__in {
-      min-height: 0;
+      padding-top: 56px;
+      padding-bottom: 64px;
+      gap: 48px;
+    }
+
+    .mast__name {
+      font-size: 1.25rem;
+      line-height: 1.75rem;
       padding-top: 16px;
-      padding-bottom: 24px;
     }
 
-    .mast--name .mast__main {
-      --pad-b: 56px;
-      padding: 72px 0 var(--pad-b);
-    }
-
-    .mast--name .mast__title {
-      font-size: 1.875rem;
-      letter-spacing: 0.2em;
-      word-spacing: 0.1em;
-      padding-left: 0.2em;
-    }
-
-    .mast--name .mast__rule {
-      margin-top: 28px;
-      width: 56px;
+    .mast__claim {
+      padding-top: 12px;
     }
 
     .mast--name .mast__desc {
-      font-size: 1.0625rem;
-      line-height: 1.75rem;
       padding-top: 24px;
-      max-width: 18em;
     }
 
-    .mast__tag {
-      font-size: 0.8125rem;
-      letter-spacing: 0.3em;
-      word-spacing: 0.15em;
-      padding-left: 0.3em;
-      padding-top: calc(var(--b) * 2.5);
+    .mast__desc {
+      font-size: 1.125rem;
+      line-height: 1.875rem;
     }
 
-    .mast--name .mast__tag ~ .mast__desc {
-      padding-top: calc(var(--b) * 1.5);
+    .mast--name .mast__slot :global(.actions) {
+      padding-top: 32px;
+    }
+
+    .mast__photo {
+      padding: 14px 14px 0;
     }
 
     .mast--page .mast__in,
     .mast--post .mast__in {
-      padding-top: 16px;
-      padding-bottom: 40px;
+      padding-top: 24px;
+      padding-bottom: 48px;
     }
 
     .mast--page .mast__main,
     .mast--post .mast__main {
-      padding-top: 40px;
+      padding-top: 28px;
     }
 
     .mast--page .mast__title {
-      font-size: 1.625rem;
-      line-height: 2.25rem;
-      letter-spacing: 0.3em;
-      word-spacing: 0.15em;
+      font-size: 2.625rem;
+      line-height: 3rem;
     }
 
     .mast--post .mast__title {
-      font-size: 1.625rem;
-      line-height: 2.25rem;
-    }
-
-    .mast--page .mast__rule,
-    .mast--post .mast__rule {
-      margin-top: 20px;
-      width: 56px;
-    }
-
-    .mast__desc,
-    .mast--page .mast__desc,
-    .mast--post .mast__desc {
-      font-size: 1.0625rem;
-      line-height: 1.75rem;
+      font-size: 1.875rem;
+      line-height: 2.375rem;
     }
 
     .mast--page .mast__slot,

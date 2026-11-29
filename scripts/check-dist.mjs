@@ -13,7 +13,8 @@
     Every HTML page: exactly one h1, lang on <html>, alt on every img, no
     heading level skipped, unique ids, internal links and fragments resolve,
     no request to another origin, every PDF link described as not tagged
-    (aria-describedby), HTML + CSS + JS 200KB or less (linked PDFs are not
+    (aria-describedby), the portrait (portrait.*) carries no EXIF, GPS,
+    XMP, IPTC, ICC or comment block (image-meta.mjs), HTML + CSS + JS 200KB or less (linked PDFs are not
     page weight), JavaScript 10KB or less (following static and dynamic
     imports; JSON-LD is data, not JavaScript), no on* handler or script URL
     (src/lib/html-guard.ts), JSON-LD that parses and names @context and
@@ -37,6 +38,7 @@ import { decodeText, excerpt, mask, sanitize, scanBoth, scanText, VALUE_KINDS } 
 
 const KNOWN_KINDS = new Set(Object.values(VALUE_KINDS));
 import { pdfText } from './check-python.mjs';
+import { isPortraitPath, portraitErrors } from './image-meta.mjs';
 
 export const ORIGIN = 'https://drsp-kr.github.io';
 export const PAGE_LIMIT = 200 * 1024;
@@ -670,6 +672,7 @@ export async function checkDist(distDir, c, opts = {}) {
     const approved = approvedByDist.get(rel);
     errors.push(...textErrors(AREA, rel, rel, c, { where: () => 'file name' }));
     if (ext === '.docx') errors.push({ area: AREA, file: rel, rule: 'docx', label: 'a Word file in the built site' });
+    if (isPortraitPath(rel)) errors.push(...portraitErrors(AREA, rel, buf));
     if (posix.basename(rel) === '.sync-posts-owned') errors.push({ area: AREA, file: rel, rule: 'tool-marker', label: 'the post sync\'s folder marker is in the built site (astro.config.mjs removes it after the build)' });
     if (ext === '.html' || ext === '.htm') {
       const r = checkPage(distDir, rel, buf.toString('utf8'), c, o, idCache);

@@ -85,8 +85,8 @@ const jsonLd = writingJsonLd(Astro.site!, personName(cv.name), cv.publications.m
     buttons in the grid's label and content columns, above the tables.
     Shown only once JavaScript runs (the .js class is set before first
     paint, so it never pushes the tables down). Buttons are the outlined
-    .btn, small; the pressed one is filled. Long group titles take the
-    label tracking at a smaller step (DESIGN.md, Tracking).
+    .btn, small; the pressed one is filled. Long group titles take a
+    tighter tracking (DESIGN.md, Tracking).
   */
   .filter {
     display: none;
@@ -106,13 +106,13 @@ const jsonLd = writingJsonLd(Astro.site!, personName(cv.name), cv.publications.m
   }
 
   .filter__label {
-    font-family: var(--font-display);
-    font-weight: 500;
+    font-family: var(--font-label);
+    font-weight: 600;
     text-transform: uppercase;
     font-size: 0.6875rem;
     line-height: 1.25rem;
     letter-spacing: var(--track-small);
-    word-spacing: 0.15em;
+    word-spacing: 0.1em;
     color: var(--ink-2);
     padding-top: 9px;
   }
@@ -142,9 +142,8 @@ const jsonLd = writingJsonLd(Astro.site!, personName(cv.name), cv.publications.m
   }
 
   .btn.filter__btn--long {
-    letter-spacing: 0.14em;
-    word-spacing: 0.12em;
-    padding-left: 15px;
+    letter-spacing: 0.08em;
+    word-spacing: 0.06em;
   }
 
   /* Forced colours drop the fill and the inner line, and base.css underlines
@@ -177,12 +176,12 @@ const jsonLd = writingJsonLd(Astro.site!, personName(cv.name), cv.publications.m
     }
 
     .btn.filter__btn {
-      padding: 7px 12px 7px 14px;
-      letter-spacing: 0.18em;
+      padding: 7px 12px 7px 13px;
+      letter-spacing: 0.1em;
     }
 
     .btn.filter__btn--long {
-      letter-spacing: 0.12em;
+      letter-spacing: 0.06em;
     }
   }
 </style>

@@ -7,7 +7,9 @@
     and the staged version of every file whose index entry differs from the
     working tree: file names, text files by content (as written and
     decoded), binary files by a byte scan, with the text rules of
-    check-rules.mjs. The town is allowed only in a place, org or org_det
+    check-rules.mjs; the portrait (public/portrait.*) may carry no EXIF,
+    GPS, XMP, IPTC, ICC or comment block (image-meta.mjs), in history too.
+    The town is allowed only in a place, org or org_det
     field of src/data/cv.json (each field scanned alone). Flag-gated words
     count only in site content (src/data, src/content, src/pages,
     src/components, src/layouts, public). The allow pragma counts in test and
@@ -41,6 +43,7 @@ import { extname, join, relative, sep } from 'node:path';
 import { approvedErrors, binaryStrings, isPdfBytes, isText, MARKUP_EXT, pdfFindings, pdfHeadingRanges, sha256, textErrors } from './check-dist.mjs';
 import { PRAGMA, sanitize } from './check-rules.mjs';
 import { cvPython, pdfText, SITE } from './check-python.mjs';
+import { isPortraitPath, portraitErrors } from './image-meta.mjs';
 
 const AREA = 'Repository';
 const HISTORY = 'History';
@@ -141,6 +144,7 @@ export function scanBlob(rel, buf, c, { area = AREA, approved = [], where = '', 
   const ext = extname(rel).toLowerCase();
   const at = (w) => [where, w].filter(Boolean).join(', ');
   errors.push(...textErrors(area, rel, rel, c, { where: () => at('file name') }));
+  if (isPortraitPath(rel)) errors.push(...portraitErrors(area, rel, buf, at('')));
   const doc = approved.find((d) => d.path === rel);
   if (doc) {
     if (area === AREA) errors.push(...approvedErrors(area, rel, buf, doc, c, null));

@@ -10,13 +10,13 @@ const links = [
 
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
-/* On home the bar sits over the dark hero and is clear until the page scrolls. */
-const overHero = path === '/';
+/* the descriptor under the name: the CV profile's own first words */
+const descriptor = 'Development practitioner · Human rights researcher';
 ---
 
-<header class:list={['bar', 'dark', overHero && 'bar--hero']}>
+<header class="bar dark">
   <div class="wrap bar__in">
-    <a class="bar__name" href="/">Sinmyung Park</a>
+    <a class="bar__brand" href="/"><span class="bar__name">Sinmyung Park</span> <span class="bar__desc">{descriptor}</span></a>
     <div class="bar__end">
       <nav aria-label="Main">
         <ul class="nav">
@@ -48,10 +48,12 @@ const overHero = path === '/';
 </script>
 
 <style>
-  /* The slim dark top bar (DESIGN.md): the name in tracked Dosis capitals
-     at left, the nav in smaller tracked capitals at right, its last label
-     ending on the content edge; the current page is brass, with a 1px brass
-     line on the bar's bottom edge. */
+  /* The slim top bar (DESIGN.md, Components): light in the light palette
+     (tokens.css re-scopes the band tokens for .bar), near-black in dark. At
+     left the name in serif capitals with the descriptor in small uppercase
+     sans beneath; at right the nav in uppercase sans, its last label ending
+     on the content edge, then the light/dark button. The current page is in
+     the accent, with a 1px accent line on the bar's bottom edge. */
   .bar {
     background: var(--bar-bg);
     border-bottom: 1px solid var(--rule);
@@ -60,21 +62,13 @@ const overHero = path === '/';
   }
 
   /*
-    Sticky from 721px up (under 720px the two-line bar would take too much of
+    Sticky from 721px up (under 720px the two-row bar would take too much of
     a phone screen). It keeps its place in the flow, so nothing below moves.
     Past the masthead (motion.ts sets .condensed on <html>, only with motion
     allowed) it tucks up by --bar-tuck, its contents re-centre, and a second
     hairline appears beneath: transforms and a shadow only, no layout change.
     base.css sets scroll-padding-top past the bar, so focused elements and
     anchor targets are never left under it.
-
-    Over the home hero (.bar--hero; the hero starts under the bar, see
-    Masthead.astro) the ground and hairline are clear at the top of the page
-    and fill in over the first --bar-solid-at of scroll: a scroll-driven
-    animation where supported (exact from the first frame, at any restored
-    position), otherwise motion.ts sets .bar-clear while the page is near
-    the top. Solid without JavaScript, with reduced motion and in print.
-    Every text on the bar keeps AA on the hero (DESIGN.md, contrast).
   */
   @media (min-width: 721px) {
     .bar {
@@ -98,36 +92,7 @@ const overHero = path === '/';
 
     :global(.condensed) .bar {
       transform: translateY(calc(-1 * var(--bar-tuck)));
-      box-shadow: 0 1px 0 0 var(--rule-strong);
-    }
-
-    @media screen and (prefers-reduced-motion: no-preference) {
-      @supports (animation-timeline: scroll()) {
-        :global(.js) .bar--hero {
-          animation: bar-fill linear both;
-        }
-
-        /* in a rule of its own: the minifier would fold it into the shorthand */
-        :global(html.js) .bar--hero {
-          animation-timeline: scroll(root block);
-          animation-range: 0 var(--bar-solid-at);
-        }
-      }
-
-      @supports not (animation-timeline: scroll()) {
-        .bar--hero {
-          transition:
-            transform var(--dur-2) var(--ease),
-            box-shadow var(--dur-2) var(--ease),
-            background-color var(--dur-2) var(--ease),
-            border-color var(--dur-2) var(--ease);
-        }
-
-        :global(.js.bar-clear) .bar--hero {
-          background-color: transparent;
-          border-bottom-color: transparent;
-        }
-      }
+      box-shadow: 0 1px 0 0 var(--rule);
     }
 
     :global(.condensed) .bar__in {
@@ -148,15 +113,34 @@ const overHero = path === '/';
     gap: 24px;
   }
 
+  .bar__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-decoration: none;
+    min-width: 0;
+  }
+
   .bar__name {
     font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    font-size: 1.25rem;
+    line-height: 1.625rem;
+    letter-spacing: var(--track-name);
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .bar__desc {
+    font-family: var(--font-label);
     font-weight: 500;
     text-transform: uppercase;
-    font-size: 0.8125rem;
-    line-height: 1.5rem;
-    letter-spacing: 0.34em;
-    word-spacing: 0.2em;
-    text-decoration: none;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.16em;
+    word-spacing: 0.05em;
+    color: var(--ink-2);
     white-space: nowrap;
   }
 
@@ -166,7 +150,7 @@ const overHero = path === '/';
     display: flex;
     align-items: center;
     align-self: stretch;
-    margin-right: -8px;
+    margin-right: -10px;
   }
 
   .bar__end nav,
@@ -179,15 +163,15 @@ const overHero = path === '/';
     display: flex;
     align-items: center;
     height: 100%;
-    padding: 0 8px 0 calc(8px + 0.26em);
-    margin-left: 12px;
-    font-family: var(--font-display);
+    padding: 0 10px 0 calc(10px + var(--track-label));
+    margin-left: 8px;
+    font-family: var(--font-label);
     font-weight: 500;
     text-transform: uppercase;
     font-size: 0.75rem;
     line-height: 1.5rem;
-    letter-spacing: 0.26em;
-    color: var(--ink-2);
+    letter-spacing: var(--track-label);
+    color: var(--ink);
     text-decoration: none;
     position: relative;
     transition: color var(--dur-1) var(--ease);
@@ -198,18 +182,18 @@ const overHero = path === '/';
   }
 
   .nav a:hover {
-    color: var(--ink);
+    color: var(--brass);
   }
 
   /* markers: a 1px line on the bar's bottom edge, under the letters. The
-     current page's is brass and always drawn; the others draw in from the
-     left on hover, in the secondary grey, so a hover never reads as the
+     current page's is the accent and always drawn; the others draw in from
+     the left on hover, in the secondary grey, so a hover never reads as the
      current-page marker. */
   .nav a::after {
     content: '';
     position: absolute;
-    left: calc(8px + 0.26em);
-    right: 8px;
+    left: calc(10px + var(--track-label));
+    right: 10px;
     bottom: 0;
     height: 1px;
     background: var(--ink-2);
@@ -220,6 +204,7 @@ const overHero = path === '/';
 
   .nav a[aria-current='page'] {
     color: var(--brass);
+    font-weight: 700;
   }
 
   .nav a[aria-current='page']::after {
@@ -257,19 +242,29 @@ const overHero = path === '/';
 
   @media (max-width: 1100px) {
     .nav a {
-      margin-left: 4px;
-      letter-spacing: 0.2em;
-      padding-left: calc(8px + 0.2em);
+      margin-left: 0;
+      padding: 0 8px 0 calc(8px + 0.1em);
+      letter-spacing: 0.1em;
     }
 
     .nav a::after {
-      left: calc(8px + 0.2em);
+      left: calc(8px + 0.1em);
+      right: 8px;
+    }
+
+    .bar__end {
+      margin-right: -8px;
     }
   }
 
   @media (max-width: 900px) {
     .bar__name {
-      letter-spacing: 0.24em;
+      font-size: 1.0625rem;
+    }
+
+    .bar__desc {
+      font-size: 0.625rem;
+      letter-spacing: 0.12em;
     }
 
     .bar__end {
@@ -277,13 +272,13 @@ const overHero = path === '/';
     }
 
     .nav a {
-      margin-left: 0;
-      padding: 0 6px 0 calc(6px + 0.14em);
-      letter-spacing: 0.14em;
+      padding: 0 6px 0 calc(6px + 0.08em);
+      letter-spacing: 0.08em;
+      font-size: 0.6875rem;
     }
 
     .nav a::after {
-      left: calc(6px + 0.14em);
+      left: calc(6px + 0.08em);
       right: 6px;
     }
   }
@@ -298,9 +293,21 @@ const overHero = path === '/';
       padding-top: 14px;
     }
 
+    /* room for the 44px light/dark button at the right of this row */
+    .bar__brand {
+      padding-right: 48px;
+    }
+
     .bar__name {
-      font-size: 0.75rem;
-      letter-spacing: 0.3em;
+      font-size: 1.125rem;
+      line-height: 1.5rem;
+    }
+
+    .bar__desc {
+      font-size: 0.625rem;
+      line-height: 0.875rem;
+      letter-spacing: 0.12em;
+      white-space: normal;
     }
 
     .bar__end {
@@ -316,38 +323,37 @@ const overHero = path === '/';
     }
 
     .nav a {
-      padding: 8px 5px 8px calc(5px + 0.12em);
+      padding: 8px 5px 8px calc(5px + 0.08em);
       height: auto;
       font-size: 0.6875rem;
-      letter-spacing: 0.12em;
-      word-spacing: 0.1em;
+      letter-spacing: 0.08em;
     }
 
     .nav a::after {
-      left: calc(5px + 0.12em);
+      left: calc(5px + 0.08em);
       right: 5px;
       bottom: 4px;
     }
   }
 
-  /* the narrowest phones (320px): tighter padding and tracking keep the nav on one row */
+  /* the narrowest phones (320px): tighter padding keeps the nav on one row */
   @media (max-width: 359px) {
     .nav {
       margin-left: -3px;
     }
 
     .nav a {
-      padding: 8px 3px 8px calc(3px + 0.06em);
-      letter-spacing: 0.06em;
+      padding: 8px 3px 8px calc(3px + 0.04em);
+      letter-spacing: 0.04em;
     }
 
     .nav a::after {
-      left: calc(3px + 0.06em);
+      left: calc(3px + 0.04em);
       right: 3px;
     }
   }
 
-  /* the light/dark button: after the nav, the nav's grey; brass (the accent)
+  /* the light/dark button: after the nav, in the secondary grey; the accent
      while dark is on, like the current page. Only with JavaScript. */
   .theme-toggle {
     display: none;
@@ -358,9 +364,9 @@ const overHero = path === '/';
     align-items: center;
     justify-content: center;
     align-self: stretch;
-    min-width: 40px;
-    margin-left: 8px;
-    padding: 0 8px;
+    min-width: 44px;
+    margin-left: 6px;
+    padding: 0 10px;
     border: 0;
     background: none;
     color: var(--ink-2);
@@ -390,7 +396,7 @@ const overHero = path === '/';
   @media (max-width: 720px) {
     :global(.js) .theme-toggle {
       position: absolute;
-      top: 2px;
+      top: 10px;
       right: 0;
       width: 44px;
       height: 44px;
@@ -402,13 +408,6 @@ const overHero = path === '/';
   @media print {
     :global(.js) .theme-toggle {
       display: none;
-    }
-  }
-
-  @keyframes bar-fill {
-    from {
-      background-color: transparent;
-      border-bottom-color: transparent;
     }
   }
 </style>

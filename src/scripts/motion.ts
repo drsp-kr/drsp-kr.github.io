@@ -6,8 +6,7 @@
 
   With motion allowed: one IntersectionObserver for section reveals, list
   cascades, the timeline fallback, the figures count-up on /practice/ and
-  the sticky bar's condensed state; the bar's clear state over the home
-  hero where CSS scroll timelines are missing; the filter's relayout.
+  the sticky bar's condensed state; the filter's relayout.
 
   Nothing is hidden by CSS alone. This script hides only what is below the
   fold and has never been seen, and never on landing at a #fragment (see
@@ -348,22 +347,6 @@ function initMotion(reduce: MediaQueryList) {
     else addEventListener('load', later, { once: true });
   }
 
-  // The bar over the home hero, where CSS scroll timelines are missing:
-  // clear near the top, solid past the midpoint of --bar-solid-at.
-  const heroBar = document.querySelector('.bar--hero');
-  let clear: (() => void) | undefined;
-  if (heroBar && !CSS.supports('animation-timeline: scroll()')) {
-    const at = (parseFloat(css.getPropertyValue('--bar-solid-at')) || 0) / 2;
-    let first = true;
-    clear = () => {
-      if (first) instantly(heroBar);
-      first = false;
-      root.classList.toggle('bar-clear', scrollY < at);
-    };
-    addEventListener('scroll', clear, { passive: true });
-    clear();
-  }
-
   // In-page links glide (CSS), from the visitor's first press of a key or
   // pointer: the browser's own jump to a #fragment on arrival stays instant.
   const glide = () => root.classList.add('glide');
@@ -374,7 +357,6 @@ function initMotion(reduce: MediaQueryList) {
     if (!reduce.matches) return;
     finish();
     io.disconnect();
-    root.classList.remove('condensed', 'bar-clear', 'glide');
-    if (clear) removeEventListener('scroll', clear);
+    root.classList.remove('condensed', 'glide');
   });
 }

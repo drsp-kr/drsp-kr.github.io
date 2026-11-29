@@ -412,3 +412,11 @@ test('the gate reads git with replace refs off and a graft file that can never e
   assert.equal(GIT_ENV.GIT_NO_REPLACE_OBJECTS, '1');
   assert.equal(GIT_ENV.GIT_GRAFT_FILE, '/dev/null/no-grafts');
 });
+
+test('a portrait in public/ with EXIF, GPS or XMP is an error; a clean one passes', async () => {
+  const { skeletonJpeg, withMetadata } = await import('./image-fixtures.mjs');
+  const bad = checkRepo(repo({ tracked: { 'public/portrait.jpg': withMetadata(skeletonJpeg()) } }), ctx());
+  assert.ok(rulesOf(bad.errors, 'public/portrait.jpg').includes('portrait-metadata'));
+  const good = checkRepo(repo({ tracked: { 'public/portrait.jpg': skeletonJpeg() } }), ctx());
+  assert.deepEqual(rulesOf(good.errors, 'public/portrait.jpg'), []);
+});

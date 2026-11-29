@@ -25,7 +25,7 @@ export function initThemeToggle(): void {
     button.setAttribute('aria-pressed', String(now() === 'dark'));
     /* a chosen theme may differ from the system's: the browser chrome follows the bar */
     if (root.dataset.theme) {
-      const bar = getComputedStyle(root).getPropertyValue('--dark').trim();
+      const bar = getComputedStyle(root).getPropertyValue('--bar-ground').trim();
       if (bar) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', bar));
     }
   };

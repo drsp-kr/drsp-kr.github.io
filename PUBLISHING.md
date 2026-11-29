@@ -31,10 +31,21 @@ The email must be the account's GitHub noreply address: GitHub, Settings, Emails
 | `--allow-stale-pdf` | publish although a PDF is older than its source (otherwise a stale PDF stops `--yes`). |
 | `npm run publish:init` | once: creates the publishing checkout with one clean root commit of HEAD, installs its pre-push hook (and the refusing hook here) and runs the full check on it. Never pushes. Refuses until `publishIdentity` is real, and refuses uncommitted changes here. If the check fails, it deletes the checkout it made. Once the site has been published (a record in this repository's `.git/drsp-published.json`, written after every successful push), it refuses unless given `-- --new-history` (only for the leak procedure below). |
 | `npm run publish:recover` | after a publication, when the publishing checkout is gone: clones the public repository (the recorded remote) into `publishDir`, writes the marker, sets identity, ignore list and hooks, refuses a history with another identity or extra headers, and runs the full check. Never pushes or commits. |
+| `npm run portrait -- <image> [--crop x,y,w,h]` | makes `public/portrait.jpg`, the portrait in the home hero (see below). |
 | `npm run approved:hash` | for each document in `site.approved-documents.json`: still the registered file, or its new SHA-256 and what to edit. Changes nothing. |
 | `npm run cv:pdf` | rebuilds `public/cv/Sinmyung-Park-CV.pdf` (needs Microsoft Word) and records its sources' hashes in `site.pdf-sources.json`. |
 | `npm run dissertation:pdf` | rebuilds the dissertation PDF and `src/data/dissertation.json`, and records the source's hash. |
 | `node scripts/pdf-sources.mjs status` / `record cv\|dissertation` | shows PDF freshness / records the current sources as those of the committed PDF (only when you know it is current). |
+
+## The portrait
+
+The home hero shows `public/portrait.jpg` when the file exists at build time (and no portrait when it does not: the text then takes the full width). Make or replace it only with:
+
+```
+npm run portrait -- <image> [--crop x,y,w,h]
+```
+
+It reads a JPEG, PNG, HEIC, WebP, TIFF or GIF (anything else is refused and nothing is written), applies the photo's EXIF orientation, cuts the optional crop box (left, top, width, height, in pixels of the upright image), scales to at most 1200px on the long edge (never up), converts to sRGB, writes JPEG quality 85 and then removes every metadata block (EXIF, GPS, XMP, IPTC, ICC, comments). The re-encoding uses macOS's built-in `sips`; nothing is installed. The pre-publish gate fails a `public/portrait.*` (and `portrait.*` in the built site) that carries any metadata, so a photo copied in by hand is caught. Aim for a portrait frame of about 4:5, centred on the person; look at the result before committing it, and check that nothing else in the frame (a label, a watermark, other people) is left in. The current portrait was made with `--crop 270,190,640,800` from the supplied 1064x1064 image (640x800).
 
 ## What `npm run publish -- --yes` does
 

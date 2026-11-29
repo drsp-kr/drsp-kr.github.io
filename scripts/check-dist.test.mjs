@@ -409,3 +409,11 @@ test('PDF: a value split by a line-end hyphen or a kerning gap is caught and mas
     assert.ok(!/ville|blex/i.test(printed), printed);
   }
 });
+
+test('a portrait with EXIF, GPS or XMP is an error; a clean one passes', async () => {
+  const { skeletonJpeg, withMetadata } = await import('./image-fixtures.mjs');
+  const bad = await run({ 'portrait.jpg': withMetadata(skeletonJpeg()) });
+  assert.ok(rulesOf(bad.errors, 'portrait.jpg').includes('portrait-metadata'));
+  const good = await run({ 'portrait.jpg': skeletonJpeg() });
+  assert.deepEqual(rulesOf(good.errors, 'portrait.jpg'), []);
+});
