@@ -38,7 +38,7 @@ const cvPdf = '/cv/Sinmyung-Park-CV.pdf';
 const cvFacts = pdfFacts(readFileSync(join(process.cwd(), 'public', cvPdf)));
 const cvLabel = `Download CV (PDF, ${cvFacts.pages} pages, ${cvFacts.size})`;
 const summary =
-  'I work where disability rights meet development practice, leading an inclusion programme in Uganda and studying how ideas of justice change as they travel between global policy and local lives.';
+  'I lead development programmes in Uganda, from community transformation and water and sanitation to disability inclusion, my specialism, and I study how ideas of justice change as they travel between global policy and local lives.';
 
 const role = currentRole();
 const degree = latestDegree();
@@ -75,7 +75,7 @@ const jsonLd = homeJsonLd(Astro.site!, {
 
 <Base
   title="A Life of Praxis | Sinmyung Park, PhD"
-  description="Sinmyung Park, PhD: a life of praxis, connecting theory and practice in disability inclusion, justice and development in Uganda and East Africa."
+  description="Sinmyung Park, PhD: a life of praxis. A development practitioner in Uganda specialising in disability inclusion and justice, leading community and WASH work."
 >
   <Fragment slot="head">
     {jsonLd.map((block) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(block)} />)}
@@ -85,7 +85,7 @@ const jsonLd = homeJsonLd(Astro.site!, {
     kicker={`${role.role} · ${role.orgShort}`}
     title="Sinmyung Park, PhD"
     claim={homeClaim}
-    desc="Connecting theory and practice in disability, justice and development in East Africa."
+    desc="Connecting theory and practice in development, disability inclusion and justice in East Africa."
     portrait={portrait}
   >
     <p class="actions">

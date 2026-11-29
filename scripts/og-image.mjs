@@ -24,7 +24,7 @@ const job = cv.experience?.[0];
 if (!job) throw new Error('og-image: no current role in cv.json');
 const role = job.title.replace(/\s*\(.*\)$/, '');
 const orgShort = /\(([^)]+)\)/.exec(job.org)?.[1] ?? job.org;
-const descriptor = 'Connecting theory and practice in disability, justice and development in East Africa.';
+const descriptor = 'Connecting theory and practice in development, disability inclusion and justice in East Africa.';
 const portrait = join(root, 'public/portrait.jpg');
 const hasPortrait = existsSync(portrait);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');

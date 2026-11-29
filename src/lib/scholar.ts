@@ -243,7 +243,7 @@ export interface PersonInput {
 }
 
 /** Subjects for Person.knowsAbout: phrases the site itself uses (checked in scholar.test.ts). */
-export const KNOWS_ABOUT = ['Disability inclusion', 'Disability justice', 'Disability rights', 'Human rights', 'Development practice', 'Policy analysis'];
+export const KNOWS_ABOUT = ['Disability inclusion', 'Disability justice', 'Development cooperation', 'Programme management', 'Human rights', 'Policy analysis'];
 
 export function homeJsonLd(site: string | URL, p: PersonInput): Json[] {
   const url = new URL('/', site).href;
