@@ -10,6 +10,7 @@ import KeyFacts, { type Fact } from '../components/KeyFacts.astro';
 import Masthead from '../components/Masthead.astro';
 import PublicationList from '../components/PublicationList.astro';
 import Section from '../components/Section.astro';
+import { EMPLOYER_URL } from '../data/links';
 import { currentRole, cv, earlier, experience, honourRows, honours, latestDegree, pairRows, wordRanges } from '../lib/cv';
 import { HONOUR_COLUMNS } from '../lib/table';
 
@@ -22,7 +23,7 @@ const degree = latestDegree();
 /* Header facts a CV reader looks for first; nationality only when cv.json has it. */
 const facts: Fact[] = [
   { label: 'Role', value: role.role, sub: role.roleSub },
-  { label: 'Organisation', value: role.org, sub: role.orgSub },
+  { label: 'Organisation', value: role.org, sub: role.orgSub, href: EMPLOYER_URL },
   { label: 'Degree', value: degree.degree, sub: `${degree.school}, ${degree.year}` },
   ...(cv.nationality ? [{ label: 'Nationality', value: cv.nationality }] : []),
 ];

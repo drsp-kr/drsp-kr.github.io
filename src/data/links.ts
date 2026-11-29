@@ -14,6 +14,9 @@ export interface Profile {
   label?: string;
 }
 
+/** The current employer's website, linked from the Organisation key fact and named in the JSON-LD worksFor. */
+export const EMPLOYER_URL: string | null = 'https://idiu.org/';
+
 export const LINKEDIN: Profile = { text: 'linkedin.com/in/sinmyungpark', url: 'https://www.linkedin.com/in/sinmyungpark' };
 
 /** Scholarly profiles, in display order. ORCID asks that the iD be shown as its full https URI;

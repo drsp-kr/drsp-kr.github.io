@@ -13,6 +13,8 @@ export interface Fact {
   sub?: string;
   /** The value is a cv.json place or org, marked for the pre-publish check. */
   field?: 'place' | 'org';
+  /** The value links here (an external site: the employer's). */
+  href?: string | null;
 }
 
 interface Props {
@@ -27,7 +29,7 @@ const { facts } = Astro.props;
     facts.map((f) => (
       <div>
         <dt>{f.label}</dt>
-        <dd>{f.field ? <span data-cv-field={f.field}>{f.value}</span> : f.value}{f.sub && ' '}{f.sub && <span class="facts__sub">{f.sub}</span>}</dd>
+        <dd>{f.href ? <a href={f.href}>{f.value}</a> : f.field ? <span data-cv-field={f.field}>{f.value}</span> : f.value}{f.sub && ' '}{f.sub && <span class="facts__sub">{f.sub}</span>}</dd>
       </div>
     ))
   }

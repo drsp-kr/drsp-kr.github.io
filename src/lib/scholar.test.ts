@@ -169,3 +169,11 @@ test('DOI: cited, tagged and in JSON-LD only when set', () => {
   assert.ok(!scholarMeta(rec).some((m) => m.name === 'citation_doi'));
   assert.ok(apa(rec).text.endsWith(rec.pageUrl));
 });
+
+test('Person: worksFor carries the employer website only when set', () => {
+  const base = { name: 'A B', jobTitle: 'Head of Programme', org: 'Example Institute', schools: [], knowsAbout: KNOWS_ABOUT, sameAs: [] };
+  const [, withUrl] = homeJsonLd(SITE, { ...base, orgUrl: 'https://example.org/' }) as Record<string, any>[];
+  assert.deepEqual(withUrl.worksFor, { '@type': 'Organization', name: 'Example Institute', url: 'https://example.org/' });
+  const [, without] = homeJsonLd(SITE, base) as Record<string, any>[];
+  assert.deepEqual(without.worksFor, { '@type': 'Organization', name: 'Example Institute' });
+});

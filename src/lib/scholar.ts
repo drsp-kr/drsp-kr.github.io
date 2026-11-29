@@ -234,6 +234,8 @@ export interface PersonInput {
   /** cv.json's current role, as src/lib/cv.ts currentRole() gives it. */
   jobTitle: string;
   org: string;
+  /** The employer's website, when known. */
+  orgUrl?: string | null;
   /** cv.json education schools. */
   schools: string[];
   knowsAbout: string[];
@@ -255,7 +257,7 @@ export function homeJsonLd(site: string | URL, p: PersonInput): Json[] {
       honorificSuffix: 'PhD',
       url,
       jobTitle: p.jobTitle,
-      worksFor: { '@type': 'Organization', name: p.org },
+      worksFor: { '@type': 'Organization', name: p.org, ...(p.orgUrl ? { url: p.orgUrl } : {}) },
       alumniOf: p.schools.map((s) => ({ '@type': 'CollegeOrUniversity', name: institutionName(s) })),
       knowsAbout: p.knowsAbout,
       sameAs: p.sameAs,

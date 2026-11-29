@@ -28,7 +28,7 @@ import {
 import { EDUCATION_COLUMNS, HONOUR_COLUMNS, PUBLICATION_COLUMNS } from '../lib/table';
 import { recentPosts } from '../lib/posts';
 import { homeJsonLd, KNOWS_ABOUT, personName, serializeJsonLd, setLinks } from '../lib/scholar';
-import { LINKEDIN, profiles } from '../data/links';
+import { EMPLOYER_URL, LINKEDIN, profiles } from '../data/links';
 
 const email = 'dr.sinmyung.park@gmail.com';
 const cvPdf = '/cv/Sinmyung-Park-CV.pdf';
@@ -42,7 +42,7 @@ const role = currentRole();
 const degree = latestDegree();
 const facts = [
   { label: 'Role', value: role.role, sub: role.roleSub },
-  { label: 'Organisation', value: role.org, sub: role.orgSub },
+  { label: 'Organisation', value: role.org, sub: role.orgSub, href: EMPLOYER_URL },
   { label: 'Workplace', value: role.place, field: 'place' },
   { label: 'Degree', value: degree.degree, sub: `${degree.school}, ${degree.year}` },
 ];
@@ -60,6 +60,7 @@ const jsonLd = homeJsonLd(Astro.site!, {
   name: personName(cv.name),
   jobTitle: role.role,
   org: role.org,
+  orgUrl: EMPLOYER_URL,
   schools: cv.education.map((e) => e.school),
   knowsAbout: KNOWS_ABOUT,
   sameAs: setLinks([profiles.researchGate, profiles.googleScholar, profiles.orcid, LINKEDIN]).map((l) => l.url),
