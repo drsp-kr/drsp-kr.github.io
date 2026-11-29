@@ -114,10 +114,10 @@ export function splitParen(s: string): { main: string; sub?: string } {
   return m ? { main: m[1], sub: m[2] } : { main: s };
 }
 
-/** "Long Name (Short), rest" -> short "Short", rest "rest". */
-export function orgParts(org: string): { short: string; rest?: string } {
-  const m = org.match(/^.+?\(([^)]+)\)(?:,\s*(.+))?$/);
-  return m ? { short: m[1], rest: m[2] } : { short: org };
+/** "Long Name (Short), rest" -> long "Long Name", short "Short", rest "rest". */
+export function orgParts(org: string): { long: string; short: string; rest?: string } {
+  const m = org.match(/^(.+?)\s*\(([^)]+)\)(?:,\s*(.+))?$/);
+  return m ? { long: m[1], short: m[2], rest: m[3] } : { long: org, short: org };
 }
 
 /* ---------- Home page selections ---------- */
@@ -126,7 +126,9 @@ export function currentRole() {
   const e = cv.experience[0] ?? fail('no experience entries');
   const title = splitParen(e.title);
   const org = orgParts(e.org);
-  return { role: title.main, roleSub: title.sub, org: org.short, orgSub: org.rest, place: e.place };
+  /* the full name first (a first-time reader does not know the acronym), then the acronym and the rest */
+  const orgSub = [org.short !== org.long ? org.short : '', org.rest ?? ''].filter(Boolean).join(', ') || undefined;
+  return { role: title.main, roleSub: title.sub, org: org.long, orgShort: org.short, orgSub, place: e.place };
 }
 
 export function latestDegree() {
