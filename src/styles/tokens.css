@@ -61,8 +61,8 @@
 }
 
 /* ---------- The palettes: light (UN blue) and dark (grey and brass) ----------
-   The site follows the visitor's system setting (prefers-color-scheme); there
-   is no toggle. Light is the default: a white page, UN-blue section rules and
+   The site follows the visitor's system setting (prefers-color-scheme) until
+   the bar's button sets data-theme on <html> (src/scripts/theme.ts). Light is the default: a white page, UN-blue section rules and
    deep UN-blue bands with a sky-blue accent. Dark is the original palette:
    light grey ink on a near-black page, darker bands, a brass accent. The
    accent token keeps the name --brass in both. */
@@ -161,7 +161,7 @@
 
 /* ---------- Dark: the original grey and brass palette ---------- */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     color-scheme: dark;
     --paper: #232323;
     --ink: #ececec;
@@ -183,6 +183,33 @@
     --hero-edge: #0c0c0c;
     --texture-alpha: 0.075;
   }
+}
+
+/* a theme chosen with the bar's button (src/scripts/theme.ts) overrides the system setting */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #232323;
+  --ink: #ececec;
+  --ink-2: #ababab;
+  --rule: #363636;
+  --rule-strong: #8c8c8c;
+  --link-underline: #6e6e6e;
+  --foot-bg: #111111;
+  --dark: #111111;
+  --dark-2: #252525;
+  --on-dark: #f2f2f2;
+  --on-dark-2: #b0b0b0;
+  --dark-rule: #363636;
+  --dark-rule-strong: #5a5a5a;
+  --dark-underline: #777777;
+  --brass: #dcae5a;
+  --bar-bg: color-mix(in srgb, #111111 96%, transparent);
+  --hero-centre: #1c1c1c;
+  --hero-edge: #0c0c0c;
+  --texture-alpha: 0.075;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 /* ---------- Dark grounds (bands) ----------
@@ -212,7 +239,8 @@
    Bands print badly: dark text on white paper, every band included
    (the .dark block above resolves to these values too), brass as ink. */
 @media print {
-  :root {
+  :root[data-theme],
+  :root:not([data-theme]) {
     color-scheme: light;
     --paper: #ffffff;
     --ink: #111111;

@@ -31,9 +31,21 @@ const overHero = path === '/';
           }
         </ul>
       </nav>
+      {/* light/dark: shown only with JavaScript (src/scripts/theme.ts); a half-filled circle */}
+      <button type="button" class="theme-toggle" aria-pressed="false" aria-label="Dark mode" title="Dark mode">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 16 16" width="16" height="16">
+          <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.25"></circle>
+          <path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path>
+        </svg>
+      </button>
     </div>
   </div>
 </header>
+
+<script>
+  import { initThemeToggle } from '../scripts/theme';
+  initThemeToggle();
+</script>
 
 <style>
   /* The slim dark top bar (DESIGN.md): the name in tracked Dosis capitals
@@ -332,6 +344,64 @@ const overHero = path === '/';
     .nav a::after {
       left: calc(3px + 0.06em);
       right: 3px;
+    }
+  }
+
+  /* the light/dark button: after the nav, the nav's grey; brass (the accent)
+     while dark is on, like the current page. Only with JavaScript. */
+  .theme-toggle {
+    display: none;
+  }
+
+  :global(.js) .theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    min-width: 40px;
+    margin-left: 8px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color var(--dur-1) var(--ease);
+  }
+
+  .theme-toggle:hover {
+    color: var(--ink);
+  }
+
+  .theme-toggle[aria-pressed='true'] {
+    color: var(--brass);
+  }
+
+  .theme-toggle:focus-visible {
+    outline-offset: -4px;
+  }
+
+  @media (min-width: 721px) {
+    .theme-toggle:focus-visible {
+      outline-offset: -8px;
+    }
+  }
+
+  /* phones: on the name's row, at the right, a 44px target */
+  @media (max-width: 720px) {
+    :global(.js) .theme-toggle {
+      position: absolute;
+      top: 2px;
+      right: 0;
+      width: 44px;
+      height: 44px;
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  @media print {
+    :global(.js) .theme-toggle {
+      display: none;
     }
   }
 

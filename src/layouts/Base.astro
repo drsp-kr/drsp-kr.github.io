@@ -71,6 +71,11 @@ if (!themeLight || !themeDark) throw new Error('tokens.css: no light and dark --
     */}
     <script is:inline>
       document.documentElement.classList.add('js');
+      /* the theme chosen with the bar's button (src/scripts/theme.ts), before first paint */
+      try {
+        var chosen = localStorage.getItem('theme');
+        if (chosen === 'light' || chosen === 'dark') document.documentElement.dataset.theme = chosen;
+      } catch (e) {}
       if (location.hash) document.documentElement.classList.add('still');
       (function () {
         function onScreen(e) {
