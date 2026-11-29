@@ -15,9 +15,9 @@ const { title, description, lang = 'en' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 /* the 404 page has no address of its own: no canonical link or og:url */
 const errorPage = /^\/404(?:\.html|\/)?$/.test(Astro.url.pathname);
-/* the browser chrome takes the page ground, read from the token file (the only place with colour literals) */
-const themeColor = /--paper:\s*(#[0-9a-f]{6})/i.exec(tokens)?.[1];
-if (!themeColor) throw new Error('tokens.css: no --paper colour for theme-color');
+/* the browser chrome takes the bar's navy ground, read from the token file (the only place with colour literals) */
+const themeColor = /--dark:\s*(#[0-9a-f]{6})/i.exec(tokens)?.[1];
+if (!themeColor) throw new Error('tokens.css: no --dark colour for theme-color');
 ---
 
 <!doctype html>
@@ -47,7 +47,7 @@ if (!themeColor) throw new Error('tokens.css: no --paper colour for theme-color'
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <meta name="theme-color" content={themeColor} />
     {/* the first screen: Dosis (bar, name, titles) and Open Sans roman (descriptor, facts) */}
     <link rel="preload" href="/fonts/dosis-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
