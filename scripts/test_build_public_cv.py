@@ -330,7 +330,7 @@ class ReadOnlySourceTests(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(src, "__pycache__")))
             with open(docx, encoding="utf-8") as f:
                 built = f.read()
-            self.assertTrue(built.startswith("standard\n" + PUBLIC_LINE + "\n"))
+            self.assertTrue(built.startswith("detailed\n" + PUBLIC_LINE + "\n"))
             self.assertNotIn("+000", built)
             # build_cv must not keep the public stand-in, nor the real module, cached afterwards
             self.assertNotIn("cv_data", sys.modules)

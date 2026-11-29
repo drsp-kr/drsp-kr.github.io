@@ -2,7 +2,7 @@
 
     <cv python> scripts/check_public_cv.py [PDF] [--shots DIR] [--cvsrc PATH]
 
-Asserts with pymupdf: 2 pages; the public contact line, the email and "Uganda" are in the
+Asserts with pymupdf: 2 to 4 pages (the detailed version); the public contact line, the email and "Uganda" are in the
 text; no phone fragment anywhere in the PDF's objects; the contact line's private place name in
 no contact line; Title/Author as set, no other metadata, no XMP, no account name or file path; no
 attachments, layers or annotations; flag-gated content as site.privacy.json says.

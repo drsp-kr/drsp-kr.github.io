@@ -16,7 +16,8 @@ What changes, in memory only (cv_data.py is never written):
     any other shape stops the build;
   - site.privacy.json flags: the nationality line, military service and AI-tool mentions are
     removed when their flag is false (the same rules as scripts/export_cv.py).
-Then build_cv.build("standard", ...) writes the .docx inside Word's sandbox folder, the
+Then build_cv.build(VERSION, ...) (the detailed version: full publication list, training,
+volunteer work; its References line is only "Available on request.") writes the .docx inside Word's sandbox folder, the
 toolchain's own topdf.applescript converts it, and the PDF's metadata is rewritten
 (Title, Author, document language; no XMP, no producer or creator) before it is checked.
 The .docx never enters public/.
@@ -48,6 +49,8 @@ DEFAULT_PRIVACY = export_cv.DEFAULT_PRIVACY
 # Word is sandboxed and can only write inside its container (see render.sh in the CV folder).
 WORD_DIR = os.path.expanduser("~/Library/Containers/com.microsoft.Word/Data/Documents/site-public-cv")
 
+VERSION = "detailed"  # build_cv.py's long version; "standard" is the two-page one
+PAGES = (2, 4)  # the page count the check accepts (the detailed version is about 3 pages)
 TITLE = "Sinmyung Park, PhD: Curriculum Vitae"
 AUTHOR = "Sinmyung Park"
 LANG = "en-GB"  # build_cv.py proofs the document in British English
@@ -229,7 +232,7 @@ def load_source(cvsrc):
 
 
 def build_docx(cvsrc, flags, out, scrub=True):
-    """Run cvsrc/build_cv.py's build("standard", out) on the public module."""
+    """Run cvsrc/build_cv.py's build(VERSION, out) on the public module."""
     cvsrc = os.path.realpath(cvsrc)
     if os.path.realpath(out).startswith(cvsrc + os.sep):
         raise PublicCvError("output %s is inside the CV source folder" % out)
@@ -245,7 +248,7 @@ def build_docx(cvsrc, flags, out, scrub=True):
         build_cv = importlib.import_module("build_cv")
         if build_cv.D is not pub:
             raise PublicCvError("build_cv.py did not take the public CV data")
-        build_cv.build("standard", out)
+        build_cv.build(VERSION, out)
     finally:
         sys.path.remove(cvsrc)
         for name in ("cv_data", "build_cv"):
@@ -379,8 +382,8 @@ def verify(path, original_contact_lines, flags):
     text, raw = f["text"], f["raw"]
     country, email = public_line.split(SEP)[:2]
 
-    if f["pages"] != 2:
-        problems.append("%d pages, expected 2" % f["pages"])
+    if not PAGES[0] <= f["pages"] <= PAGES[1]:
+        problems.append("%d pages, expected %d to %d" % (f["pages"], PAGES[0], PAGES[1]))
     if email not in text or country not in text:
         problems.append("email or country missing from the text")
     if _norm(public_line) not in _norm(text):
