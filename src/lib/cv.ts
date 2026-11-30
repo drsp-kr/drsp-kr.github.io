@@ -31,6 +31,8 @@ export interface CvPublication {
   note: string | null;
   isBook: boolean;
   url: string | null;
+  /** Site only: the status tag for a pending item, when it differs from the group name. */
+  status?: string;
 }
 export interface CvPublicationGroup {
   group: string;
@@ -52,7 +54,32 @@ export interface Cv {
   volunteer: string[];
 }
 
-export const cv = data as Cv;
+export const cv = sitePublic(data as Cv);
+
+/*
+  Site-only wording for work under review (client's decision, 2026-11-30):
+  the site names neither the journal nor the publisher of a manuscript in
+  review (anonymous peer review), only its kind; the book proposal's status
+  reads "Proposal submitted", since external review was not confirmed. The
+  private CV source and the public CV PDF keep their own wording.
+*/
+function sitePublic(c: Cv): Cv {
+  return {
+    ...c,
+    publications: c.publications.map((g) =>
+      g.group !== 'Under review'
+        ? g
+        : {
+            ...g,
+            items: g.items.map((p) => ({
+              ...p,
+              outlet: p.isBook ? 'Book proposal' : 'Journal article',
+              ...(p.isBook ? { status: 'Proposal submitted' } : {}),
+            })),
+          },
+    ),
+  };
+}
 
 function fail(message: string): never {
   throw new Error(`[cv] ${message} (src/data/cv.json changed? update src/data/home.ts, src/data/figures.ts or src/lib/cv.ts)`);
@@ -278,7 +305,7 @@ export function publicationRows(g: CvPublicationGroup): PublicationRowGroup {
   return {
     group: g.group,
     items: g.items.map((p) =>
-      g.group === REVIEW_GROUP ? { ...p, status: g.group } : { ...p, when: compactDate(p.date) },
+      g.group === REVIEW_GROUP ? { ...p, status: p.status ?? g.group } : { ...p, when: compactDate(p.date) },
     ),
   };
 }
@@ -300,7 +327,7 @@ export function publicationTableRows(items: PublicationRow[]): Row[] {
   return items.map((p) => ({
     head: { text: p.title, href: p.url ?? undefined, note: p.note ?? undefined, archived: isArchivedUrl(p.url) || undefined },
     cells: [
-      { text: p.outlet, cite: !p.isBook },
+      { text: p.outlet, cite: !p.isBook && !p.status },
       p.status ? { text: p.status, status: true } : p.when ? { text: p.when.text, iso: p.when.iso } : fail(`no date or status: "${p.title}"`),
     ],
   }));
