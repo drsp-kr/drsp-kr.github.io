@@ -14,10 +14,12 @@ import Masthead from '../../../components/Masthead.astro';
 import Section from '../../../components/Section.astro';
 import { dissertation } from '../../../lib/cv';
 import { apa, bibtex, chicago, dissertationRecord, scholarMeta, serializeJsonLd, setLinks, thesisJsonLd } from '../../../lib/scholar';
-import { dissertationCopies, dissertationDoi } from '../../../data/links';
+import { dissertationCopies, dissertationDoi, profiles } from '../../../data/links';
+import { conceptKeywords, concepts } from '../../../data/concepts';
 import data from '../../../data/dissertation.json';
 
-const rec = { ...dissertationRecord(dissertation(), data, Astro.site!), doi: dissertationDoi };
+const rec = { ...dissertationRecord(dissertation(), data, Astro.site!), doi: dissertationDoi, orcid: profiles.orcid.url, keywords: conceptKeywords };
+const risPath = rec.pdfPath.replace(/\.pdf$/, '.ris');
 const copies = setLinks(dissertationCopies);
 const meta = scholarMeta(rec);
 const jsonLd = thesisJsonLd(Astro.site!, rec, copies.map((c) => c.url));
@@ -69,6 +71,26 @@ const cites = [
       </ul>
     </Section>
 
+    <Section headingId="concepts-h" label="Key concepts">
+      {/* src/data/concepts.ts: the author's own definitions, Chapter 1, pp. 18-19 */}
+      <p class="concepts__lead">
+        The dissertation introduces these analytic terms. To cite one, cite the dissertation with the page of its definition, for example (Park, 2026, p.&nbsp;18).
+      </p>
+      <dl class="concepts">
+        {
+          concepts.map((c) => (
+            <div class="concept">
+              <dt class="concept__term">{c.term}</dt>
+              <dd class="concept__def">{c.definition.charAt(0).toUpperCase() + c.definition.slice(1)}</dd>
+              <dd class="note">
+                Defined on p.&nbsp;{c.defined}; developed in Chapter&nbsp;{c.developed.chapter}, pp.&nbsp;{c.developed.pages}.
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </Section>
+
     <Section headingId="cite-h" label="How to cite">
       <div class="cites">
         {
@@ -87,6 +109,9 @@ const cites = [
           ))
         }
       </div>
+      <p class="cite__ris">
+        <a href={risPath} download>Download the reference (RIS, for EndNote, Mendeley or Zotero)</a>
+      </p>
     </Section>
   </div>
 </Base>
@@ -148,6 +173,39 @@ const cites = [
     white-space: pre-wrap;
     background: var(--row-tint);
     padding: 12px 16px;
+  }
+
+  /* Key concepts: the term in the serif as a minor entry title, its definition
+     and where it is developed below, one hairline between concepts */
+  .concepts__lead {
+    max-width: 42em;
+    margin-bottom: 8px;
+  }
+
+  .concept {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--rule);
+    max-width: 42em;
+  }
+
+  .concept__term {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    line-height: 1.75rem;
+    font-weight: 400;
+  }
+
+  .concept__def {
+    margin: 4px 0 0;
+    line-height: 1.75rem;
+  }
+
+  .concept .note {
+    margin: 4px 0 0;
+  }
+
+  .cite__ris {
+    padding-top: 20px;
   }
 
   @media (max-width: 720px) {

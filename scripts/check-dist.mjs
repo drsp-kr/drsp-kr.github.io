@@ -45,7 +45,7 @@ export const PAGE_LIMIT = 200 * 1024;
 export const JS_LIMIT = 10 * 1024;
 export const APPROVED_LIMIT = 5 * 1024 * 1024;
 const AREA = 'Built site';
-const TEXT_EXT = new Set(['.html', '.htm', '.json', '.xml', '.txt', '.svg', '.css', '.js', '.mjs', '.md', '.webmanifest', '.map', '.csv', '']);
+const TEXT_EXT = new Set(['.html', '.htm', '.json', '.xml', '.txt', '.ris', '.svg', '.css', '.js', '.mjs', '.md', '.webmanifest', '.map', '.csv', '']);
 const MARKUP_EXT = new Set(['.html', '.htm', '.xml', '.svg', '.md', '.astro', '.mdx']);
 const BLOCK = new Set([
   'html', 'head', 'body', 'main', 'header', 'footer', 'nav', 'section', 'article', 'aside', 'div', 'figure', 'form',

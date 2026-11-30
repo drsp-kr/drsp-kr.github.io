@@ -11,7 +11,7 @@ import Masthead from '../components/Masthead.astro';
 import PublicationList from '../components/PublicationList.astro';
 import Section from '../components/Section.astro';
 import { EMPLOYER_URL } from '../data/links';
-import { currentRole, cv, earlier, experience, honourRows, honours, latestDegree, pairRows, wordRanges } from '../lib/cv';
+import { currentRole, cv, dissertation, earlier, experience, honourRows, honours, latestDegree, pairRows, wordRanges } from '../lib/cv';
 import { HONOUR_COLUMNS } from '../lib/table';
 
 const cvPdf = '/cv/Sinmyung-Park-CV.pdf';
@@ -31,6 +31,7 @@ const facts: Fact[] = [
 const honourList = honourRows(honours());
 const languageRows = pairRows(cv.languages);
 const skillRows = pairRows(cv.skills);
+const phdTitle = dissertation().title;
 ---
 
 <Base
@@ -68,9 +69,16 @@ const skillRows = pairRows(cv.skills);
           cv.education.map((e) => (
             <Entry title={e.degree} org={e.school}>
               <time slot="date" datetime={e.year}>{e.year}</time>
-              {e.notes.map((n) => (
-                <p class="entry__text">{n}</p>
-              ))}
+              {/* the doctoral dissertation's note links its title to its page (the MA's stays plain) */}
+              {e.notes.map((n) =>
+                n === `Dissertation: ${phdTitle}` ? (
+                  <p class="entry__text">
+                    Dissertation: <a href="/research/dissertation/">{phdTitle}</a>
+                  </p>
+                ) : (
+                  <p class="entry__text">{n}</p>
+                ),
+              )}
             </Entry>
           ))
         }

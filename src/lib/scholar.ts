@@ -104,6 +104,10 @@ export interface DissertationRecord {
   abstract: string[];
   /** The dissertation's DOI (src/data/links.ts dissertationDoi), when it has one. */
   doi?: string | null;
+  /** The author's ORCID iD as its https URI (src/data/links.ts), when set. */
+  orcid?: string | null;
+  /** The dissertation's original analytic terms (src/data/concepts.ts). */
+  keywords?: string[];
 }
 
 const doiUrl = (doi: string) => `https://doi.org/${doi}`;
@@ -190,6 +194,29 @@ export function bibtex(r: DissertationRecord): Citation {
   return { text, runs: [{ text }] };
 }
 
+/**
+  RIS (EndNote, Mendeley, Zotero import): TY THES. One field per line,
+  "TAG  - value", CRLF line ends as the format asks, closed by "ER  - ".
+*/
+export function ris(r: DissertationRecord): string {
+  const lines: [string, string][] = [
+    ['TY', 'THES'],
+    ['AU', invertedName(r.author)],
+    ['TI', r.title],
+    ['PY', r.year],
+    ['PB', r.institution],
+    ['M3', 'Doctoral dissertation'],
+    ...((r.keywords ?? []).map((k) => ['KW', k]) as [string, string][]),
+    ...(r.doi ? ([['DO', r.doi]] as [string, string][]) : []),
+    ['UR', r.pageUrl],
+    ['L1', r.pdfUrl],
+    ['LA', 'en'],
+    ['AB', r.abstract.join(' ')],
+    ['ER', ''],
+  ];
+  return lines.map(([k, v]) => `${k}  - ${v}`).join('\r\n') + '\r\n';
+}
+
 /* ---------- meta tags ---------- */
 
 /** Highwire Press tags (Google Scholar), then Dublin Core, for the dissertation page only. */
@@ -203,6 +230,8 @@ export function scholarMeta(r: DissertationRecord): { name: string; content: str
     { name: 'citation_abstract_html_url', content: r.pageUrl },
     { name: 'citation_language', content: 'en' },
     ...(r.doi ? [{ name: 'citation_doi', content: r.doi }] : []),
+    ...(r.orcid ? [{ name: 'citation_author_orcid', content: r.orcid }] : []),
+    ...(r.keywords?.length ? [{ name: 'citation_keywords', content: r.keywords.join('; ') }] : []),
     { name: 'DC.title', content: r.title },
     { name: 'DC.creator', content: invertedName(r.author) },
     { name: 'DC.issued', content: r.year },
@@ -281,6 +310,7 @@ export function thesisJsonLd(site: string | URL, r: DissertationRecord, sameAs: 
     url: r.pageUrl,
     encoding: { '@type': 'MediaObject', contentUrl: r.pdfUrl, encodingFormat: 'application/pdf' },
   };
+  if (r.keywords?.length) out.keywords = r.keywords;
   if (r.doi) out.identifier = { '@type': 'PropertyValue', propertyID: 'DOI', value: r.doi, url: doiUrl(r.doi) };
   if (sameAs.length) out.sameAs = sameAs;
   return out;
