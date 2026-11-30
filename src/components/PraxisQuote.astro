@@ -38,7 +38,7 @@ if (!flat.includes(`${lead} ${close}`)) throw new Error('[PraxisQuote] the quote
   */
   /* a quieter band than the figures band: less ground above and below */
   .praxis.band {
-    padding: 36px 0 40px;
+    padding: 24px 0 28px;
   }
 
   .praxis__fig {
@@ -65,8 +65,8 @@ if (!flat.includes(`${lead} ${close}`)) throw new Error('[PraxisQuote] the quote
     max-width: 34em;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: 1.25rem;
-    line-height: 1.875rem;
+    font-size: 1.125rem;
+    line-height: 1.6875rem;
     letter-spacing: -0.01em;
     color: var(--ink);
     text-wrap: pretty;
@@ -77,15 +77,15 @@ if (!flat.includes(`${lead} ${close}`)) throw new Error('[PraxisQuote] the quote
     content: '\201C';
     position: absolute;
     left: -0.62em;
-    top: -0.1em;
-    font-size: 2.5rem;
+    top: -0.08em;
+    font-size: 2.25rem;
     line-height: 1;
     color: var(--brass);
     speak: never;
   }
 
   .praxis__close {
-    margin-top: 6px;
+    margin-top: 4px;
     font-style: italic;
     color: var(--brass);
   }
@@ -101,14 +101,14 @@ if (!flat.includes(`${lead} ${close}`)) throw new Error('[PraxisQuote] the quote
 
   @media (max-width: 1000px) {
     .praxis__quote {
-      font-size: 1.1875rem;
-      line-height: 1.75rem;
+      font-size: 1.0625rem;
+      line-height: 1.625rem;
     }
   }
 
   @media (max-width: 720px) {
     .praxis.band {
-      padding: 28px 0 32px;
+      padding: 20px 0 24px;
     }
 
     .praxis__fig {
@@ -121,15 +121,15 @@ if (!flat.includes(`${lead} ${close}`)) throw new Error('[PraxisQuote] the quote
     }
 
     .praxis__quote {
-      font-size: 1.0625rem;
-      line-height: 1.625rem;
-      padding-top: 24px;
+      font-size: 1rem;
+      line-height: 1.5625rem;
+      padding-top: 22px;
     }
 
     .praxis__quote::before {
       left: -0.04em;
       top: 0;
-      font-size: 2.25rem;
+      font-size: 2rem;
     }
 
     .praxis__close {

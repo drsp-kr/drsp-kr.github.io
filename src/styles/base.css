@@ -285,7 +285,7 @@ a:hover { text-decoration-color: currentColor; }
 .figs > li + li { padding-left: 32px; border-left: 1px solid var(--rule); }
 
 /* ---------- Dark bands ---------- */
-.band { padding: 112px 0 120px; }
+.band { padding: 80px 0 88px; }
 .band .sec { padding-top: 0; }
 .band .sec:last-child { padding-bottom: 0; }
 
@@ -298,7 +298,7 @@ a:hover { text-decoration-color: currentColor; }
 }
 
 @media (max-width: 720px) {
-  :root { --gutter: 16px; --sec-space: 80px; }
+  :root { --gutter: 16px; --sec-space: 56px; }
   .sec__head { flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 28px; }
   .sec__title { font-size: 2rem; line-height: 2.5rem; }
   .sec__title--long { font-size: 1.75rem; line-height: 2.25rem; }
@@ -309,7 +309,7 @@ a:hover { text-decoration-color: currentColor; }
   .btn { padding: 12px 16px 12px 17px; letter-spacing: 0.1em; }
   .entries > li { grid-template-columns: 1fr; row-gap: 4px; padding: 20px 0; }
   .entry__title { font-size: 1.1875rem; line-height: 1.75rem; }
-  .band { padding: 80px 0 88px; }
+  .band { padding: 56px 0 64px; }
   .figs { column-gap: 0; row-gap: 40px; }
   .figs > li, .figs > li + li { padding: 0 12px 0 0; border-left: 0; }
   .figs > li:nth-child(even) { padding: 0 0 0 16px; border-left: 1px solid var(--rule); }
