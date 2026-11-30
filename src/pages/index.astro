@@ -23,6 +23,7 @@ import {
   practiceEntries,
   publicationTableRows,
   selectedPublications,
+  splitParen,
   teaching,
 } from '../lib/cv';
 import { EDUCATION_COLUMNS, HONOUR_COLUMNS, PUBLICATION_COLUMNS } from '../lib/table';
@@ -52,7 +53,8 @@ const facts: Fact[] = [
 /* the hero's portrait, only when public/portrait.jpg exists (npm run portrait) */
 const photo = portraitFrom(join(process.cwd(), 'public'));
 const portrait = photo ? { ...photo, alt: 'Portrait of Sinmyung Park', caption: [role.orgShort, role.place] as [string, string] } : undefined;
-const practiceItems = practiceEntries();
+/* the home page shows job titles without their bracketed second name ("Head of Programme", not "... (Deputy Director)"); other pages keep cv.json's full title. Client's decision, 2026-11-30. */
+const practiceItems = practiceEntries().map((p) => ({ ...p, title: splitParen(p.title).main }));
 const teach = teaching();
 const fellow = fellowship();
 const posts = await recentPosts(3);
