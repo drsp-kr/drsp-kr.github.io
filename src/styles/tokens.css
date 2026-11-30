@@ -247,7 +247,7 @@
     --heading: #156097;
   }
 
-  :root:not([data-theme='dark']) :is(.numbers, .contact-band) {
+  :root:not([data-theme='dark']) :is(.numbers, .praxis, .contact-band) {
     color-scheme: light;
     --dark: #eef4fb;
     --dark-2: #dbe7f4;
@@ -274,7 +274,7 @@
     --heading: #156097;
   }
 
-  :root[data-theme='light'] :is(.numbers, .contact-band) {
+  :root[data-theme='light'] :is(.numbers, .praxis, .contact-band) {
     color-scheme: light;
     --dark: #eef4fb;
     --dark-2: #dbe7f4;

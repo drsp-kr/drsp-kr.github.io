@@ -1,0 +1,137 @@
+---
+/*
+  The praxis quote (DESIGN.md, Components): a full-bleed band on the home page
+  after the Summary, in the colours of the figures band (pale blue in light,
+  near-black in dark). The words are the author's own, from the About page's
+  prose (src/content/prose/about.md); the build fails if that sentence
+  changes there, so the two never drift apart. The last sentence, the one
+  that names praxis, is set on its own line in the accent. No JavaScript;
+  nothing downloaded (Georgia is a system face).
+*/
+import about from '../content/prose/about.md?raw';
+
+const lead =
+  'As a practitioner I am accountable for measurable results; as a researcher I keep asking for whom, and by whom, programmes are designed, whose definition of empowerment guides them, and whose knowledge counts.';
+const close = 'Holding the two together is what I mean by praxis.';
+const flat = about.replace(/\s+/g, ' ');
+if (!flat.includes(`${lead} ${close}`)) throw new Error('[PraxisQuote] the quote no longer matches src/content/prose/about.md');
+---
+
+<section class="praxis band dark" aria-labelledby="praxis-h">
+  <div class="wrap">
+    <figure class="praxis__fig">
+      <h2 id="praxis-h" class="praxis__label">On praxis</h2>
+      <blockquote class="praxis__quote" cite="/about/">
+        <p>{lead}</p>
+        <p class="praxis__close">{close}</p>
+      </blockquote>
+      <figcaption class="praxis__by">Sinmyung Park, <a href="/about/">About</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  /*
+    Layout: the label sits in the page's label column; the quote takes the
+    content column, its opening mark hung in the gutter to its left so the
+    text keeps a clean left edge. Under 720px the mark sits above the text.
+  */
+  .praxis__fig {
+    display: grid;
+    grid-template-columns: var(--label-w) minmax(0, 1fr);
+    column-gap: var(--gap);
+    margin: 0;
+  }
+
+  .praxis__label {
+    font-family: var(--font-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    line-height: 1.5rem;
+    letter-spacing: var(--track-label);
+    color: var(--ink-2);
+    padding-top: 14px;
+  }
+
+  .praxis__quote {
+    position: relative;
+    margin: 0;
+    max-width: 30em;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 2rem;
+    line-height: 2.875rem;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+
+  /* the opening mark: decoration only, so a screen reader reads the words alone */
+  .praxis__quote::before {
+    content: '\201C';
+    position: absolute;
+    left: -0.62em;
+    top: -0.18em;
+    font-size: 4.5rem;
+    line-height: 1;
+    color: var(--brass);
+    speak: never;
+  }
+
+  .praxis__close {
+    margin-top: 24px;
+    font-style: italic;
+    color: var(--brass);
+  }
+
+  .praxis__by {
+    grid-column: 2;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    max-width: 30em;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 1000px) {
+    .praxis__quote {
+      font-size: 1.625rem;
+      line-height: 2.375rem;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .praxis__fig {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 8px;
+    }
+
+    .praxis__label {
+      padding-top: 0;
+    }
+
+    .praxis__quote {
+      font-size: 1.3125rem;
+      line-height: 2rem;
+      padding-top: 40px;
+    }
+
+    .praxis__quote::before {
+      left: -0.04em;
+      top: 0;
+      font-size: 3.5rem;
+    }
+
+    .praxis__close {
+      margin-top: 16px;
+    }
+
+    .praxis__by {
+      grid-column: 1;
+      margin-top: 24px;
+    }
+  }
+</style>

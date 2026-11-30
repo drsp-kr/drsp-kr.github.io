@@ -7,6 +7,7 @@ import DataTable from '../components/DataTable.astro';
 import DissertationEntry from '../components/DissertationEntry.astro';
 import Entry from '../components/Entry.astro';
 import ExperienceEntry from '../components/ExperienceEntry.astro';
+import PraxisQuote from '../components/PraxisQuote.astro';
 import KeyFacts, { type Fact } from '../components/KeyFacts.astro';
 import Masthead from '../components/Masthead.astro';
 import PostList from '../components/PostList.astro';
@@ -110,6 +111,11 @@ const jsonLd = homeJsonLd(Astro.site!, {
         <a class="btn" href={`mailto:${email}`}>Get in touch</a>
       </p>
     </Section>
+  </div>
+
+  <PraxisQuote />
+
+  <div class="wrap">
 
     <Section headingId="practice-h" label="Practice" more={{ href: '/practice/', text: 'All practice' }}>
       <ol class="entries">
