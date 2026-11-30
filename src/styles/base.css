@@ -94,7 +94,7 @@ a:hover { text-decoration-color: currentColor; }
 .sec__head {
   position: relative;
   display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px;
-  padding-bottom: 20px; margin-bottom: 40px;
+  padding-bottom: 14px; margin-bottom: 28px;
 }
 /* the rule is a pseudo-element so it can draw in (Motion); static otherwise */
 .sec__head::after {
@@ -103,13 +103,13 @@ a:hover { text-decoration-color: currentColor; }
 }
 .sec__title {
   font-family: var(--font-display); font-weight: 400;
-  font-size: 2.75rem; line-height: 3.25rem; letter-spacing: -0.015em;
+  font-size: 2.25rem; line-height: 2.75rem; letter-spacing: -0.015em;
   text-wrap: balance;
   color: var(--heading);
 }
 /* a title over 20 characters (Section.astro adds the class): a step
    smaller, so a publication group keeps to one or two even lines */
-.sec__title--long { font-size: 2.25rem; line-height: 2.75rem; }
+.sec__title--long { font-size: 1.875rem; line-height: 2.375rem; }
 .sec__more {
   display: inline-block; white-space: nowrap;
   font-family: var(--font-label); font-weight: 600; text-transform: uppercase;
@@ -128,7 +128,7 @@ a:hover { text-decoration-color: currentColor; }
 
 .lede {
   font-family: var(--font-display);
-  font-size: 1.75rem; line-height: 2.625rem; font-weight: 400; letter-spacing: -0.005em;
+  font-size: 1.5rem; line-height: 2.25rem; font-weight: 400; letter-spacing: -0.005em;
   max-width: 30em;
 }
 
@@ -137,7 +137,7 @@ a:hover { text-decoration-color: currentColor; }
    inverts (DESIGN.md, Motion): the outlined button fills with ink, the solid
    one empties to the ground. The fill is a background, so nothing moves;
    with reduced motion it is instant. The ring is not transitioned. */
-.actions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 40px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 28px; }
 .btn {
   --btn-ground: transparent; --btn-fill: var(--ink);
   --btn-fg: var(--ink); --btn-fg-on: var(--paper);
@@ -285,7 +285,7 @@ a:hover { text-decoration-color: currentColor; }
 .figs > li + li { padding-left: 32px; border-left: 1px solid var(--rule); }
 
 /* ---------- Dark bands ---------- */
-.band { padding: 80px 0 88px; }
+.band { padding: 64px 0 72px; }
 .band .sec { padding-top: 0; }
 .band .sec:last-child { padding-bottom: 0; }
 
@@ -298,18 +298,18 @@ a:hover { text-decoration-color: currentColor; }
 }
 
 @media (max-width: 720px) {
-  :root { --gutter: 16px; --sec-space: 56px; }
-  .sec__head { flex-wrap: wrap; padding-bottom: 14px; margin-bottom: 28px; }
-  .sec__title { font-size: 2rem; line-height: 2.5rem; }
-  .sec__title--long { font-size: 1.75rem; line-height: 2.25rem; }
+  :root { --gutter: 16px; --sec-space: 48px; }
+  .sec__head { flex-wrap: wrap; padding-bottom: 10px; margin-bottom: 20px; }
+  .sec__title { font-size: 1.75rem; line-height: 2.25rem; }
+  .sec__title--long { font-size: 1.5rem; line-height: 2rem; }
   .indent { margin-left: 0; }
   .split { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
-  .lede { font-size: 1.3125rem; line-height: 2rem; }
-  .actions { padding-top: 32px; }
+  .lede { font-size: 1.1875rem; line-height: 1.8125rem; }
+  .actions { padding-top: 24px; }
   .btn { padding: 12px 16px 12px 17px; letter-spacing: 0.1em; }
   .entries > li { grid-template-columns: 1fr; row-gap: 4px; padding: 20px 0; }
   .entry__title { font-size: 1.1875rem; line-height: 1.75rem; }
-  .band { padding: 56px 0 64px; }
+  .band { padding: 48px 0 56px; }
   .figs { column-gap: 0; row-gap: 40px; }
   .figs > li, .figs > li + li { padding: 0 12px 0 0; border-left: 0; }
   .figs > li:nth-child(even) { padding: 0 0 0 16px; border-left: 1px solid var(--rule); }

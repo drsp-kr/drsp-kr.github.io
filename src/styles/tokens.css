@@ -125,7 +125,7 @@
   --reveal-ahead: 32px;    /* reveal this far before an element enters */
   --reveal-safety: 1500ms; /* reveal everything if the observer has not reported by then */
   --count-from: 0.2;       /* share of a numeral in view that starts the count */
-  --timeline-tip: 160px;   /* About timeline: its tip sits this far above the window's
+  --timeline-tip: 120px;   /* About timeline: its tip sits this far above the window's
                               foot; less than the space below the list (--sec-space
                               plus the footer), so the end of the line is reachable */
 
@@ -139,7 +139,7 @@
   --gap: 32px;
   --wrap: 1216px;
   --gutter: 40px;
-  --sec-space: 80px;
+  --sec-space: 64px;
 }
 
 /* ---------- Dark: the original grey and brass palette ---------- */

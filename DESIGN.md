@@ -132,8 +132,8 @@ Sizes are written here in px at the default text size; in the CSS every `font-si
 | claim (home hero, a `<p>`) | clamp(48, 7.2vw, 100) / 0.95 | serif 400 |
 | page title (h1) | 72/76 (56/62 under 1000, 42/48 under 720) | serif 400 |
 | post title (h1) | 48/56 (40/48 under 1000, 30/38 under 720) | serif 400 (Korean: the Hangul face) |
-| section title (h2) | 44/52 (32/40 under 720); long 36/44 (28/36) | serif 400 |
-| lede (Summary) | 28/42; 21/32 under 720 | serif 400 |
+| section title (h2) | 36/44 (28/36 under 720); long 30/38 (24/32) | serif 400 |
+| lede (Summary) | 24/36; 19/29 under 720 | serif 400 |
 | hero name line (h1 on home) | 24/32; 20/28 under 720 | serif 400 |
 | hero introduction, masthead lead | 20/34; 18/30 under 720 | serif 400 |
 | key-fact value | 22/28; 20/26 under 560 | serif 400 |
@@ -149,7 +149,7 @@ Sizes are written here in px at the default text size; in the CSS every `font-si
 
 - Baseline 8px (`--b`); 4px only inside small parts (status tag, offsets).
 - `.wrap`: max 1216px, gutter 40px (16px under 720px).
-- **Section rhythm**: `--sec-space` 80px above each section (56px under 720px; tightened from 120/80 on 2026-11-30) and below the last in a run. Title row: 20px to the rule, 40px from the rule to the body (14 / 28 under 720px). Dark bands: 80px top, 88px bottom (56 / 64).
+- **Section rhythm**: `--sec-space` 64px above each section (48px under 720px; tightened from 120/80 on 2026-11-30) and below the last in a run. Title row: 14px to the rule, 28px from the rule to the body (10 / 20 under 720px). Dark bands: 64px top, 72px bottom (48 / 56).
 - **Home hero**: 104px top, 112px bottom (56 / 64 under 720px); from 1000px two columns (1.55fr text, 1fr portrait, 72px apart), text vertically centred against the portrait.
 - **Grid**: label column `--label-w` 232px (168px under 1000px) + gap 32px + content. Entries use it (date, then body); `.indent` sets prose and the lede in the content column; two-column tables (skills, languages) give the row header the label column. Under 720px everything stacks.
 
@@ -189,7 +189,7 @@ Sizes are written here in px at the default text size; in the CSS every `font-si
 
 **Principles.** Motion serves the content and is never needed to read anything. Reduced motion turns all of it off (a global rule in `base.css`, and `motion.ts` hides nothing). With JavaScript off or failed, everything is visible from first paint and figures show final values; anything hidden is hidden only by a class `motion.ts` adds while motion is allowed, under `@media screen`, with nets (try/catch around every pass and callback, `beforeprint`, `--reveal-safety`, `:focus-within`, `:target`, reduced motion switched on mid-visit: reveal, disconnect, drop `.condensed`, `.glide`). Only `opacity`, `transform` (`translate`, `scale`), background size and colour animate: no layout shift (CLS 0 measured). Finite: nothing loops; the longest run is the masthead entrance, about 1s, once. One dominant motion at a time. CSS first; no libraries; JavaScript 10KB per page at most. Focus rings are never transitioned or covered.
 
-**Tokens** (`tokens.css`): `--dur-1` 150ms, `--dur-2` 250ms, `--dur-3` 450ms, `--dur-count` 900ms, `--stagger` 80ms, `--cascade` 40ms; `--ease` (quart out), `--ease-pop` (timeline markers); `--reveal-ahead` 32px, `--reveal-safety` 1500ms, `--count-from` 0.2, `--timeline-tip` 160px; `--bar-h` 76px, `--bar-tuck` 8px.
+**Tokens** (`tokens.css`): `--dur-1` 150ms, `--dur-2` 250ms, `--dur-3` 450ms, `--dur-count` 900ms, `--stagger` 80ms, `--cascade` 40ms; `--ease` (quart out), `--ease-pop` (timeline markers); `--reveal-ahead` 32px, `--reveal-safety` 1500ms, `--count-from` 0.2, `--timeline-tip` 120px; `--bar-h` 76px, `--bar-tuck` 8px.
 
 | effect | values | without support / JS / with reduced motion |
 |---|---|---|
