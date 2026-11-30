@@ -13,6 +13,9 @@ export interface ProgrammeFigure {
   caption: string;
   /** Verbatim cv.json bullet the figure is taken from. */
   source: string;
+  /** For a figure that counts things the source names rather than states as a number:
+      the names, each of which must occur in the source; there must be exactly `figure` of them. */
+  counts?: string[];
 }
 
 const VT_DELIVERY =
@@ -31,16 +34,17 @@ export const figures: ProgrammeFigure[] = [
     source: VT_DELIVERY,
   },
   {
-    figure: '19',
+    figure: '30',
     caption: 'amendments to the Persons with Disabilities Act 2020, drafted by local leaders',
     source:
-      'Secured a memorandum of understanding with the National Council for Persons with Disabilities (NCPD), only the second it has signed with a foreign institution, and trained local leaders down to sub-county level, who drafted 19 amendments to the Persons with Disabilities Act 2020. NCPD approved them and the Minister of State for Disability Affairs has committed to advancing them.',
+      'Secured a memorandum of understanding with the National Council for Persons with Disabilities (NCPD), only the second it has signed with a foreign institution, and trained local leaders down to sub-county level, who drafted 30 amendments to the Persons with Disabilities Act 2020. NCPD approved them and the Minister of State for Disability Affairs has committed to advancing them.',
   },
   {
-    figure: '20',
-    caption: 'people in the multidisciplinary team leading the programme',
+    figure: '3',
+    caption: 'national awards for the programme in 2025 and 2026, from KOICA and KCOC',
     source:
-      'Manage a KOICA-funded programme on vocational training and disability awareness, advancing the rights to work and education of persons with disabilities in Kasese, Bundibugyo and Bunyangabu districts, leading a 20-person multidisciplinary team, quarterly budgets, financial accountability and donor reporting.',
+      'The programme received KOICA’s 2025 Best Project Award (Civil Society Partnership), the KCOC Standing Together with Community Award (2026) and KOICA’s 2026 Award for Excellence in Local Partnership.',
+    counts: ['2025 Best Project Award', 'Standing Together with Community Award', '2026 Award for Excellence in Local Partnership'],
   },
 ];
 

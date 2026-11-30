@@ -356,7 +356,10 @@ export function containsToken(text: string, token: string): boolean {
 export function checkedFigures(): ProgrammeFigure[] {
   for (const f of figures) {
     if (!allBullets.includes(f.source)) fail(`figure ${f.figure}: source bullet no longer in cv.json`);
-    if (!containsToken(f.source, f.figure + (f.unit ?? ''))) fail(`figure ${f.figure}${f.unit ?? ''} not in its source`);
+    if (f.counts) {
+      if (String(f.counts.length) !== f.figure) fail(`figure ${f.figure}: counts ${f.counts.length} names`);
+      for (const n of f.counts) if (!f.source.includes(n)) fail(`figure ${f.figure}: "${n}" not in its source`);
+    } else if (!containsToken(f.source, f.figure + (f.unit ?? ''))) fail(`figure ${f.figure}${f.unit ?? ''} not in its source`);
   }
   return figures;
 }
