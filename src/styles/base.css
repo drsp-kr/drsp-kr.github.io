@@ -369,7 +369,7 @@ a:hover { text-decoration-color: currentColor; }
   transition:
     background-color var(--dur-1) var(--ease),
     box-shadow var(--dur-1) var(--ease),
-    opacity var(--dur-2) var(--ease) calc(var(--dur-1) + min(var(--i, 0) * var(--cascade), var(--dur-2)));
+    opacity var(--dur-reveal) var(--ease-reveal) calc(var(--dur-1) + min(var(--i, 0) * var(--cascade), var(--dur-3)));
 }
 @media (max-width: 720px) {
   .tbl tbody tr { position: relative; }
@@ -435,14 +435,20 @@ a:hover { text-decoration-color: currentColor; }
    - .instant: something found already in view on the first observation
      shows at once, with no transition. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .js .reveal .sec__head::after { transition: transform var(--dur-3) var(--ease); }
-  .js .reveal :is(.sec__head > *, .sec__body) {
+  .js .reveal .sec__head::after { transition: transform var(--dur-reveal) var(--ease-reveal); }
+  .js .reveal .sec__head > * {
     transition:
-      opacity var(--dur-3) var(--ease) var(--dur-1),
-      transform var(--dur-3) var(--ease) var(--dur-1);
+      opacity var(--dur-reveal) var(--ease-reveal) var(--dur-1),
+      transform var(--dur-reveal) var(--ease-reveal) var(--dur-1);
+  }
+  /* the body follows its title one --stagger later */
+  .js .reveal .sec__body {
+    transition:
+      opacity var(--dur-reveal) var(--ease-reveal) calc(var(--dur-1) + var(--stagger)),
+      transform var(--dur-reveal) var(--ease-reveal) calc(var(--dur-1) + var(--stagger));
   }
   .js .reveal.pending .sec__head::after { transform: scaleX(0); }
-  .js .reveal.pending :is(.sec__head > *, .sec__body:not(:has(.cascade))) { opacity: 0; transform: translateY(8px); }
+  .js .reveal.pending :is(.sec__head > *, .sec__body:not(:has(.cascade))) { opacity: 0; transform: translateY(var(--rise)); }
 
   .js .cascade.pending > * { opacity: 0; }
 

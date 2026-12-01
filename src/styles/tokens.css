@@ -120,6 +120,9 @@
   --cascade: 40ms;     /* step between rows, key-facts cells */
   --ease: cubic-bezier(0.25, 1, 0.5, 1);  /* ease-out (quart): quick start, soft landing */
   --ease-pop: cubic-bezier(0.3, 1.4, 0.5, 1);  /* timeline markers only: a small overshoot */
+  --dur-reveal: 700ms;  /* section reveals and row cascades on scroll: slower, softer */
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);  /* ease-out (expo): long, gentle landing */
+  --rise: 16px;         /* how far a revealed title and body travel up */
 
   /* motion triggers, read by src/scripts/motion.ts */
   --reveal-ahead: 32px;    /* reveal this far before an element enters */

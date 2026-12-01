@@ -95,8 +95,18 @@ async function settle(page) {
     scrollTo(0, document.documentElement.scrollHeight);
     await new Promise((r) => setTimeout(r, 100));
     scrollTo(0, 0);
-    const done = Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
-    await Promise.race([done, new Promise((r) => setTimeout(r, 4000))]);
+    // wait until nothing is still pending (the figure captions only start
+    // fading in once the count-up, a script and not an animation, ends) and
+    // no animation or transition is running; at most 4s
+    const until = performance.now() + 4000;
+    while (performance.now() < until) {
+      const running = document.getAnimations().filter((a) => a.playState !== 'finished');
+      if (!running.length && !document.querySelector('main .pending')) break;
+      await Promise.race([
+        Promise.all(running.map((a) => a.finished.catch(() => {}))),
+        new Promise((r) => setTimeout(r, 100)),
+      ]);
+    }
     await new Promise((r) => setTimeout(r, 150));
   });
 }
