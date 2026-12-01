@@ -114,12 +114,21 @@ A published value cannot be fully recalled: forks, clones, GitHub's own caches a
 5. Request removal from search engines (Google Search Console, "Removals" and "Refresh outdated content"; Bing Webmaster Tools, "Content Removal") and from the Internet Archive (an exclusion request to the Wayback Machine).
 6. Write down, with the client's private notes, what leaked, when, and what was done.
 
-## A custom domain later
+## The domain and Cloudflare
 
-1. The client buys the domain. Decide between the apex (`example.com`) and `www`.
-2. Set `site: 'https://example.com'` in `astro.config.mjs` (canonical URLs, sitemap, citation and JSON-LD URLs follow it). Run `npm run check -- --head-only`, commit, `npm run publish -- --yes`.
-3. Give the client these DNS records to set at the registrar (he sets them): for the apex, `A` records to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` and `AAAA` to `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`; for `www`, a `CNAME` to `drsp-kr.github.io`. Check these against GitHub's current "Managing a custom domain for your GitHub Pages site" page first.
-4. With deployment by GitHub Actions, GitHub ignores a `public/CNAME` file: the domain is set only in the repository's Settings, Pages (or `gh api -X PUT repos/drsp-kr/drsp-kr.github.io/pages -f cname=example.com`). There: enter the domain, wait for the DNS check, then tick "Enforce HTTPS". Verifying the domain for the account (Settings, Pages, verified domains) prevents takeover.
+- **Address and redirects**: the site is served at the apex `https://sinmyungpark.com/` (`site` in `astro.config.mjs` is already set to this value). `http://sinmyungpark.com/`, `https://www.sinmyungpark.com/` and `https://drsp-kr.github.io/` all redirect (`301`) to `https://sinmyungpark.com/`.
+- **Cloudflare**: Cloudflare is the registrar and DNS provider, with proxying (orange cloud) on in front of GitHub Pages as the origin. Active settings: SSL mode `Full`, Always Use HTTPS on, Minimum TLS `1.2`, DNSSEC on, and Email Address Obfuscation off.
+- **Security headers**: GitHub Pages cannot set custom response headers, so Cloudflare attaches six headers to all requests through **Rules → Transform Rules → Modify Response Header**, rule `Security headers`:
+  - `Strict-Transport-Security: max-age=31536000`
+  - `Content-Security-Policy`: `default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests`
+  - `X-Frame-Options: DENY`
+  - `X-Content-Type-Options: nosniff`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+- **Inline scripts and styles**: `'unsafe-inline'` in the CSP is required for the site's inline scripts (theme switching and the filter's pre-paint script) and inline styles.
+- **Web Analytics**: Cloudflare Web Analytics (RUM) is on with automatic setup (2026-11-30, at the client's instruction). Cloudflare injects `static.cloudflareinsights.com/beacon.min.js` into response HTML; the script is not in this repository or `dist/`, and it uses no cookies.
+- **CSP updates and HSTS caution**: any new external resource will be blocked by the CSP until `Content-Security-Policy` is updated in the `Security headers` rule; if a change causes problems, turn that rule off to revert. HSTS stays cached in browsers for one year (`max-age=31536000`), so never turn HTTPS off.
+- **Reconfiguring the domain (reference)**: if the domain must be set up again, the client sets the DNS records at the registrar (check GitHub's current "Managing a custom domain for your GitHub Pages site" page first): for the apex, `A` records to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` and `AAAA` to `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`; for `www`, a `CNAME` to `drsp-kr.github.io`. With deployment by GitHub Actions, GitHub ignores `public/CNAME`: set the domain in Settings, Pages (or `gh api -X PUT repos/drsp-kr/drsp-kr.github.io/pages -f cname=sinmyungpark.com`), tick "Enforce HTTPS", and keep the domain verified on the account (Settings, Pages, verified domains) to prevent takeover.
 
 ## A taken-down post
 

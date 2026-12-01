@@ -1,6 +1,6 @@
 /*
   Page count and size of a committed PDF, for its download link
-  ("PDF, 2 pages, 157 KB"), read from the file at build time. The page count
+  ("PDF, 3 pages, 164 KB"), read from the file at build time. The page count
   is the root page tree's /Count; a PDF that keeps its objects in compressed
   object streams cannot be read this way and stops the build.
 */

@@ -259,6 +259,6 @@ What is emitted where (helpers in `src/lib/scholar.ts` and `src/lib/sitemap.ts`,
 - Do not fade text below AA: every text colour has a row in the contrast table.
 - Do not add a second accent (no orange, terracotta or cream); do not use the accent on the page ground, only on the bar and the bands.
 - Do not write colour, font, duration or easing literals outside `src/styles/tokens.css`.
-- Do not make external requests (fonts, scripts, analytics, embeds, images from other hosts).
+- Do not make external requests from site code or built output (fonts, scripts, analytics, embeds, images from other hosts). The sole exception is the Cloudflare Web Analytics beacon injected by Cloudflare at the edge (see `PUBLISHING.md`, "The domain and Cloudflare").
 - Do not add JavaScript beyond the head script, `src/scripts/motion.ts` and the filter's pre-paint script.
 - Do not use colour as the only signal of state.

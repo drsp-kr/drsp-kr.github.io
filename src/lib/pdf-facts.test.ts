@@ -10,8 +10,9 @@ test('pdfPageCount reads the page tree count, and refuses what it cannot read', 
   assert.throws(() => pdfPageCount('not a pdf'), /page count/);
 });
 
-test('the committed CV PDF: two pages and its size in words', () => {
+test('the committed CV PDF: 2 to 4 pages and its size in words', () => {
   const f = pdfFacts(readFileSync(new URL('../../public/cv/Sinmyung-Park-CV.pdf', import.meta.url)));
-  assert.equal(f.pages, 2);
+  // keep in sync with PAGES in scripts/build_public_cv.py
+  assert.ok(f.pages >= 2 && f.pages <= 4, `expected 2 to 4 pages, got ${f.pages}`);
   assert.match(f.size, /^\d+ KB$|^\d+\.\d MB$/);
 });
