@@ -461,6 +461,34 @@ a:hover { text-decoration-color: currentColor; }
   .js .instant::after, .js .instant *::after { transition: none !important; }
 }
 
+/* Scroll-linked reveals, where the browser has view timelines: the same
+   things motion.ts marked (.reveal, .cascade: below the fold, never seen)
+   fade and rise with the scroll itself, over the first 240px they travel up
+   the window, so they move only while the page moves and stop when it stops.
+   Fill both: past the range they stay shown. Rows take their own place in
+   the scroll, so the cascade comes from their positions, not a timer. The
+   observer's .pending no longer matters here (an animation outranks it).
+   Focus or a link target inside shows things at once. Screen only; the
+   global reduced-motion rule removes the animations, leaving all shown. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .js .reveal :is(.sec__head > *, .sec__body:not(:has(.cascade))) {
+      animation: scrub-rise var(--ease-scrub) both;
+    }
+    .js .cascade > * { animation: scrub-row var(--ease-scrub) both; }
+    /* rules of their own: the minifier would fold these into the shorthand */
+    html.js .reveal :is(.sec__head > *, .sec__body:not(:has(.cascade))),
+    html.js .cascade > * {
+      animation-timeline: view();
+      animation-range: entry 0% entry 240px;
+    }
+    html.js .reveal:is(:focus-within, :target) :is(.sec__head > *, .sec__body),
+    html.js .cascade > :focus-within { animation: none; }
+  }
+}
+@keyframes scrub-rise { from { opacity: 0; transform: translateY(var(--rise)); } }
+@keyframes scrub-row { from { opacity: 0; transform: translateY(12px); } }
+
 /* Page transitions: a plain, quick cross-fade between pages; the header is a
    shared element (Header.astro), so it holds still; the masthead title and
    the brass hairline are shared too (Masthead.astro). Browsers without
