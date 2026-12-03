@@ -45,6 +45,8 @@ export interface Cv {
   profile: string;
   experience: CvEntry[];
   earlier: CvEntry[];
+  /** Short expert assignments outside regular employment (shown in their own CV section). */
+  assignments: CvEntry[];
   education: CvEducation[];
   publications: CvPublicationGroup[];
   languages: [string, string][];
@@ -250,6 +252,9 @@ export function experience(): RangedEntry[] {
 }
 export function earlier(): RangedEntry[] {
   return cv.earlier.map(ranged);
+}
+export function assignments(): RangedEntry[] {
+  return (cv.assignments ?? []).map(ranged);
 }
 
 /** Practice roles in full: experience outside the university, then earlier roles. */

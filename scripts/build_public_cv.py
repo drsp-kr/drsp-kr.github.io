@@ -177,7 +177,9 @@ def public_module(module, flags):
             setattr(pub, name, copy.deepcopy(getattr(module, name)))
     pub.CONTACT_LINES = public_contact_lines(pub.CONTACT_LINES, flags)
 
-    for section in ("EXPERIENCE", "EARLIER"):
+    for section in ("EXPERIENCE", "EARLIER", "ASSIGNMENTS"):
+        if not hasattr(pub, section):
+            continue
         kept = []
         for e in getattr(pub, section):
             if not isinstance(e, dict) or "bullets" not in e:

@@ -127,6 +127,7 @@
 
   /* motion triggers, read by src/scripts/motion.ts */
   --reveal-ahead: 32px;    /* reveal this far before an element enters */
+  --scrub-range: 240px;    /* scroll distance over which a view-timeline reveal completes */
   --reveal-safety: 1500ms; /* reveal everything if the observer has not reported by then */
   --count-from: 0.2;       /* share of a numeral in view that starts the count */
   --timeline-tip: 120px;   /* About timeline: its tip sits this far above the window's

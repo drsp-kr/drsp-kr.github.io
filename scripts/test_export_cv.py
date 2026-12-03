@@ -288,7 +288,7 @@ class FakeCvTests(unittest.TestCase):
         with open(out, encoding="utf-8") as f:
             data = json.load(f)
         self.assertEqual(sorted(data), sorted([
-            "name", "profile", "experience", "earlier", "education", "publications",
+            "name", "profile", "experience", "earlier", "assignments", "education", "publications",
             "languages", "skills", "honours", "training", "volunteer"]))
         self.assertEqual(data["languages"], [["Korean", "native"], ["English", "fluent"]])
         res = run_script(self.tmp, out, FLAGS_ON)
@@ -455,7 +455,7 @@ class RealCvTests(unittest.TestCase):
         contact_place, phone = [p.strip() for p in module.CONTACT_LINES[0].split("·")[:2]]
         # The contact place appears nowhere outside place and organisation fields.
         outside = json.loads(json.dumps(cv))
-        for section in ("experience", "earlier"):
+        for section in ("experience", "earlier", "assignments"):
             for e in outside[section]:
                 e["place"] = e["org"] = ""
         self.assertNotIn(contact_place.split(",")[0].strip(), json.dumps(outside, ensure_ascii=False))

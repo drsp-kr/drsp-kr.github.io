@@ -1,7 +1,7 @@
 // Run with `npm test` (node:test; Node strips the types).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ease, frame, hideable, markWhen, resettable, toMs } from './motion.ts';
+import { ease, frame, hideable, markWhen, resettable, scrubSpan, toMs } from './motion.ts';
 
 test('markWhen: a fragment holds, a reload or return waits for the restored position', () => {
   assert.equal(markWhen('#writing', 'navigate'), 'never');
@@ -18,6 +18,12 @@ test('hideable: only what starts below the window', () => {
   assert.equal(hideable(800, 800), false, 'the top edge at the fold is visible');
   assert.equal(hideable(10, 800), false);
   assert.equal(hideable(-2400, 800), false, 'above the window after a restored scroll');
+});
+
+test('scrubSpan keeps maxSpan when room remains, and shortens near the foot of the page', () => {
+  assert.equal(scrubSpan(1200, 5000, 240), 240);
+  assert.equal(scrubSpan(9793, 10000, 240), 203, 'last row with 207px to the bottom of the page');
+  assert.equal(scrubSpan(1448, 1450, 240), 1, 'clamped to at least 1px');
 });
 
 test('resettable: figures that are or were on screen keep their values', () => {

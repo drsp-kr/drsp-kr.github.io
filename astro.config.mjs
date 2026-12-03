@@ -1,5 +1,6 @@
 // @ts-check
 import { rmSync } from 'node:fs';
+import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
@@ -9,7 +10,7 @@ export default defineConfig({
     // Posts publish exactly what was typed; the
     // site's own prose in src/content/prose carries its typographic quotes
     // and apostrophes as characters.
-    smartypants: false,
+    processor: satteri({ features: { smartPunctuation: false } }),
     // Code in posts is set plainly in the platform monospace face on the row tint
     // (src/styles/post.css): a highlighter would add colour literals.
     syntaxHighlight: false,

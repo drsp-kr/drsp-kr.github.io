@@ -44,7 +44,7 @@ DEFAULT_URLS = os.path.join(SITE, "src", "data", "publication_urls.json")
 
 EXPORTED = ["NAME", "PROFILE", "EXPERIENCE", "EARLIER", "EDUCATION", "PUBLICATIONS",
             "LANGUAGES", "SKILLS", "HONOURS", "TRAINING", "VOLUNTEER"]
-ALLOWED = set(EXPORTED) | {"CONTACT_LINES", "PUBLICATIONS_STD_FOOTNOTE", "REFERENCES"}
+ALLOWED = set(EXPORTED) | {"CONTACT_LINES", "PUBLICATIONS_STD_FOOTNOTE", "REFERENCES", "ASSIGNMENTS"}
 ENTRY_KEYS = {"title", "dates", "org", "place", "bullets"}
 ENTRY_OPTIONAL = {"org_det"}
 EDU_KEYS = {"degree", "school", "year", "notes"}
@@ -108,7 +108,7 @@ def check_contact(cv, contact_lines):
     location = contact_lines[0].split("·")[0].strip()
     town = location.split(",")[0].strip()
     outside = json.loads(json.dumps(rest))
-    for section in ("experience", "earlier"):
+    for section in ("experience", "earlier", "assignments"):
         for e in outside.get(section, []):
             e["place"] = e["org"] = ""
     if town and re.search(r"\b%s\b" % re.escape(town), json.dumps(outside, ensure_ascii=False), re.I):
@@ -248,6 +248,7 @@ def build_cv(module, urls):
         "profile": module.PROFILE,
         "experience": [build_entry(e, "EXPERIENCE") for e in module.EXPERIENCE],
         "earlier": [build_entry(e, "EARLIER") for e in module.EARLIER],
+        "assignments": [build_entry(e, "ASSIGNMENTS") for e in getattr(module, "ASSIGNMENTS", [])],
         "education": [build_education(e) for e in module.EDUCATION],
         "publications": build_publications(module.PUBLICATIONS, urls),
         "languages": build_pairs(module.LANGUAGES, "LANGUAGES"),
@@ -272,9 +273,9 @@ def apply_privacy(cv, flags):
     cv = json.loads(json.dumps(cv))
     if not flags["showNationality"]:
         cv.pop("nationality", None)
-    for section in ("experience", "earlier"):
+    for section in ("experience", "earlier", "assignments"):
         kept = []
-        for e in cv[section]:
+        for e in cv.get(section, []):
             if cv_privacy.drop_entry(flags, e["title"], e["org"], e["place"], *e["bullets"]):
                 continue
             e["bullets"] = _lines(e["bullets"], flags)

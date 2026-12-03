@@ -436,58 +436,67 @@ a:hover { text-decoration-color: currentColor; }
      shows at once, with no transition. */
 @media screen and (prefers-reduced-motion: no-preference) {
   .js .reveal .sec__head::after { transition: transform var(--dur-reveal) var(--ease-reveal); }
-  .js .reveal .sec__head > * {
-    transition:
-      opacity var(--dur-reveal) var(--ease-reveal) var(--dur-1),
-      transform var(--dur-reveal) var(--ease-reveal) var(--dur-1);
-  }
-  /* the body follows its title one --stagger later */
-  .js .reveal .sec__body {
-    transition:
-      opacity var(--dur-reveal) var(--ease-reveal) calc(var(--dur-1) + var(--stagger)),
-      transform var(--dur-reveal) var(--ease-reveal) calc(var(--dur-1) + var(--stagger));
-  }
   .js .reveal.pending .sec__head::after { transform: scaleX(0); }
-  .js .reveal.pending :is(.sec__head > *, .sec__body:not(:has(.cascade))) { opacity: 0; transform: translateY(var(--rise)); }
 
-  .js .cascade.pending > * { opacity: 0; }
+  @supports not (animation-timeline: view()) {
+    .js .reveal .sec__head > * {
+      transition:
+        opacity var(--dur-reveal) var(--ease-reveal) var(--dur-1),
+        transform var(--dur-reveal) var(--ease-reveal) var(--dur-1);
+    }
+    /* the body follows its title one --stagger later */
+    .js .reveal .sec__body {
+      transition:
+        opacity var(--dur-reveal) var(--ease-reveal) calc(var(--dur-1) + var(--stagger)),
+        transform var(--dur-reveal) var(--ease-reveal) calc(var(--dur-1) + var(--stagger));
+    }
+    .js .reveal.pending :is(.sec__head > *, .sec__body:not(:has(.cascade))) { opacity: 0; transform: translateY(var(--rise)); }
+    .js .cascade.pending > * { opacity: 0; }
+  }
 
   /* focus or a link target inside shows a section at once, also mid-reveal */
   .js .reveal:is(:focus-within, :target) .sec__head::after,
-  .js .reveal:is(:focus-within, :target) :is(.sec__head > *, .sec__body),
-  .js .cascade > :focus-within { opacity: 1; transform: none; transition: none; }
+  .js .reveal:is(:focus-within, :target) :is(.sec__head > *, .sec__body, .cascade > *),
+  .js .cascade > :is(:focus-within, :target) { opacity: 1; transform: none; transition: none; }
 
   .js .instant, .js .instant *, .js .instant::before, .js .instant *::before,
   .js .instant::after, .js .instant *::after { transition: none !important; }
 }
 
 /* Scroll-linked reveals, where the browser has view timelines: the same
-   things motion.ts marked (.reveal, .cascade: below the fold, never seen)
-   fade and rise with the scroll itself, over the first 240px they travel up
-   the window, so they move only while the page moves and stop when it stops.
-   Fill both: past the range they stay shown. Rows take their own place in
-   the scroll, so the cascade comes from their positions, not a timer. The
-   observer's .pending no longer matters here (an animation outranks it).
+   things motion.ts marked (.reveal.scrub, .cascade > .scrub: below the fold,
+   never seen) fade and rise with the scroll itself, over the first
+   --scrub-range they travel up the window (shortened near the foot of the
+   page so the end is always reachable), so they move only while the page
+   moves and stop when it stops. Once an element finishes its range,
+   motion.ts drops .scrub so scrolling back up leaves seen content shown.
    Focus or a link target inside shows things at once. Screen only; the
    global reduced-motion rule removes the animations, leaving all shown. */
 @supports (animation-timeline: view()) {
   @media screen and (prefers-reduced-motion: no-preference) {
-    .js .reveal :is(.sec__head > *, .sec__body:not(:has(.cascade))) {
+    .js .reveal.scrub :is(.sec__head > *, .sec__body:not(:has(.cascade))) {
       animation: scrub-rise var(--ease-scrub) both;
     }
-    .js .cascade > * { animation: scrub-row var(--ease-scrub) both; }
+    .js .cascade > .scrub { animation: scrub-row var(--ease-scrub) both; }
     /* rules of their own: the minifier would fold these into the shorthand */
-    html.js .reveal :is(.sec__head > *, .sec__body:not(:has(.cascade))),
-    html.js .cascade > * {
+    html.js .reveal.scrub :is(.sec__head > *, .sec__body:not(:has(.cascade))),
+    html.js .cascade > .scrub {
       animation-timeline: view();
-      animation-range: entry 0% entry 240px;
+      animation-range: entry 0% entry var(--scrub, var(--scrub-range));
     }
-    html.js .reveal:is(:focus-within, :target) :is(.sec__head > *, .sec__body),
-    html.js .cascade > :focus-within { animation: none; }
+    html.js .reveal.scrub:is(:focus-within, :target) :is(.sec__head > *, .sec__body),
+    html.js .reveal:is(:focus-within, :target) .cascade > .scrub,
+    html.js .cascade > .scrub:is(:focus-within, :target) { animation: none; }
   }
 }
-@keyframes scrub-rise { from { opacity: 0; transform: translateY(var(--rise)); } }
-@keyframes scrub-row { from { opacity: 0; transform: translateY(12px); } }
+@keyframes scrub-rise {
+  from { opacity: 0; transform: translateY(var(--rise)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes scrub-row {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
 
 /* Page transitions: a plain, quick cross-fade between pages; the header is a
    shared element (Header.astro), so it holds still; the masthead title and

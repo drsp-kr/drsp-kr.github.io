@@ -62,6 +62,14 @@ export function hideable(top: number, viewport: number): boolean {
 }
 
 /**
+ * Scroll distance (px) over which a view-timeline reveal completes: `maxSpan`
+ * when the page has room below `docTop`, else the room left before max scroll.
+ */
+export function scrubSpan(docTop: number, docHeight: number, maxSpan: number): number {
+  return Math.min(maxSpan, Math.max(1, Math.floor(docHeight - docTop - 4)));
+}
+
+/**
  * The figures may start from zero when they are below the window, or, on a
  * first visit, when nothing has been painted yet. Figures that are or were
  * on screen are never reset.
@@ -72,12 +80,15 @@ export function resettable(below: boolean, unpainted: boolean, when: MarkWhen): 
 }
 
 const $$ = (s: string, from: ParentNode = document) => [...from.querySelectorAll<HTMLElement>(s)];
+const rect = (el: Element) => el.getBoundingClientRect();
+const drop = (el: Element | null | undefined, ...cls: string[]) => el?.classList.remove(...cls);
+const has = (el: Element | null | undefined, cls: string) => !!el?.classList.contains(cls);
 const tokenMs = (name: string) => toMs(getComputedStyle(document.documentElement).getPropertyValue(name));
 
 /** Show everything at once: on error, and as the end state. */
 function revealAll() {
-  for (const el of $$('.pending')) {
-    el.classList.remove('pending');
+  for (const el of $$('.pending, .scrub, [data-final]')) {
+    drop(el, 'pending', 'scrub');
     if (el.dataset.final) el.textContent = el.dataset.final;
   }
 }
@@ -85,7 +96,7 @@ function revealAll() {
 /** Apply a state change with no transition (the next frames restore them). */
 function instantly(el: Element | null) {
   el?.classList.add('instant');
-  requestAnimationFrame(() => requestAnimationFrame(() => el?.classList.remove('instant')));
+  requestAnimationFrame(() => requestAnimationFrame(() => drop(el, 'instant')));
 }
 
 if (typeof document !== 'undefined') {
@@ -137,6 +148,7 @@ function initFocus(unhide?: (t: Element) => boolean) {
  * script on the page checks at `load`.
  */
 function initFilter(moving: () => boolean) {
+  const root = document.documentElement;
   const box = document.querySelector<HTMLElement>('.filter');
   if (!box) return;
   const buttons = $$('button[data-filter]', box);
@@ -153,6 +165,14 @@ function initFilter(moving: () => boolean) {
       g.hidden = !!value && g.dataset.group !== value;
       return !g.hidden;
     });
+    if (root.dataset.filter) {
+      for (const g of shown) {
+        for (const el of [g, ...$$('.pending, .scrub', g)]) {
+          instantly(el);
+          drop(el, 'pending', 'scrub');
+        }
+      }
+    }
     if (!user) return;
     history.replaceState(history.state, '', location.pathname + filterSearch(location.search, value) + location.hash);
     announce();
@@ -162,13 +182,7 @@ function initFilter(moving: () => boolean) {
     const dur = tokenMs('--dur-3');
     const step = tokenMs('--cascade');
     const cap = tokenMs('--dur-2');
-    const easing = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim() || 'ease-out';
-    for (const g of shown) {
-      for (const el of [g, ...$$('.pending', g)]) {
-        instantly(el);
-        el.classList.remove('pending');
-      }
-    }
+    const easing = getComputedStyle(root).getPropertyValue('--ease').trim() || 'ease-out';
     const items = shown.flatMap((g) => [...$$('.sec__head', g), ...$$('tbody > tr', g)]);
     items.forEach((el, i) =>
       el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], {
@@ -193,7 +207,7 @@ function initFilter(moving: () => boolean) {
     const b = (e.target as Element).closest<HTMLElement>('button[data-filter]');
     if (b) apply(b.dataset.filter || null, true);
   });
-  document.documentElement.dataset.filter = 'ready';
+  root.dataset.filter = 'ready';
   return (t: Element) => !!t.closest('section[data-group][hidden]') && (apply(null, true), true);
 }
 
@@ -201,16 +215,17 @@ function initMotion(reduce: MediaQueryList) {
   const root = document.documentElement;
   if (!('IntersectionObserver' in window)) return;
   const css = getComputedStyle(root);
-  const ms = (name: string) => toMs(css.getPropertyValue(name));
+  const prop = (name: string) => css.getPropertyValue(name).trim();
+  const ms = (name: string) => toMs(prop(name));
   const countFor = ms('--dur-count');
   const stagger = ms('--stagger');
-  const countFrom = parseFloat(css.getPropertyValue('--count-from')) || 0;
+  const countFrom = parseFloat(prop('--count-from')) || 0;
   const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
   const when = markWhen(location.hash, nav?.type);
   // Paint Timing says whether anything has been painted yet; without it, assume it has.
   const unpainted =
     !!PerformanceObserver.supportedEntryTypes?.includes('paint') && !performance.getEntriesByType('paint').length;
-  const below = (el: Element) => hideable(el.getBoundingClientRect().top, innerHeight);
+  const below = (el: Element) => hideable(rect(el).top, innerHeight);
 
   const band = document.querySelector<HTMLElement>('.numbers');
   const figsEl = band?.querySelector<HTMLElement>('.figs');
@@ -218,17 +233,67 @@ function initMotion(reduce: MediaQueryList) {
   const captions = band ? $$('.fig__cap', band) : [];
   const marked: HTMLElement[] = [];
   const mark = (el: HTMLElement, cls?: string) => {
-    el.classList.add('pending');
-    if (cls) el.classList.add(cls);
+    el.classList.add('pending', ...(cls ? [cls] : []));
     marked.push(el);
   };
 
+  const hasView = CSS.supports('animation-timeline: view()');
+  const maxScrub = parseFloat(prop('--scrub-range')) || 240;
+  const scrubs: [HTMLElement, Element, number][] = [];
+  const addScrub = (el: HTMLElement, anchor: Element, docH: number) => {
+    const span = scrubSpan(rect(anchor).top + scrollY, docH, maxScrub);
+    el.classList.add('scrub');
+    if (span < maxScrub) el.style.setProperty('--scrub', `${span}px`);
+    scrubs.push([el, anchor, span]);
+  };
+
+  let ticking = false;
   let stopped = false;
+  const sweep = () => {
+    ticking = false;
+    if (stopped) return;
+    if (figsEl && has(band, 'pending') && rect(figsEl).bottom <= 0) {
+      io.unobserve(figsEl);
+      drop(band, 'pending');
+      for (const f of figures) if (f.dataset.final) f.textContent = f.dataset.final;
+      for (const c of captions) {
+        instantly(c);
+        drop(c, 'pending');
+      }
+    }
+    for (const m of marked) {
+      if (has(m, 'pending') && rect(m).top <= 0) {
+        instantly(m);
+        drop(m, 'pending');
+        io.unobserve(m);
+      }
+    }
+    const vh = innerHeight;
+    const atEnd = scrollY + vh >= root.scrollHeight - 2;
+    for (let i = scrubs.length - 1; i >= 0; i--) {
+      const [el, anchor, span] = scrubs[i];
+      const top = rect(anchor).top;
+      if (!has(el, 'scrub') || top <= vh - span || (atEnd && top < vh)) {
+        drop(el, 'scrub');
+        scrubs.splice(i, 1);
+      }
+    }
+    if (!scrubs.length && !has(band, 'pending') && !marked.some((m) => has(m, 'pending'))) {
+      removeEventListener('scroll', onScroll);
+    }
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(sweep);
+    }
+  };
+
   const finish = () => {
     stopped = true;
-    for (const el of [...marked, ...captions]) el.classList.remove('pending');
-    band?.classList.remove('pending');
-    for (const f of figures) if (f.dataset.final) f.textContent = f.dataset.final;
+    removeEventListener('scroll', onScroll);
+    scrubs.length = 0;
+    revealAll();
   };
 
   // The count waits for the masthead entrance, so the two do not overlap.
@@ -245,7 +310,7 @@ function initMotion(reduce: MediaQueryList) {
 
   const startBand = () => {
     if (reduce.matches) return finish();
-    band!.classList.remove('pending');
+    drop(band, 'pending');
     const start = Math.max(performance.now(), entranceEnd());
     figures.forEach((el, i) => {
       const final = el.dataset.final!;
@@ -256,7 +321,7 @@ function initMotion(reduce: MediaQueryList) {
           const p = (now - from) / countFor;
           if (p >= 0) el.textContent = frame(final, p);
           if (p < 1) requestAnimationFrame(step);
-          else captions[i]?.classList.remove('pending');
+          else drop(captions[i], 'pending');
         } catch {
           finish();
         }
@@ -287,7 +352,7 @@ function initMotion(reduce: MediaQueryList) {
             if (!e.isIntersecting) continue;
             // Already in view when first observed: show at once, no transition.
             if (first) instantly(el);
-            el.classList.remove('pending');
+            drop(el, 'pending');
           }
           io.unobserve(el);
         }
@@ -295,7 +360,7 @@ function initMotion(reduce: MediaQueryList) {
         finish();
       }
     },
-    { rootMargin: `0px 0px ${css.getPropertyValue('--reveal-ahead').trim() || '0px'} 0px`, threshold: [0, countFrom] },
+    { rootMargin: `0px 0px ${prop('--reveal-ahead') || '0px'} 0px`, threshold: [0, countFrom] },
   );
   if (mast) io.observe(mast);
 
@@ -303,13 +368,26 @@ function initMotion(reduce: MediaQueryList) {
   // [data-still] (the dissertation page) is ever hidden, so a renderer that
   // never scrolls still sees all of it.
   const markPass = () => {
-    for (const sec of $$('main .sec:not([hidden], [data-still] *)')) if (below(sec)) mark(sec, 'reveal');
-    for (const list of $$('main :is(.entries, .plain, .tbl tbody):not([data-still] *)')) {
-      if (!below(list)) continue;
-      mark(list, 'cascade');
-      [...list.children].forEach((c, i) => (c as HTMLElement).style.setProperty('--i', String(i)));
+    const docH = root.scrollHeight;
+    for (const sec of $$('main .sec:not([hidden], [data-still] *)')) {
+      if (!below(sec)) continue;
+      mark(sec, 'reveal');
+      if (hasView) {
+        const anchor = sec.querySelector('.sec__body:not(:has(.cascade))') ?? sec.querySelector('.sec__head') ?? sec;
+        addScrub(sec, anchor, docH);
+      }
     }
-    if (!CSS.supports('animation-timeline: view()')) {
+    for (const list of $$('main :is(.entries, .plain, .tbl tbody):not([hidden] *, [data-still] *)')) {
+      if (!below(list)) continue;
+      if (!hasView) mark(list, 'cascade');
+      else list.classList.add('cascade');
+      [...list.children].forEach((c, i) => {
+        const row = c as HTMLElement;
+        row.style.setProperty('--i', String(i));
+        if (hasView) addScrub(row, row, docH);
+      });
+    }
+    if (!hasView) {
       for (const tl of $$('.timeline')) {
         if (!below(tl)) continue;
         if (!marked.includes(tl)) mark(tl);
@@ -331,6 +409,9 @@ function initMotion(reduce: MediaQueryList) {
       io.observe(figsEl);
     }
     for (const el of marked) io.observe(el);
+    if (scrubs.length || marked.length || has(band, 'pending')) {
+      addEventListener('scroll', onScroll, { passive: true });
+    }
     setTimeout(() => seen.size || finish(), ms('--reveal-safety'));
   };
   const safely = () => {
@@ -357,6 +438,6 @@ function initMotion(reduce: MediaQueryList) {
     if (!reduce.matches) return;
     finish();
     io.disconnect();
-    root.classList.remove('condensed', 'glide');
+    drop(root, 'condensed', 'glide');
   });
 }

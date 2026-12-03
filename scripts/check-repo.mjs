@@ -97,7 +97,7 @@ function cvFields(text) {
       if (item && typeof item === 'object' && !Array.isArray(item) && Array.isArray(item.items)) {
         item.items.forEach((sub) => walkEntry(sub, false));
         walkEntry({ ...item, items: [] }, false);
-      } else walkEntry(item, key === 'experience' || key === 'earlier');
+      } else walkEntry(item, key === 'experience' || key === 'earlier' || key === 'assignments');
     }
   }
   return out;

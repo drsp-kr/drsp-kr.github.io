@@ -65,7 +65,7 @@ const PROSE_ATTRS = new Set(['alt', 'title', 'ariaLabel', 'content', 'placeholde
 export function cvAllowedStrings(cv) {
   const fields = new Set();
   const headings = new Set();
-  for (const e of [...(cv?.experience ?? []), ...(cv?.earlier ?? [])]) {
+  for (const e of [...(cv?.experience ?? []), ...(cv?.earlier ?? []), ...(cv?.assignments ?? [])]) {
     for (const k of ['place', 'org', 'org_det']) if (typeof e[k] === 'string' && e[k].trim()) fields.add(norm(e[k]));
     for (const k of ['org', 'org_det']) if (typeof e[k] === 'string' && typeof e.place === 'string') headings.add(norm(`${e[k]}, ${e.place}`));
   }

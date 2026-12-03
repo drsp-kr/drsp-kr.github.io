@@ -11,7 +11,7 @@ import Masthead from '../components/Masthead.astro';
 import PublicationList from '../components/PublicationList.astro';
 import Section from '../components/Section.astro';
 import { EMPLOYER_URL } from '../data/links';
-import { currentRole, cv, dissertation, earlier, experience, honourRows, honours, latestDegree, pairRows, wordRanges } from '../lib/cv';
+import { assignments, currentRole, cv, dissertation, earlier, experience, honourRows, honours, latestDegree, pairRows, wordRanges } from '../lib/cv';
 import { HONOUR_COLUMNS } from '../lib/table';
 
 const cvPdf = '/cv/Sinmyung-Park-CV.pdf';
@@ -62,6 +62,16 @@ const phdTitle = dissertation().title;
         {earlier().map((e) => <ExperienceEntry entry={e} detail="all" />)}
       </ol>
     </Section>
+
+    {
+      assignments().length > 0 && (
+        <Section headingId="assignments-h" id="assignments" label="Expert assignments">
+          <ol class="entries">
+            {assignments().map((e) => <ExperienceEntry entry={e} detail="all" />)}
+          </ol>
+        </Section>
+      )
+    }
 
     <Section headingId="education-h" id="education" label="Education">
       <ol class="entries">
