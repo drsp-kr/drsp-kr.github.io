@@ -30,8 +30,8 @@ interface Props {
   claim?: string;
   /** Home: the small line above the name (current role and organisation). */
   kicker?: string;
-  /** Home: the portrait and its two caption labels (the second a cv.json place, marked for the pre-publish check). */
-  portrait?: Portrait & { alt: string; caption: [string, string] };
+  /** Home: the portrait and its caption label(s); a second label is a cv.json place, marked for the pre-publish check. */
+  portrait?: Portrait & { alt: string; caption: [string] | [string, string] };
 }
 
 const { title, desc, refLine, variant = 'page', lang, claim, kicker, portrait } = Astro.props;
@@ -85,7 +85,7 @@ const masked = words.map((w, i) => ({ w, i }));
       home && portrait && (
         <figure class="mast__photo">
           <img src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.alt} decoding="async" fetchpriority="high" />
-          <figcaption><span>{portrait.caption[0]}</span> <span data-cv-field="place">{portrait.caption[1]}</span></figcaption>
+          <figcaption><span>{portrait.caption[0]}</span>{portrait.caption[1] && <> <span data-cv-field="place">{portrait.caption[1]}</span></>}</figcaption>
         </figure>
       )
     }

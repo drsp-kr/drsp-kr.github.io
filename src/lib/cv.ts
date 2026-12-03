@@ -175,9 +175,22 @@ export interface Honour {
   year: string;
 }
 
+/**
+ * Honours whose awarding body is named inside the award, with no "(ABBR)" for
+ * the parser to find: the CV line (before the year) -> award and body as the
+ * site's tables show them. Every key must still be in cv.json (checked).
+ */
+const HONOUR_SPLIT: Record<string, { award: string; by: string }> = {
+  'Shortlisted, E-International Relations Article Award': { award: 'Shortlisted, E-IR Article Award', by: 'E-International Relations' },
+};
+const honourLines = new Set(cv.honours.map((h) => h.replace(/,\s*\d{4}(?:–\d{4})?$/, '')));
+for (const k of Object.keys(HONOUR_SPLIT)) if (!honourLines.has(k)) fail(`HONOUR_SPLIT: "${k}" is no longer an honour in cv.json`);
+
 /** "Award, detail, Body (ABBR), extra, 2025" -> award "Award, detail", by "Body (ABBR), extra". */
 function parseHonour(s: string): Honour {
   const m = s.match(/^(.*),\s*(\d{4}(?:–\d{4})?)$/) ?? fail(`honour without a year: "${s}"`);
+  const split = HONOUR_SPLIT[m[1]];
+  if (split) return { ...split, year: m[2] };
   const parts = m[1].split(/,\s*/);
   const bodyAt = parts.findIndex((p) => /\([A-Z]+\)$/.test(p));
   if (bodyAt < 1) return { award: m[1], year: m[2] };

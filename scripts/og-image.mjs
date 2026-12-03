@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /*
-  npm run og:image: draws public/og-image.png (1200x630), the image link
+  npm run og:image: draws public/og-image.jpg (1200x630, JPEG quality 82: a photo and a gradient, about a third of the PNG's size), the image link
   previews show, from the home hero's own parts: the deep-blue ground, the
   kicker (current role and organisation, from cv.json), the name, the claim
   (src/data/home.ts homeClaim), the descriptor and the portrait in its mat
-  with the organisation and place under it. Rendered with the cached
+  with the organisation under it (as on the home page). Rendered with the cached
   Chromium the checks use; Georgia is a system font, Open Sans comes from
   public/fonts. Re-run it after changing any of those, then commit the PNG.
 */
@@ -54,7 +54,7 @@ body { width: 1200px; height: 630px; overflow: hidden; color: #fff;
   <p class="desc">${esc(descriptor)}</p>
   <p class="url">SINMYUNGPARK.COM</p>
 </div>
-${hasPortrait ? `<div class="mat"><img src="${dataUrl(portrait, 'image/jpeg')}" alt=""><div class="cap"><span>${esc(orgShort)}</span><span>${esc(job.place ?? '')}</span></div></div>` : ''}
+${hasPortrait ? `<div class="mat"><img src="${dataUrl(portrait, 'image/jpeg')}" alt=""><div class="cap"><span>${esc(orgShort)}</span></div></div>` : ''}
 </body></html>`;
 
 const exe = findChromiumInfo().path;
@@ -64,8 +64,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   await page.setContent(html, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: join(root, 'public/og-image.png'), type: 'png' });
-  console.log('og-image: wrote public/og-image.png (1200x630)' + (hasPortrait ? ' with the portrait' : ''));
+  await page.screenshot({ path: join(root, 'public/og-image.jpg'), type: 'jpeg', quality: 82 });
+  console.log('og-image: wrote public/og-image.jpg (1200x630)' + (hasPortrait ? ' with the portrait' : ''));
 } finally {
   await browser.close();
 }
