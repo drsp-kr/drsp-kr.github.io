@@ -16,7 +16,7 @@ The rulebook for every page. Structure: **Dossier** (a labelled record: label co
 | `src/scripts/theme.ts` | the light/dark button (tested in `theme.test.ts`) |
 | `src/lib/filter.ts` / `src/lib/caps.ts` | the /writing/ filter's helpers (slug, parse, serialise, count text) / the long-title threshold; tested in `filter.test.ts` |
 | `src/lib/cv.ts` | typed helpers over `src/data/cv.json` (generated; never hand-edit) and the build-time checks |
-| `src/data/home.ts` / `src/data/figures.ts` | the hero's claim (`homeClaim`) and the hand-curated home selections / the programme figures on /practice/, each checked against `cv.json` at build time |
+| `src/data/home.ts` / `src/data/figures.ts` | the hero's claim (`homeClaim`) and the hand-curated home selections (the home Practice section shows the three most recent roles, `HOME_PRACTICE` in `src/pages/index.astro`) / the programme figures on /practice/, each checked against `cv.json` at build time |
 
 ## Colour tokens
 

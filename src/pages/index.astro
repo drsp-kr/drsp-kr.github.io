@@ -55,7 +55,11 @@ const facts: Fact[] = [
 const photo = portraitFrom(join(process.cwd(), 'public'));
 const portrait = photo ? { ...photo, alt: 'Portrait of Sinmyung Park', caption: [role.orgShort] as [string] } : undefined;
 /* the home page shows job titles without their bracketed second name ("Head of Programme", not "... (Deputy Director)"); other pages keep cv.json's full title. Client's decision, 2026-11-30. */
-const practiceItems = practiceEntries().map((p) => ({ ...p, title: splitParen(p.title).main }));
+// the three most recent roles; the rest are on /practice/ ("All practice")
+const HOME_PRACTICE = 3;
+const practiceItems = practiceEntries()
+  .slice(0, HOME_PRACTICE)
+  .map((p) => ({ ...p, title: splitParen(p.title).main }));
 const teach = teaching();
 const fellow = fellowship();
 const posts = await recentPosts(3);
