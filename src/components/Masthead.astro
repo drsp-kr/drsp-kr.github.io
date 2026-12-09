@@ -83,10 +83,12 @@ const masked = words.map((w, i) => ({ w, i }));
     }
     {
       home && portrait && (
-        <figure class="mast__photo">
-          <img src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.alt} decoding="async" fetchpriority="high" />
-          <figcaption><span>{portrait.caption[0]}</span>{portrait.caption[1] && <> <span data-cv-field="place">{portrait.caption[1]}</span></>}</figcaption>
-        </figure>
+        <div class="mast__depth">
+          <figure class="mast__photo">
+            <img src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.alt} decoding="async" fetchpriority="high" />
+            <figcaption><span>{portrait.caption[0]}</span>{portrait.caption[1] && <> <span data-cv-field="place">{portrait.caption[1]}</span></>}</figcaption>
+          </figure>
+        </div>
       )
     }
   </div>
@@ -336,6 +338,66 @@ const masked = words.map((w, i) => ({ w, i }));
     :global(.js:not(.still)) .mast__slot > :global(:focus-within) {
       animation: none;
     }
+  }
+
+  /* ---------- home: depth on scroll (trial) ----------
+     As the hero scrolls away, its three planes part: the gradient ground
+     drifts slowest (its position within the hero), the portrait a little slower than the page, the text
+     with the page and fading slightly. Linked to the scroll itself (a view
+     timeline on the hero), so it moves only while the page moves. No images
+     added, no JavaScript. Absent without support, with reduced motion and in
+     print. The portrait moves on its wrapper (.mast__depth) so its entrance
+     animation is untouched. */
+  .mast__depth {
+    display: grid;
+    min-width: 0;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      /* the ground: the hero's own gradient, a little taller than the hero,
+         slides down within it (no extra layer, so the text keeps one ground) */
+      .mast--name {
+        view-timeline: --mast block;
+        background-size: 100% 135%;
+        background-position: 50% 0%;
+        animation: mast-depth-ground linear both;
+      }
+
+      :global(.js) .mast--name .mast__main {
+        animation: mast-depth-text linear both;
+      }
+
+      :global(.js) .mast--name .mast__depth {
+        animation: mast-depth-photo linear both;
+      }
+
+      /* rules of their own: the minifier would fold the timeline into the shorthand */
+      :global(html) .mast--name,
+      :global(html.js) .mast--name .mast__main,
+      :global(html.js) .mast--name .mast__depth {
+        animation-timeline: --mast;
+        animation-range: exit-crossing 0% exit-crossing 100%;
+      }
+
+      /* a keyboard user in the hero sees it still and whole */
+      .mast--name:focus-within .mast__main,
+      .mast--name:focus-within .mast__depth {
+        animation: none;
+      }
+    }
+  }
+
+  @keyframes mast-depth-ground {
+    to { background-position: 50% 100%; }
+  }
+
+  @keyframes mast-depth-photo {
+    to { transform: translateY(22%); }
+  }
+
+  @keyframes mast-depth-text {
+    to { transform: translateY(-6%); opacity: 0.35; }
   }
 
   @keyframes mast-rise {
