@@ -21,7 +21,13 @@ const items = timeline();
 
   <div class="wrap">
     <Section headingId="profile-h" label="Profile" indent more={{ href: '/research/dissertation/', text: 'The dissertation' }}>
-      <div class="prose"><Prose /></div>
+      <div class="profile">
+        <figure class="moment">
+          <img src="/about-graduation.jpg" width="540" height="700" alt="Sinmyung Park in academic dress, speaking into a microphone at a podium draped in Uganda’s national colours, at an outdoor graduation ceremony." decoding="async" />
+          <figcaption>Giving the 2026 graduation address at a vocational training school</figcaption>
+        </figure>
+        <div class="prose"><Prose /></div>
+      </div>
     </Section>
 
     <Section headingId="timeline-h" label="Timeline" more={{ href: '/cv/', text: 'The full CV' }}>
@@ -33,6 +39,62 @@ const items = timeline();
 </Base>
 
 <style>
+  /*
+    Profile with a moment: one photograph beside the prose, at the top of
+    the page's first section, in the portrait's pale mat (--frame) with a
+    sentence-case caption in Open Sans. From 1000px the prose and the photo
+    sit side by side (the photo in a 260px column at right, its top level
+    with the first paragraph); below that the photo comes first, at most
+    280px wide. The photo is first in the source too, so reading order and
+    visual order agree. Cropped and stripped of every metadata block with
+    npm run portrait --crop --out.
+  */
+  .profile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  @media (min-width: 1000px) {
+    .profile {
+      grid-template-columns: minmax(0, 38em) 260px;
+      justify-content: space-between;
+      column-gap: 48px;
+      align-items: start;
+    }
+
+    .profile .moment {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .profile .prose {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+
+  .moment {
+    max-width: 280px;
+    margin: 0;
+    padding: 14px 14px 0;
+    background: var(--frame);
+  }
+
+  .moment img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .moment figcaption {
+    padding: 10px 2px 12px;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--frame-ink);
+  }
+
   /*
     Timeline (DESIGN.md, Motion): a hairline in the gap between the date
     column and the entries, with a small square marker at each entry's title.
