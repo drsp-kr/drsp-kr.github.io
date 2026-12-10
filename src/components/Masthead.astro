@@ -347,7 +347,10 @@ const masked = words.map((w, i) => ({ w, i }));
      timeline on the hero), so it moves only while the page moves. No images
      added, no JavaScript. Absent without support, with reduced motion and in
      print. The portrait moves on its wrapper (.mast__depth) so its entrance
-     animation is untouched. */
+     animation is untouched. No fill mode: past the range (the hero off
+     screen) the layers rest, so a test that finishes animations
+     (Playwright's animations: 'disabled') sees them where they rest, not
+     at the far end of the scroll. */
   .mast__depth {
     display: grid;
     min-width: 0;
@@ -361,15 +364,15 @@ const masked = words.map((w, i) => ({ w, i }));
         view-timeline: --mast block;
         background-size: 100% 135%;
         background-position: 50% 0%;
-        animation: mast-depth-ground linear both;
+        animation: mast-depth-ground linear;
       }
 
       :global(.js) .mast--name .mast__main {
-        animation: mast-depth-text linear both;
+        animation: mast-depth-text linear;
       }
 
       :global(.js) .mast--name .mast__depth {
-        animation: mast-depth-photo linear both;
+        animation: mast-depth-photo linear;
       }
 
       /* rules of their own: the minifier would fold the timeline into the shorthand */
