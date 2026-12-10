@@ -4,9 +4,10 @@ import Entry from '../components/Entry.astro';
 import Masthead from '../components/Masthead.astro';
 import Section from '../components/Section.astro';
 import { Content as Prose } from '../content/prose/about.md';
-import { timeline, wordRanges } from '../lib/cv';
+import { splitParen, timeline, wordRanges } from '../lib/cv';
 
-const items = timeline();
+/* job titles without their bracketed second name ("Head of Programme", not "... (Deputy Director)"), as on the home page. Client's decision, 2026-12-10. */
+const items = timeline().map((t) => (t.kind === 'role' ? { ...t, title: splitParen(t.title).main } : t));
 ---
 
 <Base
