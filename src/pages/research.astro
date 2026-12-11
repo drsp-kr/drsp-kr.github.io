@@ -30,7 +30,13 @@ const profileLinks = setLinks([profiles.orcid, profiles.googleScholar, profiles.
 
   <div class="wrap">
     <Section headingId="overview-h" label="Overview" indent>
-      <div class="prose"><Prose /></div>
+      <div class="overview">
+        <figure class="moment">
+          <img src="/research-dissertation.jpg" width="739" height="1036" alt="The bound dissertation, a black cover lettered in gold: Justice That Does Not Travel: Disability, Inclusion, and the Politics of Translation in Western Uganda, by Sinmyung Park, Arizona State University, Doctor of Philosophy, 2026." decoding="async" />
+          <figcaption>The bound dissertation, Arizona State University, 2026</figcaption>
+        </figure>
+        <div class="prose"><Prose /></div>
+      </div>
     </Section>
 
     <Section headingId="diss-h" label="Dissertation">
@@ -67,3 +73,61 @@ const profileLinks = setLinks([profiles.orcid, profiles.googleScholar, profiles.
     }
   </div>
 </Base>
+
+<style>
+  /*
+    Overview with the bound dissertation: the same layout as About's
+    Profile photo. From 1000px the prose and the photo sit side by side (the
+    photo in a 260px column at right, its top level with the first
+    paragraph); below that the photo comes first, at most 280px wide, as in
+    the source order. The portrait's pale mat (--frame), a sentence-case
+    caption in Open Sans. The photo was flattened to a front-on view of the
+    cover (Core Image perspective correction on its detected corners, a light
+    noise reduction and unsharp mask), then stripped of every metadata block with npm run portrait --out.
+  */
+  .overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  @media (min-width: 1000px) {
+    .overview {
+      grid-template-columns: minmax(0, 38em) 260px;
+      justify-content: space-between;
+      column-gap: 48px;
+      align-items: start;
+    }
+
+    .overview .moment {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .overview .prose {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+
+  .moment {
+    max-width: 280px;
+    margin: 0;
+    padding: 14px 14px 0;
+    background: var(--frame);
+  }
+
+  .moment img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .moment figcaption {
+    padding: 10px 2px 12px;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--frame-ink);
+  }
+</style>
