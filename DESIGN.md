@@ -179,6 +179,7 @@ Sizes are written here in px at the default text size; in the CSS every `font-si
 - **Footer**: `--foot-bg` band, Open Sans 13px `--on-dark-2`: "© 2026 Sinmyung Park", email, LinkedIn, then the scholarly profiles set in `src/data/links.ts` (ORCID, Google Scholar, ResearchGate; `rel="me"`). ORCID shows its full https iD as the text, with the accessible name "ORCID iD: https://orcid.org/…"; the green iD icon is not drawn (it would be a second accent).
 - **About timeline**: a hairline in the gap after the date column with a 7px `--marker` square at each title (ink on the page); a hovered row shows the tint only.
 - **Plain lists** (`.plain`): the rule runs the full width; the text keeps a 52em measure.
+- **Tools built with AI** (/practice/ only, between Experience and Skills): one intro sentence (`.tools__intro`, 52em) over a `.plain` list, each item a bold name and one or two lines, optionally a screenshot (`.shot`: the `--frame` mat of the About and Research photos, a `--rule` border on the image, a `--font-label` caption in `--frame-ink`, 52em wide). Capability, not a showcase: screenshots only from test mode with test accounts (made with `npm run portrait`, metadata stripped), no real staff, supplier or data names, modest status words ("tested"). The items live in `practice.astro`; the Overview no longer repeats them. The monitoring portal shows its approved 2027 mockup, with sample numbers and no indicator names.
 
 ## Behaviour
 

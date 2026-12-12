@@ -6,6 +6,4 @@ I secured a memorandum of understanding with the National Council for Persons wi
 
 The programme received KOICA’s 2025 Best Project Award (Civil Society Partnership), the KCOC Standing Together with Community Award (2026) and KOICA’s 2026 Award for Excellence in Local Partnership. I now lead the design of its Phase 3, around economic transition pathways, a federation of organisations of persons with disabilities and a seed-grant window for graduates.
 
-I led the digitalisation of procurement at IDI Uganda: a web-based e-procurement system covering the full cycle from purchase request to payment, tested end-to-end with 12 departments in November 2026. I also built and piloted a programme performance dashboard that tracks results by sector and location, using AI-assisted development (Claude Code) without a dedicated IT team.
-
 Before Uganda, I was a Political Research Officer at the Embassy of the Republic of Korea in Myanmar from 2018 to 2020. I produced 15 or more analytical reports on ethnic conflict, internal displacement, land rights, demining and constitutional reform that informed the Embassy’s policy positions, and supported the coordination and monitoring of Korea’s ODA projects in Myanmar. In 2015, with CoNGO in Geneva, I represented the organisation at 20 or more meetings convened by the UN and affiliated organisations.

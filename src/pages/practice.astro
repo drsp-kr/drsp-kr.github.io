@@ -14,6 +14,23 @@ const entries = practiceEntries();
 const awardRows = honourRows(programmeAwards());
 const skillRows = pairRows(cv.skills);
 
+/* Tools built with AI: a short, low-key list that says the capability
+   exists (client's request, 2026-12-12). A screenshot only from test mode
+   with test accounts; no real staff, supplier or data names. The monitoring
+   portal shows its approved 2027 design (client's decision, 2026-12-12). Status words stay modest ("tested"). */
+const tools = [
+  {
+    name: 'E-procurement system',
+    text: 'A web application covering the procurement cycle from purchase request to payment, with role-based approvals, an audit log and a test mode. Tested end-to-end with 12 departments in November 2026.',
+    img: { src: '/practice-procurement.jpg', width: 1200, height: 497, alt: 'A screen from the e-procurement system in test mode: a purchase request file with its estimated value, status, the five steps from request to payment, and the six approvals it has received. All names are test accounts.', caption: 'A request file in test mode, with test accounts' },
+  },
+  {
+    name: 'Programme monitoring portal',
+    text: 'A web application where field staff report quarterly results against programme indicators, project leads verify them and the M&E team approves, with one board showing every project’s reports. Being rebuilt for use from January 2027.',
+    img: { src: '/practice-monitoring.jpg', width: 1200, height: 635, alt: 'The approved design of the monitoring portal for 2027, viewed as a project lead: a welcome banner with the days left before quarterly reports are due, four tiles for reports to enter, fix, review and approve, a board of reports by project and district, and a list of items needing attention. The numbers are samples.', caption: 'The 2027 design, with sample numbers' },
+  },
+];
+
 /* The figures band follows the paragraph it restates (the account of the
    KOICA-funded programme, which holds the first two figures), so the
    Overview is rendered in two parts; its wording is untouched. */
@@ -67,6 +84,23 @@ const after = paras.slice(at + 1).join('\n');
       </ol>
     </Section>
 
+    <Section headingId="tools-h" label="Tools built with AI">
+      <p class="tools__intro">I design and build working tools for my programme work with AI coding tools (Claude Code), without a dedicated IT team.</p>
+      <ul class="plain">
+        {tools.map((t) => (
+          <li>
+            <strong>{t.name}.</strong> {t.text}
+            {t.img && (
+              <figure class="shot">
+                <img src={t.img.src} width={t.img.width} height={t.img.height} alt={t.img.alt} loading="lazy" decoding="async" />
+                <figcaption>{t.img.caption}</figcaption>
+              </figure>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Section>
+
     <Section headingId="skills-h" label="Skills">
       <DataTable caption="Skills" columns={[{ label: 'Area' }, { label: 'Detail' }]} rows={skillRows} />
     </Section>
@@ -78,6 +112,33 @@ const after = paras.slice(at + 1).join('\n');
      shorter gap than a new section and no title of its own */
   .wrap > .sec--cont {
     padding-top: 64px;
+  }
+
+  /* Tools built with AI: the intro sits above the plain list, at its measure */
+  .tools__intro {
+    max-width: 52em;
+    margin: 0 0 16px;
+  }
+
+  /* a screenshot under its item, on the same pale mat as the About and
+     Research photos */
+  .shot {
+    max-width: 52em;
+    margin: 16px 0 0;
+    padding: 14px 14px 0;
+    background: var(--frame);
+  }
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--rule);
+  }
+  .shot figcaption {
+    padding: 10px 0 12px;
+    font-family: var(--font-label);
+    font-size: 0.8125rem;
+    color: var(--frame-ink);
   }
 
   @media (max-width: 720px) {
