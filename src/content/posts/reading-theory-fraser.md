@@ -5,7 +5,7 @@ lang: en
 summary: Reading theory from the field, part 1. Nancy Fraser’s three dimensions of justice, redistribution, recognition and representation, read against disability policy in Uganda.
 ---
 
-*This is the first post in a series that reads one social theorist at a time against what I see in development work in Uganda. It adapts a Korean-language series I write on my blog.*
+*This is the first post in a series that reads one social theorist at a time against what I see in development work in Uganda. It adapts a Korean-language series I write on my blog. How these theories fit together, and the Ugandan fieldwork behind them, are set out in more detail in my doctoral dissertation, [Justice That Does Not Travel](/research/dissertation/).*
 
 Development work is full of distribution. Projects hand over equipment, disburse grants and deliver training. All of this matters. But suppose a person receives what a project promised and still has no voice in the village meeting, and is still known to the neighbours as someone who “gets help”. Has justice been done?
 
@@ -41,7 +41,7 @@ Disability also exposes two gaps of its own. Ramps, transport and health service
 
 None of this makes Fraser less useful. Her three questions, *who gets what, who is regarded as an equal, and who gets a say*, remain one of the best checklists I know for asking whether a programme has delivered justice or only delivered goods.
 
-Next in the series: Iris Marion Young and the five faces of oppression.
+Next in the series: [Iris Marion Young and the five faces of oppression](/writing/reading-theory-young/).
 
 ## Sources
 
