@@ -11,6 +11,18 @@
   block at the end.
 */
 
+/* the Korean name 박신명 in Gowun Batang, OFL (public/fonts/OFL-Gowun-Batang.txt):
+   a subset of those three syllables only (about 5 KB), so the name looks the
+   same on every device (client's choice, 2026-12-15) */
+@font-face {
+  font-family: "Gowun Batang Name";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/gowun-batang-name.woff2") format("woff2");
+  unicode-range: U+BA85, U+BC15, U+C2E0;
+}
+
 /* ---------- Fonts: Open Sans self-hosted, OFL (public/fonts/OFL-Open-Sans.txt);
    the serif (Georgia) is a system face, nothing downloaded ---------- */
 @font-face {
@@ -101,6 +113,9 @@
   --font-label: var(--font-text);
   /* code in posts only: platform monospace faces, nothing downloaded */
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* the Korean name beside the serif name: Georgia for Latin, the name's
+     own Gowun Batang subset, then the platform's Hangul serif */
+  --font-display-ko: Georgia, "Gowun Batang Name", "AppleMyungjo", "Noto Serif KR", "Batang", serif;
   /* Korean text (lang="ko"): Open Sans for Latin letters and figures, then
      the platform's Hangul face (macOS and iOS, Android and Linux, Windows) */
   --font-text-ko: "Open Sans", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;

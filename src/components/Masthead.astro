@@ -26,6 +26,8 @@ interface Props {
   variant?: 'name' | 'page' | 'post';
   /** Language of the title and descriptor when not English (a Korean post). */
   lang?: 'en' | 'ko';
+  /** Home: the name in Korean, set small after the name inside the h1. */
+  nameKo?: string;
   /** Home: the large one-line claim under the name. */
   claim?: string;
   /** Home: the small line above the name (current role and organisation). */
@@ -34,7 +36,7 @@ interface Props {
   portrait?: Portrait & { alt: string; caption: [string] | [string, string] };
 }
 
-const { title, desc, refLine, variant = 'page', lang, claim, kicker, portrait } = Astro.props;
+const { title, desc, refLine, variant = 'page', lang, claim, kicker, portrait, nameKo } = Astro.props;
 const textLang = lang === 'ko' ? 'ko' : undefined;
 const home = variant === 'name';
 /* Each word gets a mask for the entrance; the element's name stays the plain text. */
@@ -49,7 +51,7 @@ const masked = words.map((w, i) => ({ w, i }));
       home ? (
         <div class="mast__main">
           {kicker && <p class="mast__kicker">{kicker}</p>}
-          <h1 id="page-title" class="mast__title mast__name">{title}</h1>
+          <h1 id="page-title" class="mast__title mast__name">{title}{nameKo && <Fragment> <span class="mast__ko" lang="ko">{nameKo}</span></Fragment>}</h1>
           {claim && (
             <p class="mast__claim">
               {masked.map(({ w, i }) => <Fragment>{i > 0 && ' '}<span class="mast__w" style={`--w: ${i}`}><span>{w}</span></span></Fragment>)}
@@ -164,6 +166,14 @@ const masked = words.map((w, i) => ({ w, i }));
     line-height: 2rem;
     padding-top: 20px;
     color: var(--ink);
+  }
+
+  /* the Korean name after it: a Hangul serif (myeongjo) beside Georgia,
+     a step quieter than the name */
+  .mast__ko {
+    font-family: var(--font-display-ko);
+    margin-left: 0.25em;
+    color: var(--on-dark-2);
   }
 
   /* the claim: the hero's one large statement, sentence case, tight */

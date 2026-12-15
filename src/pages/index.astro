@@ -29,7 +29,7 @@ import {
 } from '../lib/cv';
 import { EDUCATION_COLUMNS, HONOUR_COLUMNS, PUBLICATION_COLUMNS } from '../lib/table';
 import { recentPosts } from '../lib/posts';
-import { homeJsonLd, KNOWS_ABOUT, personName, serializeJsonLd, setLinks } from '../lib/scholar';
+import { homeJsonLd, KNOWS_ABOUT, KOREAN_NAME, personName, serializeJsonLd, setLinks } from '../lib/scholar';
 import { EMPLOYER_URL, LINKEDIN, profiles } from '../data/links';
 import { homeClaim } from '../data/home';
 import { portraitFrom } from '../lib/portrait';
@@ -81,8 +81,8 @@ const jsonLd = homeJsonLd(Astro.site!, {
 ---
 
 <Base
-  title="A Life of Praxis | Sinmyung Park, PhD"
-  description="Sinmyung Park, PhD: a life of praxis. A development practitioner in Uganda specialising in disability inclusion and justice, leading community and WASH work."
+  title="A Life of Praxis | Sinmyung Park (박신명), PhD"
+  description="Sinmyung Park (박신명), PhD: a life of praxis. A development practitioner in Uganda specialising in disability inclusion and justice, leading community and WASH work."
 >
   <Fragment slot="head">
     {jsonLd.map((block) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(block)} />)}
@@ -91,6 +91,7 @@ const jsonLd = homeJsonLd(Astro.site!, {
     variant="name"
     kicker={`${role.role} · ${role.orgShort}`}
     title="Sinmyung Park, PhD"
+    nameKo={KOREAN_NAME}
     claim={homeClaim}
     desc="Connecting theory and practice in development, disability inclusion and justice in East Africa."
     portrait={portrait}

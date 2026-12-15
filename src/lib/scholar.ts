@@ -271,6 +271,9 @@ export interface PersonInput {
   sameAs: string[];
 }
 
+/** The name in Korean, so a search in Korean finds the site (client's request, 2026-12-15). */
+export const KOREAN_NAME = '박신명';
+
 /** Subjects for Person.knowsAbout: phrases the site itself uses (checked in scholar.test.ts). */
 export const KNOWS_ABOUT = ['Disability inclusion', 'Disability justice', 'Development cooperation', 'Programme management', 'Human rights', 'Policy analysis'];
 
@@ -283,6 +286,7 @@ export function homeJsonLd(site: string | URL, p: PersonInput): Json[] {
       '@type': 'Person',
       '@id': personId(site),
       name: p.name,
+      alternateName: KOREAN_NAME,
       honorificSuffix: 'PhD',
       url,
       jobTitle: p.jobTitle,

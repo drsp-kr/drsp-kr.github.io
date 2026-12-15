@@ -1,7 +1,7 @@
 ---
 /* Email, LinkedIn, then the scholarly profiles that are set in src/data/links.ts (rel="me"). */
 import { LINKEDIN, profiles } from '../data/links';
-import { setLinks } from '../lib/scholar';
+import { KOREAN_NAME, setLinks } from '../lib/scholar';
 
 const email = 'dr.sinmyung.park@gmail.com';
 const links = setLinks([LINKEDIN, profiles.orcid, profiles.googleScholar, profiles.researchGate]);
@@ -9,7 +9,7 @@ const links = setLinks([LINKEDIN, profiles.orcid, profiles.googleScholar, profil
 
 <footer class="foot dark">
   <div class="wrap foot__in">
-    <p>&copy; 2026 Sinmyung Park</p>
+    <p>&copy; 2026 Sinmyung Park (<span lang="ko">{KOREAN_NAME}</span>)</p>
     <ul class="foot__links">
       <li><a href={`mailto:${email}`}>{email}</a></li>
       {links.map((l) => <li><a href={l.url} rel="me" aria-label={l.label}>{l.text}</a></li>)}
