@@ -3,7 +3,7 @@
   The doctoral dissertation's own page (DESIGN.md, Search and scholarly
   metadata): the abstract in full, the PDF beside this page in the same
   folder (Google Scholar requires it there), copies elsewhere from
-  src/data/links.ts, and three citation forms built from one record. The
+  src/data/links.ts, and four citation forms built from one record. The
   Scholar and Dublin Core tags and the Thesis JSON-LD go into the head
   through Base's "head" slot, on this page only. Facts come from cv.json
   and src/data/dissertation.json (generated with the PDF by
@@ -13,7 +13,7 @@ import Base from '../../../layouts/Base.astro';
 import Masthead from '../../../components/Masthead.astro';
 import Section from '../../../components/Section.astro';
 import { dissertation } from '../../../lib/cv';
-import { apa, bibtex, chicago, dissertationRecord, scholarMeta, serializeJsonLd, setLinks, thesisJsonLd } from '../../../lib/scholar';
+import { apa, bibtex, chicago, dissertationRecord, harvard, scholarMeta, serializeJsonLd, setLinks, thesisJsonLd } from '../../../lib/scholar';
 import { dissertationCopies, dissertationDoi, profiles } from '../../../data/links';
 import { conceptKeywords, concepts } from '../../../data/concepts';
 import data from '../../../data/dissertation.json';
@@ -26,6 +26,7 @@ const jsonLd = thesisJsonLd(Astro.site!, rec, copies.map((c) => c.url));
 const cites = [
   { id: 'cite-apa', style: 'APA 7', note: 'Published doctoral dissertation', cite: apa(rec), code: false },
   { id: 'cite-chicago', style: 'Chicago', note: 'Author-date', cite: chicago(rec), code: false },
+  { id: 'cite-harvard', style: 'Harvard', note: 'Cite Them Right', cite: harvard(rec), code: false },
   { id: 'cite-bibtex', style: 'BibTeX', note: '@phdthesis entry', cite: bibtex(rec), code: true },
 ];
 ---

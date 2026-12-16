@@ -185,6 +185,18 @@ test("a date like '27/11/2026' is skipped with a date reason; a missing title is
   assert.deepEqual(r.published, []);
 });
 
+test('cite: dissertation reaches the site; any other cite value is skipped', async () => {
+  const v = vault();
+  write(v.postsDir, 'cited.md', post({ cite: 'dissertation' }));
+  write(v.postsDir, 'plain.md', post());
+  write(v.postsDir, 'odd.md', post({ cite: 'book' }));
+  const r = await syncPosts(v);
+  assert.deepEqual(r.published.sort(), ['cited', 'plain']);
+  assert.match(out(v, 'cited'), /^cite: dissertation$/m);
+  assert.doesNotMatch(out(v, 'plain'), /^cite:/m);
+  assert.match(reasonFor(r, 'odd.md'), /cite/);
+});
+
 test('a missing or long summary and an unknown lang are skipped', async () => {
   const v = vault();
   write(v.postsDir, 'no-summary.md', post({ summary: null }));

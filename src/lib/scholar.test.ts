@@ -6,6 +6,7 @@ import {
   apa,
   bibtex,
   chicago,
+  harvard,
   degreeName,
   dissertationRecord,
   homeJsonLd,
@@ -71,7 +72,7 @@ test('the record joins cv.json and the PDF facts, and refuses a mismatch', () =>
   assert.throws(() => dissertationRecord({ ...cvDiss, year: '2025' }, data, SITE));
 });
 
-test('the three citations', () => {
+test('the four citations', () => {
   assert.equal(
     apa(rec).text,
     `Park, S. (2026). Justice that does not travel: Disability, inclusion, and the politics of translation in Western Uganda [Doctoral dissertation, Arizona State University]. ${SITE}/research/dissertation/`,
@@ -81,6 +82,11 @@ test('the three citations', () => {
     chicago(rec).text,
     `Park, Sinmyung. 2026. “Justice That Does Not Travel: Disability, Inclusion, and the Politics of Translation in Western Uganda.” PhD diss., Arizona State University. ${SITE}/research/dissertation/.`,
   );
+  assert.equal(
+    harvard(rec).text,
+    `Park, S. (2026) Justice That Does Not Travel: Disability, Inclusion, and the Politics of Translation in Western Uganda. PhD thesis. Arizona State University. Available at: ${SITE}/research/dissertation/.`,
+  );
+  assert.deepEqual(harvard(rec).runs.filter((r) => r.italic).map((r) => r.text), [rec.title]);
   assert.equal(
     bibtex(rec).text,
     [
@@ -161,6 +167,7 @@ test('DOI: cited, tagged and in JSON-LD only when set', () => {
   assert.ok(apa(withDoi).text.endsWith(`https://doi.org/${doi}`));
   assert.ok(!apa(withDoi).text.includes(rec.pageUrl));
   assert.ok(chicago(withDoi).text.endsWith(`https://doi.org/${doi}.`));
+  assert.ok(harvard(withDoi).text.endsWith(`Available at: https://doi.org/${doi}.`));
   assert.match(bibtex(withDoi).text, new RegExp(`doi += \\{${doi.replace(/\./g, '\\.')}\\}`));
   assert.equal(scholarMeta(withDoi).find((m) => m.name === 'citation_doi')?.content, doi);
   const t = thesisJsonLd(SITE, withDoi, []) as Record<string, unknown>;

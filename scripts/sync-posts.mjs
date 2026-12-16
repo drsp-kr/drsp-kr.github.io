@@ -23,7 +23,9 @@
 
   Frontmatter: title (required), date (required, YYYY-MM-DD), lang (en | ko,
   default en), summary (required, at most 200 characters), draft, slug
-  (required when the file name is not plain ASCII; a-z, 0-9 and hyphens).
+  (required when the file name is not plain ASCII; a-z, 0-9 and hyphens),
+  cite (optional; only `cite: dissertation`, which puts a "How to cite the
+  dissertation" box above the post).
   Vault keys such as tags, created, updated, status or agent never reach the site.
 
   The body is parsed as Markdown (satteri, the parser the site renders with,
@@ -163,7 +165,12 @@ function readFront(file, data) {
     slug = stem.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     if (!SLUG_RE.test(slug)) fail('slug missing: the file name gives no usable slug, so add slug: ...');
   }
-  return { title, date, lang, summary, slug };
+  let cite;
+  if (data.cite !== undefined && data.cite !== null) {
+    if (data.cite !== 'dissertation') fail(`cite may only be dissertation (got ${JSON.stringify(data.cite)})`);
+    cite = data.cite;
+  }
+  return { title, date, lang, summary, slug, ...(cite ? { cite } : {}) };
 }
 
 /* ---------- Markdown helpers ---------- */

@@ -3,6 +3,7 @@ title: "Iris Marion Young: Oppression Has More Than One Face"
 date: 2026-12-15
 lang: en
 summary: Reading theory from the field, part 2. Iris Marion Young’s five faces of oppression, and why injustice can persist when nobody means any harm, read against disability in Uganda.
+cite: dissertation
 ---
 
 *This is the second post in a series that reads one social theorist at a time against what I see in development work in Uganda. It adapts a Korean-language series I write on my blog. The first post read [Nancy Fraser](/writing/reading-theory-fraser/). How these theories fit together, and the Ugandan fieldwork behind them, are set out in more detail in my doctoral dissertation, [Justice That Does Not Travel: Disability, Inclusion, and the Politics of Translation in Western Uganda](/research/dissertation/).*

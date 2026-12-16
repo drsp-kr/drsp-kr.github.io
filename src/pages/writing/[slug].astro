@@ -4,12 +4,19 @@
   below it, one section ("Post", with "All posts" at right) whose label
   column holds the date and language and whose body is an <article lang>, in the long-form prose
   styles of src/styles/post.css. Motion comes from the shared components.
+  A post with `cite: dissertation` gets a "How to cite" box above the
+  article: the dissertation in APA, Chicago and Harvard, from the same record
+  and functions as the dissertation page (src/lib/scholar.ts).
 */
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Masthead from '../../components/Masthead.astro';
 import { LANG_NAME, postEntries, type PostEntry } from '../../lib/posts';
 import { postDate } from '../../lib/post-order';
+import { dissertation } from '../../lib/cv';
+import { apa, chicago, dissertationRecord, harvard } from '../../lib/scholar';
+import { dissertationDoi } from '../../data/links';
+import dissData from '../../data/dissertation.json';
 import '../../styles/post.css';
 
 export async function getStaticPaths() {
@@ -24,6 +31,14 @@ const { entry } = Astro.props;
 const { title, summary, lang } = entry.data;
 const date = postDate(entry.data.date);
 const { Content } = await render(entry);
+const rec = entry.data.cite === 'dissertation' ? { ...dissertationRecord(dissertation(), dissData, Astro.site!), doi: dissertationDoi } : null;
+const cites = rec
+  ? [
+      { style: 'APA 7', cite: apa(rec) },
+      { style: 'Chicago', cite: chicago(rec) },
+      { style: 'Harvard', cite: harvard(rec) },
+    ]
+  : [];
 ---
 
 <Base title={`${title} | Sinmyung Park, PhD`} description={summary} lang={lang}>
@@ -46,9 +61,32 @@ const { Content } = await render(entry);
             <dd>{LANG_NAME[lang]}</dd>
           </div>
         </dl>
-        <article class="post" lang={lang} aria-labelledby="page-title">
-          <Content />
-        </article>
+        <div class="post__main">
+          {
+            rec && (
+              <aside class="post-cite" lang="en" aria-labelledby="post-cite-h">
+                <h2 id="post-cite-h" class="post-cite__title">How to cite</h2>
+                <p class="post-cite__lead">
+                  The ideas here are developed in my doctoral dissertation. To cite them, please cite the dissertation:
+                </p>
+                <dl class="post-cite__list">
+                  {cites.map((c) => (
+                    <div>
+                      <dt>{c.style}</dt>
+                      <dd>{c.cite.runs.map((r) => (r.italic ? <i>{r.text}</i> : r.text))}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p class="post-cite__more">
+                  <a href="/research/dissertation/#cite-h">Full text, BibTeX and RIS on the dissertation page</a>
+                </p>
+              </aside>
+            )
+          }
+          <article class="post" lang={lang} aria-labelledby="page-title">
+            <Content />
+          </article>
+        </div>
       </div>
     </div>
   </div>
@@ -70,6 +108,59 @@ const { Content } = await render(entry);
   }
 
   .post__meta dd {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+  }
+
+  .post__main {
+    min-width: 0;
+  }
+
+  /* How to cite: a tinted box the width of the prose, above the article.
+     One click selects a whole citation (user-select: all). */
+  .post-cite {
+    max-width: calc(38 * 1.0625rem);
+    margin-bottom: 40px;
+    padding: 16px 20px 18px;
+    background: var(--row-tint);
+    color: var(--ink);
+  }
+
+  .post-cite__title,
+  .post-cite__list dt {
+    font-family: var(--font-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    letter-spacing: var(--track-small);
+    color: var(--ink-2);
+  }
+
+  .post-cite__lead {
+    margin-top: 4px;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+  }
+
+  .post-cite__list > div {
+    padding-top: 12px;
+  }
+
+  .post-cite__list dd {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    overflow-wrap: anywhere;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+
+  .post-cite__list i {
+    font-style: italic;
+  }
+
+  .post-cite__more {
+    margin-top: 12px;
     font-size: 0.9375rem;
     line-height: 1.5rem;
   }

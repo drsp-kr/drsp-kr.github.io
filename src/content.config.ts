@@ -43,6 +43,8 @@ const posts = defineCollection({
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     lang: z.enum(['en', 'ko']),
     summary: z.string().min(1).max(200),
+    /** cite: dissertation puts the dissertation's How to cite box above the post */
+    cite: z.literal('dissertation').optional(),
   }),
 });
 

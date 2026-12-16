@@ -174,6 +174,21 @@ export function chicago(r: DissertationRecord): Citation {
   return { text, runs: [{ text }] };
 }
 
+/**
+  Harvard (Cite Them Right, the most used Harvard variant), thesis available
+  online: surname and initials, year in brackets, title in italics as written,
+  the degree, the university, then "Available at:" and the URL. Readers add
+  their own access date, so none is given.
+*/
+export function harvard(r: DissertationRecord): Citation {
+  const runs = [
+    { text: `${invertedName(r.author, true)} (${r.year}) ` },
+    { text: r.title, italic: true },
+    { text: `. PhD thesis. ${r.institution}. Available at: ${citeUrl(r)}.` },
+  ];
+  return { runs, text: runs.map((x) => x.text).join('') };
+}
+
 /** BibTeX @phdthesis; proper nouns braced so styles that lower titles keep them. */
 export function bibtex(r: DissertationRecord): Citation {
   const family = invertedName(r.author).split(',')[0].toLowerCase();

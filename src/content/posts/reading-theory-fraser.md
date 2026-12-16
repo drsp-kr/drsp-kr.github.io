@@ -3,6 +3,7 @@ title: "Nancy Fraser: Is Handing Things Out Enough for Justice?"
 date: 2026-12-05
 lang: en
 summary: Reading theory from the field, part 1. Nancy Fraser’s three dimensions of justice, redistribution, recognition and representation, read against disability policy in Uganda.
+cite: dissertation
 ---
 
 *This is the first post in a series that reads one social theorist at a time against what I see in development work in Uganda. It adapts a Korean-language series I write on my blog. How these theories fit together, and the Ugandan fieldwork behind them, are set out in more detail in my doctoral dissertation, [Justice That Does Not Travel: Disability, Inclusion, and the Politics of Translation in Western Uganda](/research/dissertation/).*

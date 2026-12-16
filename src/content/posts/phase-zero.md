@@ -3,6 +3,7 @@ title: "Phase Zero: Deciding What Justice Means Before the Indicators Are Set"
 date: 2026-12-03
 lang: en
 summary: Development projects invite participation after the key questions are answered. Phase Zero is a compulsory, funded co-design phase that comes before the logframe and the indicators.
+cite: dissertation
 ---
 
 Most development projects begin with a document, not a conversation. By the time a programme reaches the people it is meant to serve, its logical framework has been written, its indicators chosen and its budget approved. Participation then arrives in the form of consultations, validation workshops and community meetings. These are real and often valuable. But they take place after the most important questions have already been answered: what counts as the problem, and what counts as progress.
@@ -58,9 +59,7 @@ Above all, Phase Zero asks for a shift in what development organisations count a
 
 Phase Zero is set out in Chapter 4 of the dissertation (pp. 135–149), alongside two other proposals for translating disability justice at the national and community levels. The full text is free to read on the [dissertation page](/research/dissertation/).
 
-To cite the concept:
-
-Park, S. (2026). *Justice That Does Not Travel: Disability, Inclusion, and the Politics of Translation in Western Uganda* (Doctoral dissertation, Arizona State University), pp. 18–19, 135–149. https://doi.org/10.5281/zenodo.24642969
+To cite the concept, use one of the citations at the top of this post and add the page of its definition, for example (Park, 2026, pp. 18–19), or of the chapter, pp. 135–149.
 
 ## Sources
 
