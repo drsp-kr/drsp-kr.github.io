@@ -46,7 +46,7 @@ From the field there are two further cautions. The five faces were drawn from Am
 
 Young herself moved on in her last book, *Responsibility for Justice* (2011), published after her death. If structural injustice is something nobody intends, who is responsible for it? Her answer was that everyone who takes part in the structure shares a forward-looking political responsibility to change it. For anyone who works in aid across borders, that is an uncomfortable and useful thought.
 
-Next in the series: Amartya Sen and the capability approach.
+Next in the series: [Amartya Sen and the capability approach](/writing/reading-theory-sen/).
 
 ## Sources
 
