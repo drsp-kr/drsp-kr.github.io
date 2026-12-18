@@ -72,6 +72,8 @@ const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp']);
 /** Images whose metadata this script cannot remove safely. */
 const REFUSED_EXT = new Set(['.avif', '.heic', '.heif', '.tif', '.tiff']);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Pages of their own under /writing/ (src/pages/writing/), which a post's slug may not shadow. */
+const RESERVED_SLUGS = new Set(['subscribe']);
 const SUMMARY_MAX = 200;
 const DRAFT = 'draft';
 const PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
@@ -165,6 +167,7 @@ function readFront(file, data) {
     slug = stem.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     if (!SLUG_RE.test(slug)) fail('slug missing: the file name gives no usable slug, so add slug: ...');
   }
+  if (RESERVED_SLUGS.has(slug)) fail(`slug ${JSON.stringify(slug)} is taken by a page of the site (/writing/${slug}/); choose another`);
   let cite;
   if (data.cite !== undefined && data.cite !== null) {
     if (data.cite !== 'dissertation') fail(`cite may only be dissertation (got ${JSON.stringify(data.cite)})`);

@@ -1,0 +1,64 @@
+---
+/*
+  How to follow the posts (linked as "Subscribe (RSS)" from /writing/). Browsers
+  no longer show an RSS feed as a page (they print raw XML, or download it), so
+  the link comes here: the feed address to copy into a reader, one-click links
+  for two common readers, and the raw feed for apps that take a link.
+  The feed itself is /rss.xml (src/pages/rss.xml.ts), also named in every page's head.
+*/
+import Base from '../../layouts/Base.astro';
+import Masthead from '../../components/Masthead.astro';
+import Section from '../../components/Section.astro';
+
+const feed = new URL('/rss.xml', Astro.site!).href;
+const readers = [
+  { name: 'Feedly', href: `https://feedly.com/i/subscription/feed/${encodeURIComponent(feed)}` },
+  { name: 'Inoreader', href: `https://www.inoreader.com/?add_feed=${encodeURIComponent(feed)}` },
+];
+---
+
+<Base title="Subscribe to posts | Sinmyung Park, PhD" description="Follow new posts by Sinmyung Park, PhD, in a feed reader (RSS).">
+  <Masthead refLine={['Sinmyung Park, PhD', 'Writing']} title="Subscribe" desc="Get each new post in a feed reader, with no email and no tracking." />
+
+  <div class="wrap">
+    <Section headingId="feed-h" label="Feed address" indent more={{ href: '/writing/#posts', text: 'All posts' }}>
+      <p class="sub__lead">Copy this address into any feed reader (RSS), such as Feedly, Inoreader or NetNewsWire:</p>
+      <p class="sub__url"><code>{feed}</code></p>
+    </Section>
+
+    <Section headingId="readers-h" label="Add in one click" indent>
+      <p class="actions">
+        {readers.map((r, i) => <a class={i === 0 ? 'btn btn--solid' : 'btn'} href={r.href}>{`Add to ${r.name}`}</a>)}
+        <a class="btn" href="/rss.xml">Open the feed file</a>
+      </p>
+      <p class="note sub__note">Each new post arrives with its title, a one-line summary and a link to the post.</p>
+    </Section>
+  </div>
+</Base>
+
+<style>
+  .sub__lead {
+    max-width: 42em;
+  }
+
+  /* the address on the row tint; one click selects all of it */
+  .sub__url {
+    max-width: 42em;
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: var(--row-tint);
+  }
+
+  .sub__url code {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    overflow-wrap: anywhere;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+
+  .sub__note {
+    padding-top: 16px;
+  }
+</style>

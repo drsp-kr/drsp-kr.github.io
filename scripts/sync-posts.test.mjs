@@ -252,6 +252,14 @@ test('an ASCII file name gives the slug; a bad slug is skipped', async () => {
   assert.match(reasonFor(r, 'bad.md'), /slug/);
 });
 
+test('a slug taken by a site page (subscribe) is skipped', async () => {
+  const v = vault();
+  write(v.postsDir, 'a.md', post({ slug: 'subscribe' }));
+  const r = await syncPosts(v);
+  assert.deepEqual(r.published, []);
+  assert.match(reasonFor(r, 'a.md'), /taken by a page/);
+});
+
 test('a duplicate slug skips the second file', async () => {
   const v = vault();
   write(v.postsDir, 'a.md', post({ slug: 'same' }));
