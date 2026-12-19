@@ -46,7 +46,7 @@ From the field there are two further cautions. Capabilities are hard to measure.
 
 For a short route into disability, Sophie Mitra’s 2006 article uses the capability approach to define disability itself. Sen’s *The Idea of Justice* (2009) takes the argument further, proposing that instead of designing a perfectly just society we should work to remove the clear injustices in front of us.
 
-Next in the series: Johan Galtung and structural violence.
+Next in the series: [Johan Galtung and structural violence](/writing/reading-theory-galtung/).
 
 ## Sources
 
