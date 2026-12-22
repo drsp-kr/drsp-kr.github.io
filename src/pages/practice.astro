@@ -3,10 +3,10 @@ import Base from '../layouts/Base.astro';
 import DataTable from '../components/DataTable.astro';
 import ExperienceEntry from '../components/ExperienceEntry.astro';
 import Masthead from '../components/Masthead.astro';
+import ProgrammeCase from '../components/ProgrammeCase.astro';
 import ProgrammeFigures from '../components/ProgrammeFigures.astro';
 import Section from '../components/Section.astro';
-import { compiledContent } from '../content/prose/practice.md';
-import { figures } from '../data/figures';
+import { Content as Overview } from '../content/prose/practice.md';
 import { cv, honourRows, pairRows, practiceEntries, programmeAwards } from '../lib/cv';
 import { HONOUR_COLUMNS } from '../lib/table';
 
@@ -31,14 +31,9 @@ const tools = [
   },
 ];
 
-/* The figures band follows the paragraph it restates (the account of the
-   KOICA-funded programme, which holds the first two figures), so the
-   Overview is rendered in two parts; its wording is untouched. */
-const paras = (await compiledContent()).split(/(?<=<\/p>)\s*/).filter(Boolean);
-const at = paras.findIndex((p) => figures.slice(0, 2).every((f) => p.includes(f.figure + (f.unit ?? ''))));
-if (at < 0) throw new Error('practice.md: no paragraph holds the first two programme figures');
-const before = paras.slice(0, at + 1).join('\n');
-const after = paras.slice(at + 1).join('\n');
+/* The IDI Uganda roles are told by the Overview and the case above, so the list names them only; the others show their first line.
+   Everything else is on /cv/ (client's request, 2026-12-22). */
+const toldAbove = (org: string) => /IDI Uganda/.test(org);
 ---
 
 <Base
@@ -53,23 +48,16 @@ const after = paras.slice(at + 1).join('\n');
 
   <div class="wrap">
     <Section headingId="overview-h" label="Overview" indent>
-      <div class="prose" set:html={before} />
+      <div class="prose"><Overview /></div>
+    </Section>
+    <Section headingId="case-h" label="Disability inclusion in Western Uganda">
+      <ProgrammeCase />
     </Section>
   </div>
 
   <ProgrammeFigures />
 
   <div class="wrap">
-    {
-      after && (
-        <section class="sec sec--cont" aria-labelledby="overview-cont-h">
-          <h2 id="overview-cont-h" class="visually-hidden">Overview, continued</h2>
-          <div class="sec__body indent">
-            <div class="prose" set:html={after} />
-          </div>
-        </section>
-      )
-    }
     <Section headingId="awards-h" label="Recognition">
       <DataTable
         caption="Honours for the KOICA-funded programme, newest first"
@@ -80,7 +68,7 @@ const after = paras.slice(at + 1).join('\n');
 
     <Section headingId="experience-h" label="Experience" more={{ href: '/cv/', text: 'The full CV' }}>
       <ol class="entries">
-        {entries.map((e) => <ExperienceEntry entry={e} detail="all" />)}
+        {entries.map((e) => <ExperienceEntry entry={e} detail={toldAbove(e.org) ? 'none' : 'lead'} minor={false} />)}
       </ol>
     </Section>
 
@@ -108,12 +96,6 @@ const after = paras.slice(at + 1).join('\n');
 </Base>
 
 <style>
-  /* the rest of the Overview, after the figures band: a continuation, so a
-     shorter gap than a new section and no title of its own */
-  .wrap > .sec--cont {
-    padding-top: 64px;
-  }
-
   /* Tools built with AI: the intro sits above the plain list, at its measure */
   .tools__intro {
     max-width: 52em;
@@ -139,11 +121,5 @@ const after = paras.slice(at + 1).join('\n');
     font-family: var(--font-label);
     font-size: 0.8125rem;
     color: var(--frame-ink);
-  }
-
-  @media (max-width: 720px) {
-    .wrap > .sec--cont {
-      padding-top: 48px;
-    }
   }
 </style>
