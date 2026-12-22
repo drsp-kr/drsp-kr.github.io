@@ -1,11 +1,11 @@
 {
   "about": "SHA-256 of each committed PDF and of the sources it was built from, recorded by scripts/pdf-sources.mjs when the PDF is built. Hashes only. Read by npm run refresh to say when a PDF is older than its sources.",
   "cv": {
-    "output": "314aafbc0c4180e88f9f928379af8b62769544eb99728378427117fe0522d9fd",
-    "recorded": "2026-12-21",
+    "output": "7e0886e1008e50cff01bd7870a9dfe2c3c6acf8ecf51c9ed4c7a15d963a75268",
+    "recorded": "2026-12-22",
     "sources": {
-      "cv_data.py": "a2605c2669f1f2e96c3f43a1f9364caec5dfff35d0b9de6847fd4c046ce3b359",
-      "build_cv.py": "378b0d5b5402002539c84f45ab4dab086e2493a78d78e0ac97219f3f0dd997d2",
+      "cv_data.py": "117eb213331fc7d6554a7bf74692c7440c47a50e54b16d2423833d437235b5b5",
+      "build_cv.py": "686fc04c826e9f1c0d9a2eedd0838c0b6585b664055e203fb2bbef49fbefe292",
       "topdf.applescript": "4b18ade7d648f67ced812d0d6eb82fc5e657170b537b889fe53178c673f2e7a4",
       "site.privacy.json": "7038a531491ff540e8ebbb8cd7a8161dc0599aabc97d0428558d7197cd6b6808"
     }
