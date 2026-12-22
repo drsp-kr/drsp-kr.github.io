@@ -9,12 +9,14 @@
       "org": "International Development Institute Uganda (IDI Uganda), Uganda chapter of Korea Food for the Hungry International (KFHI)",
       "place": "Jinja, Uganda",
       "bullets": [
-        "Lead programme strategy, design and quality across IDI Uganda’s country portfolio, including nationwide Child Focused Community Transformation (CFCT) programmes, and oversee human resources, procurement, operations and partnerships.",
+        "Lead programme strategy, design and quality across IDI Uganda’s country portfolio, including nationwide Child Focused Community Transformation (CFCT) programmes and their child protection components, and oversee human resources, procurement, operations and partnerships.",
+        "Lead safeguarding and programme risk management: revised IDI Uganda’s safeguarding and PSEA (protection from sexual exploitation and abuse) policies for staff and programme participants, deliver training on them, and carry out risk management and assessment for all ongoing programmes.",
         "Serve as KFHI focal point for the UNICEF–KOICA–KFHI–Food for the Hungry WASH partnership in Karamoja (since July 2026), coordinating KFHI’s engagement and monitoring and evaluation support across the partners and reporting to headquarters.",
         "Concluded memoranda of understanding with several district local governments for the government takeover of programme services and assets, so that the districts sustain them.",
         "Lead the design of Phase 3 of the KOICA disability-inclusion programme around economic transition pathways, a federation of organisations of persons with disabilities and a seed-grant window for graduates, and lead proposal development for new KOICA-funded programmes.",
-        "Led the digitalisation of procurement: designed, built and piloted a web-based e-procurement system covering the full cycle from purchase request to payment, annual procurement planning, supplier registration, asset disposal and reporting, with a bilingual user manual; tested end-to-end with 12 departments in November 2026.",
-        "Built and piloted a programme performance dashboard (Looker Studio) that tracks results by sector and location with traffic-light indicators, spending against activities, qualitative findings and data quality, using AI-assisted development (Claude Code) without a dedicated IT team."
+        "Led the digitalisation of procurement: designed, built and piloted a web-based e-procurement system covering the full cycle from purchase request to payment, annual procurement planning, supplier registration, asset disposal and reporting, with a bilingual user manual; tested end-to-end with 12 departments and in live pilot use since November 2026.",
+        "Built and piloted a programme performance dashboard (Looker Studio), used daily by the programme team, that tracks results by sector and location with traffic-light indicators, spending against activities, qualitative findings and data quality, using AI-assisted development (Claude Code) without a dedicated IT team.",
+        "Built and piloted a web-based M&E portal that links KoboToolbox field forms to the results framework, with role-based data entry and verification, quarterly reporting and data-quality checks."
       ]
     },
     {
@@ -24,10 +26,13 @@
       "place": "Fort Portal, Uganda",
       "bullets": [
         "Manage a KOICA-funded programme on vocational training and disability awareness, advancing the rights to work and education of persons with disabilities in Kasese, Bundibugyo and Bunyangabu districts, leading a 20-person multidisciplinary team, quarterly budgets, financial accountability and donor reporting.",
+        "Concurrently manage the child protection components of IDI Uganda’s CFCT programmes (since January 2025), reaching approximately 10,000 children in more than ten districts, with all child protection activities agreed with the respective district local governments.",
         "Delivered inclusive vocational training with three partner institutes, together with disability-awareness activities; 70% of the 450 Phase 2 graduates are in employment or self-employment.",
         "Secured a memorandum of understanding with the National Council for Persons with Disabilities (NCPD), only the second it has signed with a foreign institution, and trained local leaders down to sub-county level, who drafted 30 amendments to the Persons with Disabilities Act 2020. NCPD approved them and the Minister of State for Disability Affairs has committed to advancing them.",
         "Established and chair a coordination mechanism linking the Ministry of Gender, Labour and Social Development, district local governments, organisations of persons with disabilities (OPDs) and international partners; convened with NCPD a policy workshop on enforcing the Act in three districts.",
         "Address the intersecting protection needs of women and children with disabilities, including exposure to gender-based violence and exclusion from child protection services, with local and international partners.",
+        "Acted on barriers raised by organisations of persons with disabilities: when women trainees with disabilities faced difficult journeys and ridicule on the way to training, provided dormitory accommodation and placed field officers who hear concerns every month; absenteeism then fell.",
+        "Responsible for safeguarding since January 2025; run standing complaints and feedback channels with organisations of persons with disabilities. Evaluations by KOICA and a KOICA-commissioned consulting firm, covering safeguarding and environmental review, were passed with strong results and led to the programme’s extension into a third phase.",
         "The programme received KOICA’s 2025 Best Project Award (Civil Society Partnership), the KCOC Standing Together with Community Award (2026) and KOICA’s 2026 Award for Excellence in Local Partnership."
       ]
     },
@@ -62,7 +67,8 @@
       "org": "Conference of NGOs in Consultative Relationship with the United Nations (CoNGO)",
       "place": "Geneva, Switzerland",
       "bullets": [
-        "Represented CoNGO at 20+ meetings convened by the UN and affiliated organisations, including during the 28th session of the Human Rights Council, and drafted policy updates and newsletters for its global membership."
+        "Represented CoNGO at 20+ meetings convened by the UN and affiliated organisations, including during the 28th session of the Human Rights Council, engaging Member States, UN entities and civil society on NGO access, participation and advocacy.",
+        "Drafted policy updates and newsletters for CoNGO’s global membership."
       ]
     },
     {
@@ -83,7 +89,8 @@
       "org": "Korea International Cooperation Agency (KOICA)",
       "place": "Jinja and Mayuge, Uganda",
       "bullets": [
-        "Appointed by KOICA headquarters to lead the planning mission for Phase II of a KOICA volunteer programme on IT-based performance management for local governments in Uganda, also serving as its performance management lead; drafted the problem, needs and beneficiary analysis."
+        "Appointed by KOICA headquarters to lead the planning mission for Phase II of a KOICA volunteer programme on IT-based performance management for local governments in Uganda, also serving as its performance management lead.",
+        "Led consultations with district local government counterparts and implementing partners of the previous phase, drafted the problem, needs and beneficiary analysis, and developed the Phase II project framework, including the results framework, scope and implementation modalities."
       ]
     }
   ],
@@ -93,7 +100,8 @@
       "school": "Arizona State University, USA",
       "year": "2026",
       "notes": [
-        "Dissertation: Justice That Does Not Travel: Disability, Inclusion, and the Politics of Translation in Western Uganda"
+        "Dissertation: Justice That Does Not Travel: Disability, Inclusion, and the Politics of Translation in Western Uganda",
+        "Open access: https://doi.org/10.5281/zenodo.24642969"
       ]
     },
     {
@@ -319,7 +327,7 @@
   "skills": [
     [
       "Programme management",
-      "design, results-based management, M&E, budgets, donor reporting, procurement, HR"
+      "design, results-based management, M&E, budgets, donor reporting, procurement, HR, safeguarding and PSEA, risk management"
     ],
     [
       "Research and analysis",
@@ -327,7 +335,7 @@
     ],
     [
       "Digital",
-      "building working web applications and dashboards with AI-assisted development tools (Claude Code), Google Apps Script and Looker Studio (formerly Google Data Studio)"
+      "building working web applications and dashboards with AI-assisted development tools (Claude Code), Google Apps Script, Looker Studio (formerly Google Data Studio), KoboToolbox and QGIS"
     ]
   ],
   "honours": [
@@ -345,7 +353,8 @@
     "Generative AI for Data Analysis (three courses: ChatGPT, Excel and SQL), Vanderbilt University, 2026",
     "Disability Inclusion in Education: Building Systems of Support, University of Cape Town, 2026",
     "Disability Awareness and Support, University of Pittsburgh, 2026",
-    "Responsible Conduct of Research; IRB Social and Behavioral Research, CITI Program, 2024"
+    "Responsible Conduct of Research; IRB Social and Behavioral Research, CITI Program, 2024",
+    "Burmese language, two-week beginner course, Jeonbuk National University, 2024"
   ],
   "volunteer": [
     "Advisor, Disability Umbrella for a Bright Future Association (DUBRIFA), Uganda, Dec 2025 – present: strategic and technical guidance on organisational development and rights-based advocacy",
