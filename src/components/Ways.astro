@@ -1,0 +1,120 @@
+---
+/*
+  "The work" on the home page (DESIGN.md, Components): one item each for
+  Practice, Research and Writing, side by side between hairlines, each with
+  the link to its page. Everything else in those sections stays on its own
+  page and on /cv/.
+*/
+import Section from './Section.astro';
+
+export interface Way {
+  area: string;
+  title: string;
+  href: string;
+  /** The line under the title: plain text, or where a piece appeared (outlets in italics). */
+  text?: string;
+  outlets?: { first: string; when: string; also: string[] };
+  more: { href: string; text: string };
+}
+
+interface Props {
+  ways: Way[];
+}
+
+const { ways } = Astro.props;
+const joiner = (i: number, n: number) => (i === 0 ? '' : i === n - 1 ? ' and ' : ', ');
+---
+
+<Section headingId="work-h" id="work" label="The work" more={{ href: '/cv/', text: 'The full CV' }}>
+  <ul class="ways">
+    {
+      ways.map((w) => (
+        <li>
+          <p class="ways__area">{w.area}</p>
+          <h3 class="ways__title"><a href={w.href}>{w.title}</a></h3>
+          <p class="ways__text">
+            {w.outlets ? (
+              <Fragment><cite>{w.outlets.first}</cite>, {w.outlets.when}.{w.outlets.also.length > 0 && <Fragment> Also in {w.outlets.also.map((o, i, all) => <Fragment>{joiner(i, all.length)}<cite>{o}</cite></Fragment>)}.</Fragment>}</Fragment>
+            ) : w.text}
+          </p>
+          <a class="sec__more" href={w.more.href}>{w.more.text}</a>
+        </li>
+      ))
+    }
+  </ul>
+</Section>
+
+<style>
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ways > li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 32px;
+    border-left: 1px solid var(--rule);
+  }
+
+  .ways > li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .ways > li:last-child {
+    padding-right: 0;
+  }
+
+  .ways__area {
+    font-family: var(--font-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    letter-spacing: var(--track-small);
+    color: var(--ink-2);
+  }
+
+  .ways__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.3125rem;
+    line-height: 1.875rem;
+    padding: 10px 0 12px;
+  }
+
+  .ways__text {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--ink-2);
+    padding-bottom: 20px;
+  }
+
+  .ways__text cite {
+    font-style: italic;
+  }
+
+  .ways .sec__more {
+    margin-top: auto;
+  }
+
+  @media (max-width: 860px) {
+    .ways {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ways > li,
+    .ways > li:first-child,
+    .ways > li:last-child {
+      padding: 20px 0 24px;
+      border-left: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .ways > li:first-child {
+      padding-top: 0;
+    }
+  }
+</style>

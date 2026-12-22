@@ -119,6 +119,10 @@
   /* Korean text (lang="ko"): Open Sans for Latin letters and figures, then
      the platform's Hangul face (macOS and iOS, Android and Linux, Windows) */
   --font-text-ko: "Open Sans", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  /* the worn word on the home page (WhereJusticeStops.astro): masks, not
+     colours; uneven bands, so it reads as wear and not as stripes */
+  --wear-1: linear-gradient(176deg, #000 0, #000 25%, transparent 25%, transparent 27%, #000 27%, #000 36%, transparent 36%, transparent 41%, #000 41%, #000 49%, transparent 49%, transparent 50.5%, #000 50.5%, #000 57%, transparent 57%, transparent 63%, #000 63%, #000 70%, transparent 70%, transparent 71.5%, #000 71.5%, #000 100%);
+  --wear-2: linear-gradient(176deg, #000 0, #000 18%, transparent 18%, transparent 24%, #000 24%, #000 26%, transparent 26%, transparent 33%, #000 33%, #000 34.5%, transparent 34.5%, transparent 43%, #000 43%, #000 45.5%, transparent 45.5%, transparent 52%, #000 52%, #000 53%, transparent 53%, transparent 61.5%, #000 61.5%, #000 64%, transparent 64%, transparent 70%, #000 70%, #000 71%, transparent 71%, transparent 77%, #000 77%, #000 100%);
   --text-features: "kern", "liga";
 
   /* tracking for uppercase sans labels (DESIGN.md, Tracking); serif text is not tracked */

@@ -42,4 +42,3 @@ export function unstated(cell: Cell, column?: Column): boolean {
 
 export const HONOUR_COLUMNS: Column[] = [{ label: 'Honour' }, { label: 'Awarded by', kind: 'meta' }, { label: 'Year', kind: 'num' }];
 export const PUBLICATION_COLUMNS: Column[] = [{ label: 'Title' }, { label: 'Outlet', kind: 'meta' }, { label: 'Date', kind: 'num' }];
-export const EDUCATION_COLUMNS: Column[] = [{ label: 'Degree' }, { label: 'Institution', kind: 'meta' }, { label: 'Year', kind: 'num' }];

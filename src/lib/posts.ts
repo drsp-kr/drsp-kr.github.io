@@ -12,6 +12,7 @@ export type PostEntry = CollectionEntry<'posts'>;
 
 export interface Post {
   title: string;
+  summary: string;
   href: string;
   date: CvDate;
   lang: 'en' | 'ko';
@@ -38,6 +39,7 @@ export const postHref = (e: PostEntry) => `/writing/${e.id}/`;
 export async function recentPosts(limit?: number): Promise<Post[]> {
   const all = (await postEntries()).map((e) => ({
     title: e.data.title,
+    summary: e.data.summary,
     href: postHref(e),
     date: postDate(e.data.date),
     lang: e.data.lang,

@@ -1,7 +1,7 @@
 // Run with `npm test` (node:test; Node strips the types).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ease, frame, hideable, markWhen, resettable, scrubSpan, toMs } from './motion.ts';
+import { ease, entranceEnd, frame, hideable, markWhen, resettable, scrubSpan, toMs } from './motion.ts';
 
 test('markWhen: a fragment holds, a reload or return waits for the restored position', () => {
   assert.equal(markWhen('#writing', 'navigate'), 'never');
@@ -88,4 +88,14 @@ test('text that is not a whole number is left alone', () => {
   assert.equal(frame('1,200', 0.5), null);
   assert.equal(frame('', 0.5), null);
   assert.equal(frame('n/a', 0.5), null);
+});
+
+test('the count waits for the masthead entrance and ignores scroll-linked animations', () => {
+  const a = (animationName: string | undefined, startTime: unknown, endTime: unknown) => ({ animationName, startTime, endTime });
+  assert.equal(entranceEnd([]), 0);
+  assert.equal(entranceEnd([a('mast-rise', 100, 850), a('mast-word', 100, 690), a('other', 0, 5000), a(undefined, 0, 9000)]), 950);
+  // on the home page the hero's depth runs on a view timeline: its times are percentages, not milliseconds
+  const percent = { value: 0, unit: 'percent' };
+  assert.equal(entranceEnd([a('mast-depth-photo', percent, { value: 100, unit: 'percent' }), a('mast-rise', 100, 850)]), 950);
+  assert.equal(entranceEnd([a('mast-rise', null, 850)]), 0);
 });

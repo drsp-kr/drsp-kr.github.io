@@ -3,35 +3,19 @@ import Base from '../layouts/Base.astro';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pdfFacts } from '../lib/pdf-facts';
-import DataTable from '../components/DataTable.astro';
-import DissertationEntry from '../components/DissertationEntry.astro';
 import Entry from '../components/Entry.astro';
-import ExperienceEntry from '../components/ExperienceEntry.astro';
-import PraxisQuote from '../components/PraxisQuote.astro';
-import KeyFacts, { type Fact } from '../components/KeyFacts.astro';
 import Masthead from '../components/Masthead.astro';
-import PostList from '../components/PostList.astro';
-import ReviewEntries from '../components/ReviewEntries.astro';
+import PraxisQuote from '../components/PraxisQuote.astro';
+import ProgrammeFigures from '../components/ProgrammeFigures.astro';
 import Section from '../components/Section.astro';
-import {
-  awards,
-  currentRole,
-  cv,
-  educationRows,
-  fellowship,
-  honourRows,
-  latestDegree,
-  practiceEntries,
-  publicationTableRows,
-  selectedPublications,
-  splitParen,
-  teaching,
-} from '../lib/cv';
-import { EDUCATION_COLUMNS, HONOUR_COLUMNS, PUBLICATION_COLUMNS } from '../lib/table';
+import Ways, { type Way } from '../components/Ways.astro';
+import WhereJusticeStops from '../components/WhereJusticeStops.astro';
+import { currentRole, cv, dissertation, selectedPublications } from '../lib/cv';
 import { recentPosts } from '../lib/posts';
 import { homeJsonLd, KNOWS_ABOUT, KOREAN_NAME, personName, serializeJsonLd, setLinks } from '../lib/scholar';
+import { inSeries, sharedSeries } from '../lib/series';
 import { EMPLOYER_URL, LINKEDIN, profiles } from '../data/links';
-import { homeClaim } from '../data/home';
+import { homeClaim, homeDescriptor } from '../data/home';
 import { portraitFrom } from '../lib/portrait';
 
 const email = 'dr.sinmyung.park@gmail.com';
@@ -39,34 +23,43 @@ const cvPdf = '/cv/Sinmyung-Park-CV.pdf';
 /* page count and size from the committed file, as the dissertation link does */
 const cvFacts = pdfFacts(readFileSync(join(process.cwd(), 'public', cvPdf)));
 const cvLabel = `Download CV (PDF, ${cvFacts.pages} pages, ${cvFacts.size})`;
-const summary =
-  'I lead development programmes in Uganda, from community transformation and water and sanitation to disability inclusion, and I study how ideas of justice change as they travel between global policy and local lives.';
 
 const role = currentRole();
-const degree = latestDegree();
-/* the stats strip under the hero: values only, as cv.json has them */
-const facts: Fact[] = [
-  { label: 'Role', value: role.role },
-  { label: 'Organisation', value: role.org, href: EMPLOYER_URL },
-  { label: 'Workplace', value: role.place, field: 'place' },
-  { label: 'Degree', value: degree.degree },
-];
 /* the hero's portrait, only when public/portrait.jpg exists (npm run portrait) */
 const photo = portraitFrom(join(process.cwd(), 'public'));
 const portrait = photo ? { ...photo, alt: 'Portrait of Sinmyung Park', caption: [role.orgShort] as [string] } : undefined;
-/* the home page shows job titles without their bracketed second name ("Head of Programme", not "... (Deputy Director)"); other pages keep cv.json's full title. Client's decision, 2026-11-30. */
-// the three most recent roles; the rest are on /practice/ ("All practice")
-const HOME_PRACTICE = 3;
-const practiceItems = practiceEntries()
-  .slice(0, HOME_PRACTICE)
-  .map((p) => ({ ...p, title: splitParen(p.title).main }));
-const teach = teaching();
-const fellow = fellowship();
-const posts = await recentPosts(3);
 
-const awardRows = honourRows(awards());
-const pubRows = publicationTableRows(selectedPublications());
-const eduRows = educationRows();
+/* The work: one item per area; lists of roles, honours and degrees stay on /practice/ and /cv/ (client's decision, 2026-12-22).
+   The job title is shown without its bracketed second name (client's decision, 2026-11-30). */
+const diss = dissertation();
+const [piece, ...others] = selectedPublications();
+const ways: Way[] = [
+  {
+    area: 'Practice',
+    title: `${role.role}, ${role.org}`,
+    href: '/practice/',
+    text: 'I lead development programmes in Uganda, from community transformation and water and sanitation to disability inclusion.',
+    more: { href: '/practice/', text: 'All practice' },
+  },
+  {
+    area: 'Research',
+    title: diss.title,
+    href: '/research/dissertation/',
+    text: `${diss.degree}, ${diss.school}, ${diss.year}.`,
+    more: { href: '/research/', text: 'All research' },
+  },
+  {
+    area: 'Writing',
+    title: piece.title,
+    href: piece.url ?? '/writing/',
+    outlets: { first: piece.outlet, when: piece.when.text, also: [...new Set(others.map((o) => o.outlet))].filter((o) => o !== piece.outlet) },
+    more: { href: '/writing/', text: 'All writing' },
+  },
+];
+
+const posts = (await recentPosts(3)).map((p) => ({ ...p, ...inSeries(p.summary) }));
+/* the series names the section while every post shown belongs to it */
+const series = sharedSeries(posts);
 
 /* WebSite and Person (DESIGN.md, Search and scholarly metadata): facts shown on the site only. */
 const jsonLd = homeJsonLd(Astro.site!, {
@@ -93,7 +86,7 @@ const jsonLd = homeJsonLd(Astro.site!, {
     title="Sinmyung Park, PhD"
     nameKo={KOREAN_NAME}
     claim={homeClaim}
-    desc="Connecting theory and practice in development, disability inclusion and justice in East Africa."
+    desc={homeDescriptor}
     portrait={portrait}
   >
     <p class="actions">
@@ -103,67 +96,36 @@ const jsonLd = homeJsonLd(Astro.site!, {
     <p class="note pdf-note" id="cv-pdf-note">PDF, not tagged for screen readers. <a href="/cv/">The CV page</a> is the accessible version.</p>
   </Masthead>
 
-  <div class="stats">
-    <div class="wrap">
-      <KeyFacts facts={facts} />
-    </div>
-  </div>
-
   <div class="wrap">
-    <Section headingId="summary-h" id="summary" label="Summary" indent class="sec--summary">
-      <p class="lede">{summary}</p>
-      <p class="actions">
-        <a class="btn" href={`mailto:${email}`}>Get in touch</a>
-      </p>
-    </Section>
+    <WhereJusticeStops />
   </div>
 
   <PraxisQuote />
 
   <div class="wrap">
-
-    <Section headingId="practice-h" label="Practice" more={{ href: '/practice/', text: 'All practice' }}>
-      <ol class="entries">
-        {practiceItems.map((p, i) => <ExperienceEntry entry={p} detail={i < 2 ? 'lead' : 'none'} />)}
-      </ol>
-    </Section>
-
-    <Section headingId="awards-h" label="Recognition" more={{ href: '/cv/#honours', text: 'All honours' }}>
-      <DataTable
-        caption="Honours, newest first"
-        columns={HONOUR_COLUMNS}
-        rows={awardRows}
-      />
-    </Section>
-
-    <Section headingId="research-h" label="Research" more={{ href: '/research/', text: 'All research' }}>
-      <ol class="entries">
-        <DissertationEntry />
-        <ReviewEntries />
-        <Entry title={teach.title} range={teach.range} org={teach.org} lead={teach.lead} minor />
-        <Entry title={fellow.title} range={fellow.range} minor />
-      </ol>
-    </Section>
-
-    <Section headingId="writing-h" id="writing" label="Writing" more={{ href: '/writing/', text: 'All writing' }}>
-      <DataTable
-        caption="Selected writing, newest first"
-        columns={PUBLICATION_COLUMNS}
-        rows={pubRows}
-        stacked
-      />
-    </Section>
-
-    <PostList posts={posts} id="recent-posts" label="Recent posts" more={{ href: '/writing/#posts', text: 'All posts' }} />
-
-    <Section headingId="edu-h" label="Education" more={{ href: '/cv/#education', text: 'All education' }}>
-      <DataTable
-        caption="Degrees"
-        columns={EDUCATION_COLUMNS}
-        rows={eduRows}
-      />
-    </Section>
+    <Ways ways={ways} />
   </div>
+
+  <ProgrammeFigures />
+
+  {
+    posts.length > 0 && (
+      <div class="wrap">
+        <Section headingId="recent-posts-h" id="recent-posts" label={series ?? 'Recent posts'} more={{ href: '/writing/#posts', text: 'All posts' }}>
+          <ol class="entries posts">
+            {posts.map((p) => (
+              <Entry title={p.title} href={p.href} lead={p.text} lang={p.lang === 'ko' ? 'ko' : undefined}>
+                <Fragment slot="date">
+                  {series && <span class="posts__part">Part {p.part}</span>}
+                  <time datetime={p.date.iso}>{p.date.text}</time>
+                </Fragment>
+              </Entry>
+            ))}
+          </ol>
+        </Section>
+      </div>
+    )
+  }
 
   <div class="band dark contact-band">
     <div class="wrap">
@@ -198,9 +160,8 @@ const jsonLd = homeJsonLd(Astro.site!, {
     padding-top: var(--b);
   }
 
-  /* the stats strip: the key facts on the page ground, ruled beneath */
-  .stats {
-    border-bottom: 1px solid var(--rule);
+  .posts__part {
+    display: block;
   }
 
   /* ---------- Contact: the closing dark band ---------- */

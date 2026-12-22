@@ -17,16 +17,18 @@ interface Props {
   lead?: string;
   bullets?: string[];
   minor?: boolean;
+  /** Language of the title and text when not English (a Korean post). */
+  lang?: 'ko';
 }
 
-const { title, href, range, org, place, lead, bullets, minor = false } = Astro.props;
+const { title, href, range, org, place, lead, bullets, minor = false, lang } = Astro.props;
 ---
 
 <li class:list={['entry', minor && 'entry--minor']}>
   <p class="entry__date">
     <slot name="date">{range && <DateRange range={range} />}</slot>
   </p>
-  <div>
+  <div lang={lang}>
     <h3 class="entry__title">{href ? <a href={href}>{title}</a> : title}</h3>
     {org && !place && <p class="entry__org">{org}</p>}
     {org && place && <p class="entry__org"><span data-cv-field="org">{org}</span>, <span data-cv-field="place">{place}</span></p>}

@@ -1,0 +1,171 @@
+---
+/*
+  "Where justice stops" (DESIGN.md, Components), the home page's one drawing:
+  the word "Justice" set large at three levels and more worn at each, with
+  what stops justice there and what would carry it. The wear is a mask over
+  live text (tokens.css: --wear-1, --wear-2), so nothing is downloaded and it
+  follows the palette. The words are decoration (aria-hidden): the level's
+  name and the text beside it say the same. Content: src/data/stops.ts.
+*/
+import Section from './Section.astro';
+import { levels, stopsClaim, stopsPages } from '../data/stops';
+
+const sides = (l: (typeof levels)[number]) => [
+  { key: 'What stops it', side: l.stops, carries: false },
+  { key: 'What would carry it', side: l.carries, carries: true },
+];
+---
+
+<Section headingId="stops-h" id="stops" label="Where justice stops" more={{ href: '/research/dissertation/', text: 'The dissertation' }} class="stops">
+  <p class="stops__claim">{stopsClaim}</p>
+  <ol class="levels">
+    {
+      levels.map((l, i) => (
+        <li class="level">
+          <div class="level__at">
+            <p class:list={['level__word', i > 0 && `level__word--${i}`]} aria-hidden="true">Justice</p>
+            <p class="level__key">{l.level}</p>
+            <p class="level__where">{l.where}</p>
+          </div>
+          {sides(l).map(({ key, side, carries }) => (
+            <div class:list={['level__side', carries && 'level__side--carries']}>
+              <p class="level__key">{key}</p>
+              <h3 class="level__term">{side.href ? <a href={side.href}>{side.title}</a> : side.title}</h3>
+              <p class="level__text">{side.text}</p>
+            </div>
+          ))}
+        </li>
+      ))
+    }
+  </ol>
+  <p class="note stops__src">Levels and terms from <a href="/research/dissertation/">my dissertation</a> (Park, 2026), pp. {stopsPages}.</p>
+</Section>
+
+<style>
+  .stops__claim {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 2.5rem;
+    max-width: 31em;
+    padding-bottom: 40px;
+    text-wrap: pretty;
+  }
+
+  .level {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 48px;
+    align-items: start;
+    padding: 28px 0 32px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .level:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* the box is a little wider than the word, so the mask never cuts the J */
+  .level__word {
+    font-family: var(--font-display);
+    font-size: 7rem;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--heading);
+    margin: -14px 0 6px -0.1em;
+    padding: 0 0 0.04em 0.1em;
+  }
+
+  .level__word--1 {
+    -webkit-mask-image: var(--wear-1);
+    mask-image: var(--wear-1);
+  }
+
+  .level__word--2 {
+    -webkit-mask-image: var(--wear-2);
+    mask-image: var(--wear-2);
+  }
+
+  .level__key {
+    font-family: var(--font-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    letter-spacing: var(--track-small);
+    color: var(--ink-2);
+  }
+
+  .level__side .level__key {
+    padding-bottom: 10px;
+  }
+
+  .level__side--carries :is(.level__key, .level__term) {
+    color: var(--heading);
+  }
+
+  .level__where {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.0625rem;
+    line-height: 1.625rem;
+    color: var(--ink-2);
+  }
+
+  .level__term {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.375rem;
+    line-height: 1.875rem;
+    text-wrap: balance;
+  }
+
+  .level__text {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--ink-2);
+    padding-top: 6px;
+    max-width: 32em;
+  }
+
+  .stops__src {
+    padding-top: 28px;
+  }
+
+  @media (max-width: 1000px) {
+    .level {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px 32px;
+    }
+
+    .level__at {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .stops__claim {
+      font-size: 1.375rem;
+      line-height: 2rem;
+      padding-bottom: 28px;
+    }
+
+    .level {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .level__word {
+      font-size: 5.5rem;
+      margin-top: -6px;
+    }
+
+    .level__side .level__key {
+      padding-bottom: 4px;
+    }
+  }
+
+  @media print {
+    .level {
+      break-inside: avoid;
+    }
+  }
+</style>

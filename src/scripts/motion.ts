@@ -79,6 +79,20 @@ export function resettable(below: boolean, unpainted: boolean, when: MarkWhen): 
   return below || (when === 'now' && unpainted);
 }
 
+/**
+ * When the masthead entrance ends (ms on the document's clock), 0 if none
+ * runs. A scroll-linked animation (the home hero's depth) reports its times
+ * as percentages, not numbers: it is not part of the entrance.
+ */
+export function entranceEnd(running: { animationName?: string; startTime: unknown; endTime: unknown }[]): number {
+  return Math.max(
+    0,
+    ...running.map(({ animationName, startTime, endTime }) =>
+      animationName?.startsWith('mast-') && typeof startTime === 'number' && typeof endTime === 'number' ? startTime + endTime : 0,
+    ),
+  );
+}
+
 const $$ = (s: string, from: ParentNode = document) => [...from.querySelectorAll<HTMLElement>(s)];
 const rect = (el: Element) => el.getBoundingClientRect();
 const drop = (el: Element | null | undefined, ...cls: string[]) => el?.classList.remove(...cls);
@@ -297,21 +311,19 @@ function initMotion(reduce: MediaQueryList) {
   };
 
   // The count waits for the masthead entrance, so the two do not overlap.
-  const entranceEnd = () =>
-    Math.max(
-      0,
-      ...document.getAnimations().map((a) => {
-        const t = a.effect?.getComputedTiming();
-        return ((a as CSSAnimation).animationName ?? '').startsWith('mast-') && a.startTime !== null && t
-          ? Number(a.startTime) + Number(t.endTime)
-          : 0;
-      }),
+  const entrance = () =>
+    entranceEnd(
+      document.getAnimations().map((a) => ({
+        animationName: (a as CSSAnimation).animationName,
+        startTime: a.startTime,
+        endTime: a.effect?.getComputedTiming().endTime,
+      })),
     );
 
   const startBand = () => {
     if (reduce.matches) return finish();
     drop(band, 'pending');
-    const start = Math.max(performance.now(), entranceEnd());
+    const start = Math.max(performance.now(), entrance());
     figures.forEach((el, i) => {
       const final = el.dataset.final!;
       const from = start + i * stagger;

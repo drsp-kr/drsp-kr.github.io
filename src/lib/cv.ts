@@ -164,11 +164,6 @@ export function latestDegree() {
   return cv.education[0] ?? fail('no education entries');
 }
 
-export function teaching() {
-  const e = cv.experience.find((x) => /University/.test(x.org)) ?? fail('no university entry');
-  return { title: e.title, org: e.org, range: parseRange(e.dates), lead: e.bullets[0] };
-}
-
 export interface Honour {
   award: string;
   by?: string;
@@ -349,10 +344,6 @@ export function publicationTableRows(items: PublicationRow[]): Row[] {
       p.status ? { text: p.status, status: true } : p.when ? { text: p.when.text, iso: p.when.iso } : fail(`no date or status: "${p.title}"`),
     ],
   }));
-}
-
-export function educationRows(): Row[] {
-  return cv.education.map((e) => ({ head: { text: e.degree }, cells: [{ text: e.school }, { text: e.year, iso: e.year }] }));
 }
 
 /** cv.json label/value pairs (skills, languages) as two-column rows. */

@@ -126,12 +126,6 @@ a:hover { text-decoration-color: currentColor; }
 .split { display: grid; grid-template-columns: var(--label-w) minmax(0, 1fr); column-gap: var(--gap); }
 .split__aside { color: var(--ink-2); }
 
-.lede {
-  font-family: var(--font-display);
-  font-size: 1.5rem; line-height: 2.25rem; font-weight: 400; letter-spacing: -0.005em;
-  max-width: 30em;
-}
-
 /* ---------- Buttons: thin outlined rectangles, one solid variant ----------
    On hover and keyboard focus the ground fills from the left and the label
    inverts (DESIGN.md, Motion): the outlined button fills with ink, the solid
@@ -304,7 +298,6 @@ a:hover { text-decoration-color: currentColor; }
   .sec__title--long { font-size: 1.5rem; line-height: 2rem; }
   .indent { margin-left: 0; }
   .split { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
-  .lede { font-size: 1.1875rem; line-height: 1.8125rem; }
   .actions { padding-top: 24px; }
   .btn { padding: 12px 16px 12px 17px; letter-spacing: 0.1em; }
   .entries > li { grid-template-columns: 1fr; row-gap: 4px; padding: 20px 0; }
