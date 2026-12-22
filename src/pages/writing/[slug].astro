@@ -4,17 +4,24 @@
   below it, one section ("Post", with "All posts" at right) whose label
   column holds the date and language and whose body is an <article lang>, in the long-form prose
   styles of src/styles/post.css. Motion comes from the shared components.
-  A post with `cite: dissertation` gets a "How to cite" box above the
-  article: the dissertation in APA, Chicago and Harvard, from the same record
-  and functions as the dissertation page (src/lib/scholar.ts).
+  Above the article, folded to a line each (PostFold): "How to cite" on a
+  post with `cite: dissertation` (the dissertation in APA, Chicago and
+  Harvard, from the same record and functions as the dissertation page,
+  src/lib/scholar.ts), and the series' parts on a post in a series.
+  After it: the posts before and after (by part in a series, else by date;
+  src/lib/series.ts), then a two-line note on the author.
 */
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Masthead from '../../components/Masthead.astro';
-import { LANG_NAME, postEntries, type PostEntry } from '../../lib/posts';
+import PostFold from '../../components/PostFold.astro';
+import { LANG_NAME, postEntries, postHref, recentPosts, type PostEntry } from '../../lib/posts';
 import { postDate } from '../../lib/post-order';
-import { dissertation } from '../../lib/cv';
-import { apa, chicago, dissertationRecord, harvard } from '../../lib/scholar';
+import { currentRole, cv, dissertation } from '../../lib/cv';
+import { apa, chicago, dissertationRecord, harvard, personName, postJsonLd, serializeJsonLd } from '../../lib/scholar';
+import { postNav } from '../../lib/series';
 import { dissertationDoi } from '../../data/links';
 import dissData from '../../data/dissertation.json';
 import '../../styles/post.css';
@@ -28,7 +35,7 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { title, summary, lang } = entry.data;
+const { title, searchTitle, summary, lang } = entry.data;
 const date = postDate(entry.data.date);
 const { Content } = await render(entry);
 const rec = entry.data.cite === 'dissertation' ? { ...dissertationRecord(dissertation(), dissData, Astro.site!), doi: dissertationDoi } : null;
@@ -39,9 +46,30 @@ const cites = rec
       { style: 'Harvard', cite: harvard(rec) },
     ]
   : [];
+const nav = postNav(await recentPosts(), postHref(entry));
+const step = (word: string, p: { part?: number }) => (p.part ? `${word}, part ${p.part}` : word);
+const steps = [
+  ...(nav.previous ? [{ ...nav.previous, rel: 'prev', label: step('Previous', nav.previous) }] : []),
+  ...(nav.next ? [{ ...nav.next, rel: 'next', label: step('Next', nav.next) }] : []),
+];
+const role = currentRole();
+/* the post's own share image (scripts/share-images.mjs), when it has been drawn */
+const shareDir = join(process.cwd(), 'public/posts', entry.id);
+const shareFile = existsSync(shareDir) ? readdirSync(shareDir).find((n) => /^share-[0-9a-f]{8}\.jpg$/.test(n)) : undefined;
+const image = shareFile && `/posts/${entry.id}/${shareFile}`;
+const jsonLd = postJsonLd(Astro.site!, personName(cv.name), {
+  url: new URL(postHref(entry), Astro.site).href,
+  title,
+  summary,
+  date: date.iso,
+  lang,
+  ...(image ? { image: new URL(image, Astro.site).href } : {}),
+  ...(nav.series ? { series: { name: nav.series, part: nav.part! } } : {}),
+});
 ---
 
-<Base title={`${title} | Sinmyung Park, PhD`} description={summary} lang={lang}>
+<Base title={`${searchTitle ?? title} | Sinmyung Park, PhD`} description={summary} lang={lang} article={{ title, date: date.iso, image }}>
+  <script is:inline slot="head" type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
   <Masthead variant="post" refLine={['Sinmyung Park, PhD', 'Writing']} title={title} desc={summary} lang={lang} />
 
   <div class="wrap">
@@ -63,29 +91,59 @@ const cites = rec
         </dl>
         <div class="post__main">
           {
-            rec && (
-              <aside class="post-cite" lang="en" aria-labelledby="post-cite-h">
-                <h2 id="post-cite-h" class="post-cite__title">How to cite</h2>
-                <p class="post-cite__lead">
-                  The ideas here are developed in my doctoral dissertation. To cite them, please cite the dissertation:
-                </p>
-                <dl class="post-cite__list">
-                  {cites.map((c) => (
-                    <div>
-                      <dt>{c.style}</dt>
-                      <dd>{c.cite.runs.map((r) => (r.italic ? <i>{r.text}</i> : r.text))}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <p class="post-cite__more">
-                  <a href="/research/dissertation/#cite-h">Full text, BibTeX and RIS on the dissertation page</a>
-                </p>
-              </aside>
+            (rec || nav.parts.length > 1) && (
+              <div class="post__folds">
+                {rec && (
+                  <PostFold id="post-cite-h" label="How to cite" hint="APA, Chicago, Harvard">
+                    <p>The ideas here are developed in my doctoral dissertation. To cite them, please cite the dissertation:</p>
+                    <dl class="post-cite">
+                      {cites.map((c) => (
+                        <div>
+                          <dt>{c.style}</dt>
+                          <dd>{c.cite.runs.map((r) => (r.italic ? <i>{r.text}</i> : r.text))}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <p class="post-cite__more">
+                      <a href="/research/dissertation/#cite-h">Full text, BibTeX and RIS on the dissertation page</a>
+                    </p>
+                  </PostFold>
+                )}
+                {nav.parts.length > 1 && (
+                  <PostFold id="post-series-h" label="Series" hint={`${nav.series}, part ${nav.part} of ${nav.parts.length} so far`}>
+                    <ol class="post-series">
+                      {nav.parts.map((p) => (
+                        <li value={p.part}>
+                          {p.part === nav.part ? <span aria-current="page">{p.title}</span> : <a href={p.href}>{p.title}</a>}
+                        </li>
+                      ))}
+                    </ol>
+                  </PostFold>
+                )}
+              </div>
             )
           }
           <article class="post" lang={lang} aria-labelledby="page-title">
             <Content />
           </article>
+          {
+            steps.length > 0 && (
+              <nav class="post-steps" aria-label="More posts">
+                {steps.map((p) => (
+                  <a class={`post-steps__link post-steps__link--${p.rel}`} href={p.href} rel={p.rel}>
+                    <span class="post-steps__label">{p.label}</span>
+                    <span class="post-steps__title" lang={p.lang}>{p.title}</span>
+                  </a>
+                ))}
+              </nav>
+            )
+          }
+          <aside class="post-author" lang="en" aria-label="About the author">
+            <p>
+              <a href="/about/">Sinmyung Park, PhD</a>, is {role.role} at {role.orgShort} and studies why disability rights on paper fail to reach
+              people’s lives. New posts are announced by <a href="/writing/subscribe/">RSS</a>.
+            </p>
+          </aside>
         </div>
       </div>
     </div>
@@ -116,18 +174,17 @@ const cites = rec
     min-width: 0;
   }
 
-  /* How to cite: a tinted box the width of the prose, above the article.
-     One click selects a whole citation (user-select: all). */
-  .post-cite {
-    max-width: calc(38 * 1.0625rem);
-    margin-bottom: 40px;
-    padding: 16px 20px 18px;
-    background: var(--row-tint);
-    color: var(--ink);
+  .post__folds {
+    margin-bottom: 32px;
   }
 
-  .post-cite__title,
-  .post-cite__list dt {
+  /* One click selects a whole citation (user-select: all). */
+  .post-cite > div {
+    padding-top: 12px;
+  }
+
+  .post-cite dt,
+  .post-steps__label {
     font-family: var(--font-label);
     font-weight: 600;
     text-transform: uppercase;
@@ -137,32 +194,95 @@ const cites = rec
     color: var(--ink-2);
   }
 
-  .post-cite__lead {
-    margin-top: 4px;
-    font-size: 0.9375rem;
-    line-height: 1.5rem;
-  }
-
-  .post-cite__list > div {
-    padding-top: 12px;
-  }
-
-  .post-cite__list dd {
-    font-size: 0.9375rem;
-    line-height: 1.5rem;
+  .post-cite dd {
     overflow-wrap: anywhere;
     user-select: all;
     -webkit-user-select: all;
   }
 
-  .post-cite__list i {
+  .post-cite i {
     font-style: italic;
   }
 
   .post-cite__more {
     margin-top: 12px;
+  }
+
+  .post-series {
+    list-style: decimal;
+    padding-left: 24px;
+  }
+
+  .post-series li + li {
+    margin-top: 8px;
+  }
+
+  .post-series li::marker {
+    color: var(--ink-2);
+  }
+
+  .post-series [aria-current] {
+    font-weight: 600;
+  }
+
+  /* The posts before and after: two halves of the prose measure. */
+  .post-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 32px;
+    max-width: calc(38 * 1.0625rem);
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .post-steps__link {
+    display: block;
+    text-decoration: none;
+  }
+
+  .post-steps__link--next {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .post-steps__label,
+  .post-steps__title {
+    display: block;
+  }
+
+  .post-steps__title {
+    margin-top: 4px;
+    font-size: 1.0625rem;
+    line-height: 1.625rem;
+    color: var(--link);
+    text-wrap: balance;
+  }
+
+  .post-steps__link:hover .post-steps__title {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .post-author {
+    max-width: calc(38 * 1.0625rem);
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
     font-size: 0.9375rem;
     line-height: 1.5rem;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 560px) {
+    .post-steps {
+      grid-template-columns: 1fr;
+    }
+
+    .post-steps__link--next {
+      grid-column: 1;
+      text-align: left;
+    }
   }
 
   @media (max-width: 720px) {

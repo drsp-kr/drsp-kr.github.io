@@ -16,6 +16,7 @@ export function postHint(entry) {
     [/^date must/, '날짜를 date: 2026-11-28 처럼 적어 주세요.'],
     [/^lang must/, 'lang 은 en 이나 ko 만 씁니다.'],
     [/^summary/, '요약(summary: ...)을 200자 이내로 적어 주세요.'],
+    [/^searchTitle/, '검색용 제목(searchTitle: ...)은 70자 이내로 적거나, 줄을 지우세요.'],
     [/^slug .* is already used/, '다른 글과 주소(slug)가 겹칩니다. 하나를 바꾸세요.'],
     [/^slug/, '주소(slug: ...)는 영어 소문자, 숫자, - 만 씁니다 (예: slug: my-first-post).'],
     [/^image not found/, '그림 파일을 찾지 못했습니다. 이름과 위치(글 폴더나 첨부 폴더)를 확인하세요.'],

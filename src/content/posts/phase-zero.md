@@ -1,5 +1,6 @@
 ---
 title: "Phase Zero: Deciding What Justice Means Before the Indicators Are Set"
+searchTitle: "Phase Zero in Development Projects: Co-design Before the Logframe"
 date: 2026-12-03
 lang: en
 summary: Development projects invite participation after the key questions are answered. Phase Zero is a compulsory, funded co-design phase that comes before the logframe and the indicators.

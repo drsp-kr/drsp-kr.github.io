@@ -1,5 +1,6 @@
 ---
 title: "Johan Galtung: Violence Without a Perpetrator"
+searchTitle: Johan Galtung’s Structural Violence, Read from Uganda
 date: 2026-12-19
 lang: en
 summary: Reading theory from the field, part 4. Johan Galtung’s direct, structural and cultural violence, and why preventable harm is violence even when nobody strikes a blow, read against Uganda.

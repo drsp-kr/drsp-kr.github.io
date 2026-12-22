@@ -1,5 +1,6 @@
 ---
 title: "Amartya Sen: Having Is Not the Same as Being Able To"
+searchTitle: Amartya Sen’s Capability Approach, Read from Uganda
 date: 2026-12-17
 lang: en
 summary: Reading theory from the field, part 3. Amartya Sen’s capability approach, and why the same resources do not become the same lives, read against disability in Uganda.
@@ -45,8 +46,6 @@ A second criticism is that the approach looks at individuals too much. The socio
 From the field there are two further cautions. Capabilities are hard to measure. Where statistics are scarce, we easily fall back on counting what can be counted, such as enrolment and income, which is the very thing the approach set out to move beyond. And Sen’s answer that public reasoning should decide leaves a question open: when some people cannot get into the room where that reasoning happens, who decides for them?
 
 For a short route into disability, Sophie Mitra’s 2006 article uses the capability approach to define disability itself. Sen’s *The Idea of Justice* (2009) takes the argument further, proposing that instead of designing a perfectly just society we should work to remove the clear injustices in front of us.
-
-Next in the series: [Johan Galtung and structural violence](/writing/reading-theory-galtung/).
 
 ## Sources
 

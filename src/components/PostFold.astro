@@ -1,0 +1,104 @@
+---
+/*
+  One folded line above a post (How to cite, the series): a native <details>,
+  so it opens without JavaScript and by keyboard, and the post starts within
+  the first screen. Printed open: paper cannot be clicked.
+*/
+interface Props {
+  id: string;
+  label: string;
+  /** What the line says beside the label. */
+  hint: string;
+}
+
+const { id, label, hint } = Astro.props;
+---
+
+<details class="fold" lang="en">
+  <summary class="fold__line">
+    <h2 id={id} class="fold__label">{label}</h2>
+    <span class="fold__hint">{hint}</span>
+  </summary>
+  <div class="fold__body"><slot /></div>
+</details>
+
+<style>
+  .fold {
+    max-width: calc(38 * 1.0625rem);
+    border-top: 1px solid var(--rule);
+  }
+
+  .fold:last-of-type {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .fold__line {
+    display: flex;
+    align-items: baseline;
+    gap: 4px 16px;
+    padding: 12px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .fold__line::-webkit-details-marker {
+    display: none;
+  }
+
+  /* a plus that becomes a minus, drawn in the ink of the line */
+  .fold__line::after {
+    content: '+';
+    flex: none;
+    width: 1ch;
+    margin-left: auto;
+    font-family: var(--font-label);
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+    text-align: center;
+    color: var(--link);
+  }
+
+  .fold[open] > .fold__line::after {
+    content: '\2212';
+  }
+
+  .fold__label {
+    flex: none;
+    font-family: var(--font-label);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    line-height: 1.5rem;
+    letter-spacing: var(--track-small);
+    color: var(--ink-2);
+  }
+
+  .fold__hint {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--ink);
+  }
+
+  .fold__line:hover .fold__hint {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .fold__body {
+    padding-bottom: 20px;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--ink);
+  }
+
+  @media print {
+    .fold::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+
+    .fold__line::after {
+      content: none;
+    }
+  }
+</style>

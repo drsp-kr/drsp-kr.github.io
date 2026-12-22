@@ -1,5 +1,6 @@
 ---
 title: "Nancy Fraser: Is Handing Things Out Enough for Justice?"
+searchTitle: Nancy Fraser’s Three Dimensions of Justice, Read from Uganda
 date: 2026-12-05
 lang: en
 summary: Reading theory from the field, part 1. Nancy Fraser’s three dimensions of justice, redistribution, recognition and representation, read against disability policy in Uganda.
@@ -41,8 +42,6 @@ Honneth’s objection runs the other way. Conflicts over distribution, he replie
 Disability also exposes two gaps of its own. Ramps, transport and health services matter enormously to disabled people, yet they sit awkwardly in Fraser’s scheme. They can be read as redistribution or as recognition, and filing them under one tends to hide the other. More fundamentally, parity of participation quietly assumes bodies and ways of communicating that let people interact as peers. Whether the framework can hold the experience of people who cannot speak in a meeting, or who take part only with support, is a question worth pressing.
 
 None of this makes Fraser less useful. Her three questions, *who gets what, who is regarded as an equal, and who gets a say*, remain one of the best checklists I know for asking whether a programme has delivered justice or only delivered goods.
-
-Next in the series: [Iris Marion Young and the five faces of oppression](/writing/reading-theory-young/).
 
 ## Sources
 

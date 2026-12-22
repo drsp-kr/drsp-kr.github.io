@@ -112,6 +112,12 @@ for (const rel of pages) {
   }
 }
 
+// the share image: a file of the site; on a post with an image of its own, not the site's
+for (const rel of allPages) {
+  const og = /<meta property="og:image" content="([^"]+)"/.exec(readFileSync(join(DIST, rel), 'utf8'))?.[1];
+  if (!og || !existsSync(join(DIST, new URL(og).pathname))) problems.push(`${rel}: og:image is not a file of the site: ${og}`);
+}
+
 out('\nJSON-LD');
 const vis = norm(visible);
 for (const { rel, value } of ld) {
@@ -128,6 +134,11 @@ for (const { rel, value } of ld) {
     if (key === '@context' || key === '@type') continue;
     if (key === '@id') {
       kinds.exempt.push(`${key}: ${s}`);
+      continue;
+    }
+    if (key === 'image') {
+      kinds.url += 1;
+      if (!s.startsWith(`${ORIGIN}/`) || !existsSync(join(DIST, new URL(s).pathname))) problems.push(`${rel}: JSON-LD image is not a file of the site: ${s}`);
       continue;
     }
     if (/^https?:\/\//.test(s)) {

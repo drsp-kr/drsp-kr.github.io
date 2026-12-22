@@ -1141,3 +1141,33 @@ test('an image in a quote inside a list item, with text below, is published as a
   assert.match(html, /<ul>\s*<li>\s*<blockquote>[\s\S]*<img [^>]*alt="An image"[^>]*>[\s\S]*<p>Text in a quote in a list\.<\/p>\s*<\/blockquote>\s*<\/li>\s*<li>Second item<\/li>/);
   assert.equal(unsafeHtml(html), null);
 });
+
+test('searchTitle reaches the site; an empty or long one skips the post', async () => {
+  const v = vault();
+  write(v.postsDir, 'a.md', post({ searchTitle: 'Five faces, read here' }));
+  write(v.postsDir, 'b.md', post());
+  write(v.postsDir, 'c.md', post({ searchTitle: 'x'.repeat(71) }));
+  write(v.postsDir, 'd.md', post({ searchTitle: '' }));
+  const r = await syncPosts(v);
+  assert.deepEqual(r.published.sort(), ['a', 'b']);
+  assert.match(out(v, 'a'), /^searchTitle: Five faces, read here$/m);
+  assert.doesNotMatch(out(v, 'b'), /^searchTitle/m);
+  for (const f of ['c.md', 'd.md']) {
+    assert.match(reasonFor(r, f), /searchTitle/);
+    assert.match(postHint(r.skipped.find((s) => s.file === f)), /searchTitle/);
+  }
+});
+
+test('a share image drawn after the sync is kept, and goes with its post', async () => {
+  const v = vault();
+  write(v.postsDir, 'p.md', post());
+  await syncPosts(v);
+  mkdirSync(join(v.publicDir, 'p'));
+  write(join(v.publicDir, 'p'), 'share-0a1b2c3d.jpg', 'x');
+  write(join(v.publicDir, 'p'), 'share-other.jpg', 'x');
+  await syncPosts(v);
+  assert.deepEqual(readdirSync(join(v.publicDir, 'p')), ['share-0a1b2c3d.jpg']);
+  write(v.postsDir, 'p.md', post({ draft: true }));
+  await syncPosts(v);
+  assert.ok(!existsSync(join(v.publicDir, 'p')));
+});

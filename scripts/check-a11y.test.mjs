@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { checkA11y, contrast } from './check-a11y.mjs';
+import { checkA11y, contrast, pixelContrast } from './check-a11y.mjs';
 import { findChromium, findChromiumInfo } from './check-python.mjs';
 
 const exe = findChromium();
@@ -198,4 +198,48 @@ test('keyboard: a focus indicator the ring check cannot measure (a shadow only, 
   const r = await checkA11y(dist({ 'index.html': page('<p><a class="s" href="/">shadow ring</a></p>', css) }), QUICK);
   assert.deepEqual(r.errors, []);
   assert.ok(r.warnings.some((w) => w.rule === 'focus-ring-review' && /shadow ring/.test(w.label)), JSON.stringify(r.warnings));
+});
+
+test('pixels under a scroll-linked animation are read where the text is, not where it would be without it', { skip }, async () => {
+  /* a white block right above light text on black, all moving up as the page scrolls. The element far down is
+     measured first, so the text's own position is still moving when it is scrolled to. */
+  const css = `body{background:#111;color:#eee;padding:0}main{height:4000px}h1{margin:0}
+.hero{margin-top:700px;animation:up linear both;animation-timeline:scroll()}@keyframes up{to{transform:translateY(-40px)}}
+.block{height:60px;background:#fff}.t{margin:0;height:30px;background-image:linear-gradient(transparent,transparent)}
+.far{position:absolute;top:3600px}`;
+  const body = (colour) => `<p class="t far">far down</p><div class="hero"><div class="block"></div><p class="t" style="color:${colour}">light text on black</p></div>`;
+  const opts = { ...QUICK, motions: ['no-preference'] };
+  const ok = await checkA11y(dist({ 'index.html': page(body('#eee'), css) }), opts);
+  assert.deepEqual(ok.errors, []);
+  assert.equal(ok.pixelChecked, 2, 'both were decided from the pixels');
+  const low = await checkA11y(dist({ 'index.html': page(body('#444'), css) }), opts);
+  assert.deepEqual(rules(low), ['axe:color-contrast'], 'text that is too dark there is still caught');
+});
+
+test('text with a colour transition is out of the picture its ground is read from', { skip }, async () => {
+  const css = '.g{color:#111;font-size:40px;font-weight:900;line-height:1;transition:color 2s;background-image:linear-gradient(#fff,#fff)}';
+  const r = await checkA11y(dist({ 'index.html': page('<p><span class="g">MMMMMMMM</span></p>', css) }), { ...QUICK, motions: ['no-preference'] });
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.warnings, []);
+});
+
+test('measuring one text leaves the next at its full colour, whatever its transition', { skip }, async () => {
+  const css = '.g{background-image:linear-gradient(#fff,#fff)}.g,.g b{color:#111;transition:color 3s}.g b{background-image:linear-gradient(#fff,#fff)}';
+  const r = await checkA11y(dist({ 'index.html': page('<p><span class="g">outer text <b>inner text</b></span></p>', css) }), { ...QUICK, motions: ['no-preference'] });
+  assert.equal(r.pixelChecked, 2);
+  assert.deepEqual(r.errors, []);
+});
+
+test('two elements under one selector are both measured, each in its turn', { skip }, async () => {
+  /* on /writing/subscribe/ axe names the last link by the end of its address, which the first link shares */
+  const { chromium } = await import('playwright-core');
+  const browser = await chromium.launch({ executablePath: exe, headless: true });
+  try {
+    const p = await browser.newPage();
+    await p.setContent(page('<p><a href="https://reader.example/feed.xml">First</a> <a href="/feed.xml" style="color:#bbb">Second</a></p>'));
+    const ratios = [await pixelContrast(p, 'a[href$="feed.xml"]'), await pixelContrast(p, 'a[href$="feed.xml"]')].map((r) => r.ratio >= r.need);
+    assert.deepEqual(ratios, [true, false]);
+  } finally {
+    await browser.close();
+  }
 });

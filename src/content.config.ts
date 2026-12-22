@@ -40,6 +40,8 @@ const posts = defineCollection({
   },
   schema: z.object({
     title: z.string().min(1),
+    /** the <title> search results show, when it differs from the title on the page */
+    searchTitle: z.string().min(1).max(70).optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     lang: z.enum(['en', 'ko']),
     summary: z.string().min(1).max(200),

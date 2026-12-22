@@ -611,6 +611,7 @@ function vaultWorld() {
       siteDir, out,
       exportCv: () => ({ ok: true }),
       sync: () => syncPosts({ postsDir, attachDir, outDir: join(siteDir, 'src/content/posts'), publicDir: join(siteDir, 'public/posts') }),
+      share: async () => [],
       status: () => ({}),
     }),
     dayGate: async (dir) => ({ ok: checkRepo(dir, c).errors.length === 0 && (await checkHygiene(dir, c, opts)).errors.length === 0 }),

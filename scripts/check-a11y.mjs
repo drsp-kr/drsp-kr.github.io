@@ -210,11 +210,16 @@ function grounds(png, inBand = () => true) {
   counts. A box with no dominant ground (the 5% colours cover less than
   half of it) goes to review. Returns {ratio, need, ...}, {review} or null.
 */
-async function pixelContrast(page, selector) {
-  const info = await page.evaluate((sel) => {
-    const el = document.querySelector(sel);
+export async function pixelContrast(page, selector) {
+  const info = await page.evaluate(async (sel) => {
+    // axe's selector can match more than one element: take the first not yet measured, so each has its turn
+    const found = [...document.querySelectorAll(sel)];
+    const el = found.find((e) => !e.hasAttribute('data-ground-done')) ?? found[0];
     if (!el) return null;
+    el.setAttribute('data-ground-done', '');
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    // scroll-linked animations take the new position a frame later: measure only then
+    for (let i = 0; i < 2; i += 1) await new Promise((r) => requestAnimationFrame(r));
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
     const m = cs.color.match(/[\d.]+/g).map(Number);
@@ -225,15 +230,21 @@ async function pixelContrast(page, selector) {
     el.setAttribute('data-ground-probe', '');
     const st = document.createElement('style');
     st.id = 'ground-probe-style';
-    st.textContent = '[data-ground-probe],[data-ground-probe] *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}';
+    st.textContent = '[data-ground-probe],[data-ground-probe] *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important;transition:none!important}';
     document.head.append(st);
     // inside the borders: a border drawn in the text colour is the box's edge, not the ground under the text
     const [bl, bt, br, bb] = ['Left', 'Top', 'Right', 'Bottom'].map((k) => parseFloat(cs[`border${k}Width`]) || 0);
     return { x: r.left + bl, y: r.top + bt, w: r.width - bl - br, h: r.height - bt - bb, rgb: m.slice(0, 3), alpha: (m[3] ?? 1) * opacity, large: size >= 24 || (bold && size >= 18.66) };
   }, selector);
   const cleanup = () => page.evaluate(() => {
-    document.getElementById('ground-probe-style')?.remove();
-    document.querySelector('[data-ground-probe]')?.removeAttribute('data-ground-probe');
+    // the colours come back with transitions still off, or the next text measured could be caught on its way back
+    const st = document.getElementById('ground-probe-style');
+    const el = document.querySelector('[data-ground-probe]');
+    if (!st || !el) return;
+    st.textContent = '[data-ground-probe],[data-ground-probe] *{transition:none!important}';
+    for (const e of [el, ...el.querySelectorAll('*')]) void getComputedStyle(e).color;
+    st.remove();
+    el.removeAttribute('data-ground-probe');
   });
   if (!info) return null;
   try {
@@ -241,7 +252,9 @@ async function pixelContrast(page, selector) {
     const vp = page.viewportSize();
     const clip = { x: Math.max(0, info.x), y: Math.max(0, info.y), width: Math.min(info.w, vp.width - Math.max(0, info.x)), height: Math.min(info.h, vp.height - Math.max(0, info.y)) };
     if (clip.width < 1 || clip.height < 1) return null;
-    const g = grounds(decodePng(await page.screenshot({ clip, animations: 'disabled', caret: 'hide' })));
+    // animations stay as they are (settle() has waited for the timed ones): 'disabled' would put a scroll-linked
+    // one back to its start, so the picture would show another place than the one just measured
+    const g = grounds(decodePng(await page.screenshot({ clip, animations: 'allow', caret: 'hide' })));
     if (g.covered < 0.5) return { review: true, text: info.rgb };
     let worst = null;
     for (const { rgb } of g.big) {

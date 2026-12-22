@@ -25,7 +25,8 @@
   default en), summary (required, at most 200 characters), draft, slug
   (required when the file name is not plain ASCII; a-z, 0-9 and hyphens),
   cite (optional; only `cite: dissertation`, which puts a "How to cite the
-  dissertation" box above the post).
+  dissertation" box above the post), searchTitle (optional, at most 70
+  characters: the <title> search results show; the page keeps title).
   Vault keys such as tags, created, updated, status or agent never reach the site.
 
   The body is parsed as Markdown (satteri, the parser the site renders with,
@@ -75,6 +76,9 @@ const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Pages of their own under /writing/ (src/pages/writing/), which a post's slug may not shadow. */
 const RESERVED_SLUGS = new Set(['subscribe']);
 const SUMMARY_MAX = 200;
+const SEARCH_TITLE_MAX = 70;
+/** A post's share image, public/posts/<slug>/share-<hash>.jpg (share-images.mjs); post images are named <slug>-N. */
+export const SHARE_IMAGE = /^share-[0-9a-f]{8}\.jpg$/;
 const DRAFT = 'draft';
 const PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 
@@ -173,7 +177,13 @@ function readFront(file, data) {
     if (data.cite !== 'dissertation') fail(`cite may only be dissertation (got ${JSON.stringify(data.cite)})`);
     cite = data.cite;
   }
-  return { title, date, lang, summary, slug, ...(cite ? { cite } : {}) };
+  let searchTitle;
+  if (data.searchTitle !== undefined && data.searchTitle !== null) {
+    searchTitle = typeof data.searchTitle === 'string' ? data.searchTitle.trim() : '';
+    if (!searchTitle) fail('searchTitle is empty: write a title for search results or remove the line');
+    if ([...searchTitle].length > SEARCH_TITLE_MAX) fail(`searchTitle is ${[...searchTitle].length} characters; at most ${SEARCH_TITLE_MAX}`);
+  }
+  return { title, ...(searchTitle ? { searchTitle } : {}), date, lang, summary, slug, ...(cite ? { cite } : {}) };
 }
 
 /* ---------- Markdown helpers ---------- */
@@ -827,11 +837,14 @@ export async function syncPosts({ postsDir, attachDir, outDir, publicDir }) {
     const dir = join(publicDir, slug);
     const target = join(outDir, `${slug}.md`);
     try {
-      if (p.images.length === 0) rmSync(dir, { recursive: true, force: true });
+      const names = new Set(p.images.map((i) => i.name));
+      // the share image is drawn after the sync (share-images.mjs), which also removes an outdated one
+      const has = existsSync(dir) ? readdirSync(dir) : [];
+      const keep = has.filter((name) => names.has(name) || SHARE_IMAGE.test(name));
+      if (p.images.length === 0 && keep.length === 0) rmSync(dir, { recursive: true, force: true });
       else {
         mkdirSync(dir, { recursive: true });
-        const names = new Set(p.images.map((i) => i.name));
-        for (const name of readdirSync(dir)) if (!names.has(name)) rmSync(join(dir, name), { recursive: true, force: true });
+        for (const name of has) if (!keep.includes(name)) rmSync(join(dir, name), { recursive: true, force: true });
         for (const i of p.images) {
           const path = join(dir, i.name);
           if (!existsSync(path) || !readFileSync(path).equals(i.bytes)) writeFileSync(path, i.bytes);

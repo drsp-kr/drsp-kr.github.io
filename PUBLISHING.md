@@ -34,6 +34,7 @@ The email must be the account's GitHub noreply address: GitHub, Settings, Emails
 | `npm run portrait -- <image> [--crop x,y,w,h]` | makes `public/portrait.jpg`, the portrait in the home hero (see below). |
 | `npm run approved:hash` | for each document in `site.approved-documents.json`: still the registered file, or its new SHA-256 and what to edit. Changes nothing. |
 | `npm run og:image` | redraws `public/og-image.jpg` (the link-preview image, 1200x630) from the home hero's parts: the claim in `src/data/home.ts`, the current role in `src/data/cv.json`, the portrait. Run it after changing any of them and commit the JPEG (and remove an old `og-image.png`). |
+| `npm run share-images` | draws the link-preview image of each post whose image is missing or out of date (`public/posts/<slug>/share-<hash>.jpg`). `npm run refresh` and `npm run publish` run it by themselves; the publishing check accepts only the image that the published post's text gives. |
 | `npm run cv:pdf` | rebuilds `public/cv/Sinmyung-Park-CV.pdf` (needs Microsoft Word) and records its sources' hashes in `site.pdf-sources.json`. |
 | `npm run dissertation:pdf` | rebuilds the dissertation PDF and `src/data/dissertation.json`, and records the source's hash. |
 | `node scripts/pdf-sources.mjs status` / `record cv\|dissertation` | shows PDF freshness / records the current sources as those of the committed PDF (only when you know it is current). |

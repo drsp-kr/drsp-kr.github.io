@@ -20,6 +20,7 @@ import {
   setLinks,
   sizeText,
   thesisJsonLd,
+  postJsonLd,
   writingJsonLd,
   type DissertationData,
 } from './scholar.ts';
@@ -183,4 +184,21 @@ test('Person: worksFor carries the employer website only when set', () => {
   assert.deepEqual(withUrl.worksFor, { '@type': 'Organization', name: 'Example Institute', url: 'https://example.org/' });
   const [, without] = homeJsonLd(SITE, base) as Record<string, any>[];
   assert.deepEqual(without.worksFor, { '@type': 'Organization', name: 'Example Institute' });
+});
+
+test('a post in JSON-LD: author, date, language, image and series', () => {
+  const post = { url: `${SITE}/writing/a/`, title: 'A', summary: 'S, part 2. About a.', date: '2026-12-15', lang: 'en' as const };
+  const j = postJsonLd(SITE, 'Sinmyung Park', { ...post, image: `${SITE}/posts/a/share-0a1b2c3d.jpg`, series: { name: 'S', part: 2 } }) as Record<string, unknown>;
+  assert.equal(j['@type'], 'BlogPosting');
+  assert.equal(j.headline, 'A');
+  assert.equal(j.datePublished, '2026-12-15');
+  assert.equal(j.inLanguage, 'en-GB');
+  assert.equal(j.url, post.url);
+  assert.equal(j.image, `${SITE}/posts/a/share-0a1b2c3d.jpg`);
+  assert.deepEqual(j.author, { '@type': 'Person', '@id': `${SITE}/#person`, name: 'Sinmyung Park', url: `${SITE}/` });
+  assert.deepEqual(j.isPartOf, { '@type': 'CreativeWorkSeries', name: 'S' });
+  assert.equal(j.position, 2);
+  const plain = postJsonLd(SITE, 'Sinmyung Park', { ...post, lang: 'ko' }) as Record<string, unknown>;
+  assert.equal(plain.inLanguage, 'ko');
+  for (const k of ['image', 'isPartOf', 'position']) assert.ok(!(k in plain), k);
 });

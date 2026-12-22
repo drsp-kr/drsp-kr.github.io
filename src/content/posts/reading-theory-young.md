@@ -1,5 +1,6 @@
 ---
 title: "Iris Marion Young: Oppression Has More Than One Face"
+searchTitle: Iris Marion Young’s Five Faces of Oppression, Read from Uganda
 date: 2026-12-15
 lang: en
 summary: Reading theory from the field, part 2. Iris Marion Young’s five faces of oppression, and why injustice can persist when nobody means any harm, read against disability in Uganda.
@@ -45,8 +46,6 @@ Others worried that speaking of oppression by social group hides the variety wit
 From the field there are two further cautions. The five faces were drawn from American social movements and labour markets of the 1980s. Powerlessness, for example, rests on the divide between professional and non-professional work, which fits less neatly where most people earn a living in agriculture and the informal economy. And in the lives of disabled people the faces rarely arrive one at a time. They tend to land on the same person together, and dividing them into a list can make their combined weight look lighter than it is.
 
 Young herself moved on in her last book, *Responsibility for Justice* (2011), published after her death. If structural injustice is something nobody intends, who is responsible for it? Her answer was that everyone who takes part in the structure shares a forward-looking political responsibility to change it. For anyone who works in aid across borders, that is an uncomfortable and useful thought.
-
-Next in the series: [Amartya Sen and the capability approach](/writing/reading-theory-sen/).
 
 ## Sources
 

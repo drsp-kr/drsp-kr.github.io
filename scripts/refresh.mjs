@@ -4,7 +4,9 @@
   inputs, in order, and say in plain Korean what changed.
 
     1. scripts/export_cv.py      the CV source -> src/data/cv.json
-    2. scripts/sync-posts.mjs    the vault's public posts -> src/content/posts, public/posts
+    2. scripts/sync-posts.mjs    the vault's public posts -> src/content/posts, public/posts;
+                                 then scripts/share-images.mjs draws missing link-preview images
+                                 (a failure is reported, not an error)
     3. scripts/pdf-sources.mjs   whether the CV PDF and the dissertation PDF are
                                  older than their sources (reported, never rebuilt:
                                  the CV PDF needs Microsoft Word)
@@ -47,6 +49,11 @@ async function runSync() {
   return syncPosts(defaultDirs());
 }
 
+async function runShareImages(siteDir) {
+  const { shareImages } = await import('./share-images.mjs');
+  return shareImages({ siteDir });
+}
+
 /** The changes the refresh made, against HEAD, restricted to the refreshed files. */
 export function refreshChanges(siteDir) {
   const only = (m) => new Map([...m].filter(([p]) => REFRESH_PATHS.some((re) => re.test(p))));
@@ -59,7 +66,7 @@ export function refreshChanges(siteDir) {
   The refresh, with its steps injectable for tests. Returns
   {ok, pdf: {kind: {state, line}}, changes, postErrors}.
 */
-export async function runRefresh({ siteDir = SITE, out = (s) => console.log(s), exportCv = runExportCv, sync = runSync, status = pdfStatus } = {}) {
+export async function runRefresh({ siteDir = SITE, out = (s) => console.log(s), exportCv = runExportCv, sync = runSync, share = runShareImages, status = pdfStatus } = {}) {
   out('[1/3] CV 내용 만들기 (CV 원본 -> src/data/cv.json)');
   const cv = exportCv(siteDir);
   if (!cv.ok) {
@@ -93,6 +100,13 @@ export async function runRefresh({ siteDir = SITE, out = (s) => console.log(s), 
   if (stuck.length) {
     out('  멈췄습니다. 사이트에서 내려야 할 글을 내리지 못했습니다 (위 오류). 비서에게 화면을 보여 주세요.');
     return { ok: false, step: 'takedown', postErrors: errors };
+  }
+
+  try {
+    const drawn = await share(siteDir);
+    if (drawn.length) out(`  공유 그림을 그린 글 ${drawn.length}개: ${drawn.join(', ')}`);
+  } catch (e) {
+    out(`  참고: 글의 공유 그림을 새로 그리지 못했습니다 (${e.message}). 글은 그대로 올라가고, 새 글은 사이트 공통 그림을 씁니다.`);
   }
 
   out('[3/3] PDF 확인 (다시 만들지는 않습니다)');

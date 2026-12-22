@@ -445,6 +445,27 @@ async function expectedPosts(posts) {
   }
 }
 
+/**
+  The share images among the post files (scripts/share-images.mjs draws them,
+  not the sync): Map of path -> what is wrong ('' when nothing is). Only a
+  published post has one, under the one name its text and the site's own files
+  give; its bytes cannot be drawn again exactly, so their form is checked.
+  Any other file is left out of the map, for the caller's rule.
+*/
+async function shareErrors(dir, files, exp) {
+  const { SHARE_IMAGE } = await import('./sync-posts.mjs');
+  const { expectedShare, shareAssets, shareProblem } = await import('./share-images.mjs');
+  const out = new Map();
+  for (const f of files) {
+    const [, slug, name] = /^public\/posts\/([^/]+)\/([^/]+)$/.exec(f) ?? [];
+    const md = slug && SHARE_IMAGE.test(name) && exp.files.get(`src/content/posts/${slug}.md`);
+    if (!md) continue;
+    if (expectedShare(md.toString('utf8'), shareAssets(dir)).name !== name) out.set(f, 'an outdated or unknown share image: run npm run refresh');
+    else out.set(f, existsSync(join(dir, f)) ? shareProblem(readFileSync(join(dir, f))) : '');
+  }
+  return out;
+}
+
 export async function checkHygiene(dir, c, opts = {}) {
   const errors = [];
   const warnings = [];
@@ -474,9 +495,12 @@ export async function checkHygiene(dir, c, opts = {}) {
       const exp = await expectedPosts(opts.posts);
       if (!exp.ok) for (const f of posts) err('posts', f, `the sync could not be run to verify it (${sanitize(exp.reason, c)})`);
       else {
+        const shares = await shareErrors(dir, posts, exp);
         for (const f of posts) {
           const full = join(dir, f);
-          if (!exp.files.has(f)) err('posts', f, 'not written by the sync from a draft: false post (a draft, a removed post, or a hand-made file)');
+          if (shares.has(f)) {
+            if (shares.get(f)) err('posts', f, shares.get(f));
+          } else if (!exp.files.has(f)) err('posts', f, 'not written by the sync from a draft: false post (a draft, a removed post, or a hand-made file)');
           else if (existsSync(full) && !readFileSync(full).equals(exp.files.get(f))) err('posts', f, 'differs from what the sync writes from the vault: run node scripts/sync-posts.mjs');
         }
       }

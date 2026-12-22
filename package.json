@@ -26,7 +26,8 @@
     "publish:recover": "node scripts/publish.mjs --recover",
     "approved:hash": "node scripts/approved-hash.mjs",
     "portrait": "node scripts/portrait.mjs",
-    "og:image": "node scripts/og-image.mjs"
+    "og:image": "node scripts/og-image.mjs",
+    "share-images": "node scripts/share-images.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.10",

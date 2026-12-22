@@ -335,6 +335,38 @@ export function thesisJsonLd(site: string | URL, r: DissertationRecord, sameAs: 
   return out;
 }
 
+export interface PostInput {
+  url: string;
+  title: string;
+  summary: string;
+  date: string;
+  lang: 'en' | 'ko';
+  /** Absolute URL of the post's own share image, when it has one. */
+  image?: string;
+  series?: { name: string; part: number };
+}
+
+/** A post's page: the author and the date for search engines, all of it shown on the page. */
+export function postJsonLd(site: string | URL, author: string, p: PostInput): Json {
+  const out: { [k: string]: Json } = {
+    '@context': ctx,
+    '@type': 'BlogPosting',
+    '@id': `${p.url}#post`,
+    headline: p.title,
+    description: p.summary,
+    author: { ...personRef(site, author), url: new URL('/', site).href },
+    datePublished: p.date,
+    inLanguage: p.lang === 'ko' ? 'ko' : 'en-GB',
+    url: p.url,
+  };
+  if (p.image) out.image = p.image;
+  if (p.series) {
+    out.isPartOf = { '@type': 'CreativeWorkSeries', name: p.series.name };
+    out.position = p.series.part;
+  }
+  return out;
+}
+
 /** /writing/: published items only (cv.json's under-review group carries a status, not a date). */
 export function writingJsonLd(site: string | URL, author: string, groups: { group: string; items: PublicationRow[] }[]): Json {
   const items = groups.flatMap((g) => g.items).filter((p) => !p.status && p.when?.iso);

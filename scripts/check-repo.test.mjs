@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { makeContext } from './check-rules.mjs';
 import { checkRepo, checkHygiene, checkHistory, GIT_ENV } from './check-repo.mjs';
+import { expectedShare, shareAssets } from './share-images.mjs';
 import { sha256 } from './check-dist.mjs';
 import { FAKE, FAKE_TERMS } from './check-fixtures.mjs';
 import { cvPython } from './check-python.mjs';
@@ -239,6 +240,30 @@ test('hygiene: posts in the site are only those the sync writes from draft: fals
   assert.deepEqual(rulesOf((await hyg(edited, { posts })).errors), ['posts']);
   const noSource = repo({ tracked: { ...markers, 'src/content/posts/public-post.md': synced } });
   assert.deepEqual(rulesOf((await hyg(noSource, { posts: null })).errors), ['posts']);
+});
+
+test('hygiene: a share image is accepted only on a published post, under its own name, as a clean 1200x630 JPEG', async () => {
+  const posts = vault();
+  const synced = '---\ntitle: A post\ndate: 2026-11-01\nlang: en\nsummary: A summary.\n---\n\nText of the post.\n';
+  const font = 'public/fonts/open-sans-latin-wght-normal.woff2';
+  const seg = (m, data) => Buffer.concat([Buffer.from([0xff, m, 0, data.length + 2]), data]);
+  const jpeg = (w, extra = []) => Buffer.concat([Buffer.from([0xff, 0xd8]), ...extra, seg(0xc0, Buffer.from([8, 630 >> 8, 630 & 255, w >> 8, w & 255, 1, 1, 0x11, 0])), seg(0xda, Buffer.from([1, 1, 0, 0, 63, 0])), Buffer.from([0x12, 0x34, 0xff, 0xd9])]);
+  const base = repo({ tracked: { [font]: 'font' } });
+  const { name } = expectedShare(synced, shareAssets(base));
+  const errorsWith = async (files) => {
+    const dir = repo({ tracked: { [font]: 'font', 'src/content/posts/public-post.md': synced } });
+    for (const [f, bytes] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, f)), { recursive: true });
+      writeFileSync(join(dir, f), bytes);
+    }
+    return (await hyg(dir, { posts })).errors.map((e) => e.label);
+  };
+  assert.deepEqual(await errorsWith({ [`public/posts/public-post/${name}`]: jpeg(1200) }), []);
+  assert.match((await errorsWith({ 'public/posts/public-post/share-00000000.jpg': jpeg(1200) }))[0], /outdated or unknown/);
+  assert.match((await errorsWith({ [`public/posts/public-post/${name}`]: jpeg(800) }))[0], /1200x630/);
+  assert.match((await errorsWith({ [`public/posts/public-post/${name}`]: jpeg(1200, [seg(0xfe, Buffer.from('a note'))]) }))[0], /metadata/);
+  assert.match((await errorsWith({ [`public/posts/private-post/${name}`]: jpeg(1200) }))[0], /not written by the sync/);
+  assert.match((await errorsWith({ 'public/posts/public-post/other.jpg': jpeg(1200) }))[0], /not written by the sync/);
 });
 
 test('hygiene: a post the sync took down (gone from the working tree, still in the index) is not an error', async () => {
