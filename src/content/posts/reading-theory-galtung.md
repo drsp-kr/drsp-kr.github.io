@@ -47,8 +47,6 @@ A second criticism is that the concept puts different things in one sack. The ph
 
 From the field there are further cautions. “No perpetrator” slides easily into “no one responsible”. Blaming the structure may be accurate, but it does not tell us whom to visit tomorrow or what to ask them to change. And “cultural violence”, in the mouth of an outsider, risks becoming a way of looking down on a local culture.
 
-Next in the series: Steven Lukes and the three dimensions of power.
-
 ## Sources
 
 - Boulding, K. E. (1977). Twelve friendly quarrels with Johan Galtung. *Journal of Peace Research*, 14(1), 75–86.
