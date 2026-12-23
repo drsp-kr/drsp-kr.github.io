@@ -55,8 +55,6 @@ A second criticism is that silence is not consent. In *Domination and the Arts o
 
 From the field there is a further caution. The moment an outsider says “you do not know your own real interests”, that sentence is itself an exercise of power. In development work, the people who diagnose the third dimension are usually the people who hold the resources. Lukes’s lens should be turned on whoever is making the diagnosis, and not only on the people being diagnosed.
 
-Next in the series: Antonio Gramsci and hegemony.
-
 ## Sources
 
 - Bachrach, P., & Baratz, M. S. (1962). Two faces of power. *American Political Science Review*, 56(4), 947–952.
