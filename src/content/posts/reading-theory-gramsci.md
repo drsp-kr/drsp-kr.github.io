@@ -51,8 +51,6 @@ The second is that he may overstate consent. James C. Scott, whom we met in the 
 
 From the field there is a further caution. Gramsci wrote about a Europe of parties, trade unions and newspapers in the 1920s and 1930s. Where kinship, religion, local government, central government and international aid agencies overlap, it is hard to say in one word who the dominant group is. And the person who announces that “these people are trapped in hegemony” is usually an educated outsider. That diagnosis can repeat the village meeting we began with: the expert explains, and everyone else is explained.
 
-Next in the series: Michel Foucault and Achille Mbembe, on whose lives a state looks after and whose it leaves alone.
-
 ## Sources
 
 - Anderson, P. (1976). The antinomies of Antonio Gramsci. *New Left Review*, I/100.
