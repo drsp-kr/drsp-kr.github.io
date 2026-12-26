@@ -322,7 +322,7 @@ export async function runCheck(argv, { write = (s) => process.stdout.write(s) } 
       const { checkA11y } = await import('./check-a11y.mjs');
       const x = await checkA11y(a.dist);
       const isKeys = (e) => e.area === 'Keyboard';
-      sections.push({ area: 'Accessibility', checked: `${x.runs} axe runs, ${x.printRuns ?? 0} print, ${x.pixelChecked ?? 0} from pixels`, errors: x.errors.filter((e) => !isKeys(e)), warnings: x.warnings.filter((e) => !isKeys(e)) });
+      sections.push({ area: 'Accessibility', checked: `${x.runs} axe runs, ${x.printRuns ?? 0} print, ${x.layoutRuns ?? 0} layout, ${x.pixelChecked ?? 0} from pixels`, errors: x.errors.filter((e) => !isKeys(e)), warnings: x.warnings.filter((e) => !isKeys(e)) });
       notes.push(x.themes?.length === 1 && x.themes[0] === 'site' ? 'Themes: one palette (no theme selectors in the built CSS), so one run per page and width.' : `Themes: ${(x.themes ?? []).join(' and ')} (theme selectors in the built CSS).`);
       sections.push({ area: 'Keyboard', checked: `${x.keyboardRuns} runs, ${x.focusables ?? 0} focusable elements`, errors: x.errors.filter(isKeys), warnings: x.warnings.filter(isKeys) });
       const fonts = Object.entries(x.fonts).sort((p, q) => q[1] - p[1])[0];

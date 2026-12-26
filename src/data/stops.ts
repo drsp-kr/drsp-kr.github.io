@@ -36,11 +36,15 @@ function concept(term: string, { href = CONCEPTS, text }: { href?: string; text?
   return { title: term, text: text ?? upper(c.definition), href };
 }
 
-/** The dissertation's own sentence, p. 189 ("... justice fails persons ..."). */
+/** The dissertation's own sentences, p. 196 ("... justice does not fail ..."): the argument, not tied to the place of the case. */
 export const stopsClaim =
-  'Justice fails persons with disabilities in Western Uganda not because it is absent but because it does not travel well.';
+  'Justice does not fail because it is absent. Justice fails because it does not travel well.';
 
-export const stopsPages = '18–19, 124–125, 183–185 and 189–190';
+/** The case, then the dissertation's own words on its reach, p. 193 (quoted unchanged from "are present"). */
+export const stopsScope =
+  'I traced this through one case, disability in Western Uganda. The mechanisms, I argue, “are present wherever justice is written in one world and expected to arrive in another”.';
+
+export const stopsPages = '18–19, 124–125, 183–185, 189–190, 193 and 196';
 
 export const levels: Level[] = [
   {

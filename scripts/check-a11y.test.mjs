@@ -11,7 +11,7 @@ import { findChromium, findChromiumInfo } from './check-python.mjs';
 
 const exe = findChromium();
 const skip = !exe && 'no Chromium in the Playwright cache';
-const QUICK = { widths: [1280], themes: ['light'], motions: ['reduce'], concurrency: 2 };
+const QUICK = { widths: [1280], layoutWidths: [], themes: ['light'], motions: ['reduce'], concurrency: 2 };
 const CSS = `:root{--paper:#fff;--ink:#111}:root[data-theme="dark"]{--paper:#222;--ink:#eee}
 body{background:var(--paper);color:var(--ink);font:16px/1.5 sans-serif;margin:0;padding:24px}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -242,4 +242,16 @@ test('two elements under one selector are both measured, each in its turn', { sk
   } finally {
     await browser.close();
   }
+});
+
+test('layout: a page wider than the window and text over a bar link are errors, a page that fits is not', { skip }, async () => {
+  const bar = (gap) => `<style>header{position:relative;height:60px}header p{position:absolute;left:0;top:20px;margin:0;white-space:nowrap}header a{position:absolute;left:${gap}px;top:0;height:60px}</style><header><p>A descriptor</p><a href="/">Home</a></header>`;
+  const opts = { ...QUICK, widths: [], layoutWidths: [320, 768] };
+  const bad = await checkA11y(dist({ 'index.html': page(`${bar(20)}<p style="width:500px">wide</p>`) }), opts);
+  assert.deepEqual(bad.errors.map((e) => e.rule), ['layout', 'layout'], JSON.stringify(bad.errors));
+  assert.ok(bad.errors.some((e) => /wider than the window/.test(e.label) && /320px/.test(e.file)));
+  assert.ok(bad.errors.some((e) => /"A descriptor" runs over "Home"/.test(e.label)));
+  const good = await checkA11y(dist({ 'index.html': page(`${bar(200)}<p>fits</p>`) }), opts);
+  assert.deepEqual(good.errors, []);
+  assert.equal(good.layoutRuns, 2);
 });

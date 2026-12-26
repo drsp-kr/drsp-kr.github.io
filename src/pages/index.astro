@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { pdfFacts } from '../lib/pdf-facts';
 import Entry from '../components/Entry.astro';
 import Masthead from '../components/Masthead.astro';
+import PaperAndLife from '../components/PaperAndLife.astro';
 import PraxisQuote from '../components/PraxisQuote.astro';
 import ProgrammeFigures from '../components/ProgrammeFigures.astro';
 import Section from '../components/Section.astro';
@@ -97,6 +98,7 @@ const jsonLd = homeJsonLd(Astro.site!, {
   </Masthead>
 
   <div class="wrap">
+    <PaperAndLife />
     <WhereJusticeStops />
   </div>
 

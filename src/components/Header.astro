@@ -16,7 +16,7 @@ const descriptor = 'Development practitioner · Human rights researcher';
 
 <header class="bar dark">
   <div class="wrap bar__in">
-    <a class="bar__brand" href="/"><span class="bar__name">Sinmyung Park</span> <span class="bar__desc">{descriptor}</span></a>
+    <a class="bar__brand" href="/"><span class="bar__name">Sinmyung Park</span> <span class="bar__desc">{descriptor.replace(" · ", "\u00a0· ")}</span></a>
     <div class="bar__end">
       <nav aria-label="Main">
         <ul class="nav">
@@ -283,6 +283,23 @@ const descriptor = 'Development practitioner · Human rights researcher';
     }
   }
 
+  /* tablets: beside the links there is no room for the descriptor on one
+     line (it ran under them at 721 to 810 and 901 to 925px), so it wraps and
+     the links keep their width */
+  @media (min-width: 721px) and (max-width: 960px) {
+    .bar__desc {
+      font-size: 0.625rem;
+      line-height: 0.875rem;
+      letter-spacing: 0.12em;
+      white-space: normal;
+      text-wrap: balance;
+    }
+
+    .bar__end {
+      flex-shrink: 0;
+    }
+  }
+
   @media (max-width: 720px) {
     .bar__in {
       position: relative;
@@ -323,7 +340,7 @@ const descriptor = 'Development practitioner · Human rights researcher';
     }
 
     .nav a {
-      padding: 8px 5px 8px calc(5px + 0.08em);
+      padding: 10px 5px 10px calc(5px + 0.08em);
       height: auto;
       font-size: 0.6875rem;
       letter-spacing: 0.08em;
@@ -343,7 +360,7 @@ const descriptor = 'Development practitioner · Human rights researcher';
     }
 
     .nav a {
-      padding: 8px 3px 8px calc(3px + 0.04em);
+      padding: 10px 3px 10px calc(3px + 0.04em);
       letter-spacing: 0.04em;
     }
 

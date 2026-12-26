@@ -175,7 +175,7 @@ a:hover { text-decoration-color: currentColor; }
 }
 .entry__title { font-family: var(--font-display); font-size: 1.3125rem; line-height: 1.875rem; font-weight: 400; max-width: 34em; }
 .entry__org { color: var(--ink-2); font-size: 0.9375rem; line-height: 1.5rem; padding-top: 2px; max-width: 42em; }
-.entry__text { color: var(--ink-2); padding-top: 6px; max-width: 42em; }
+.entry__text { color: var(--ink-2); padding-top: 6px; max-width: 42em; overflow-wrap: anywhere; }
 .entry--minor .entry__title { font-size: 1.1875rem; line-height: 1.75rem; }
 .entry__list { padding-top: 8px; max-width: 42em; color: var(--ink-2); }
 .entry__list > li { position: relative; padding-left: 20px; }

@@ -1,0 +1,82 @@
+---
+/*
+  "On paper" and "In life" (DESIGN.md, Components), home only: the step from
+  the hero's question to the dissertation's argument: where rights are written
+  and where they are lived, then the sentence that leads on to Where justice
+  stops. Wording: src/data/home.ts.
+*/
+import { paperAndLife } from '../data/home';
+
+const { paper, life, lead } = paperAndLife;
+---
+
+<section class="pl" aria-label="On paper and in life">
+  <dl class="pl__pair">
+    <div>
+      <dt>On paper</dt>
+      <dd>{paper}</dd>
+    </div>
+    <div>
+      <dt>In life</dt>
+      <dd>{life}</dd>
+    </div>
+  </dl>
+  <p class="pl__lead">{lead}</p>
+</section>
+
+<style>
+  .pl {
+    padding-top: var(--sec-space);
+  }
+
+  .pl__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 64px;
+  }
+
+  .pl dt {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.0625rem;
+    line-height: 1.625rem;
+    color: var(--heading);
+    padding-bottom: 8px;
+  }
+
+  .pl dd {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 2.25rem;
+    max-width: 24em;
+    text-wrap: pretty;
+  }
+
+  .pl__lead {
+    max-width: 38em;
+    padding-top: 32px;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 1000px) {
+    .pl__pair {
+      column-gap: 32px;
+    }
+
+    .pl dd {
+      font-size: 1.25rem;
+      line-height: 1.875rem;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .pl__pair {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 24px;
+    }
+
+    .pl__lead {
+      padding-top: 24px;
+    }
+  }
+</style>

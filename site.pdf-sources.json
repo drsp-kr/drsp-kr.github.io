@@ -4,7 +4,7 @@
     "output": "396e67511ce27676c3bf91ad62657a521e34e368c3c5eb8d020a78ad7b801e65",
     "recorded": "2026-12-26",
     "sources": {
-      "cv_data.py": "f9aa0b5e452c3a2bb5b93381d404c3ec7da977897a0fd98bc55be630e8a18edb",
+      "cv_data.py": "28f6170b82352f68addf30ace84820db13355f60ce49c1c6f51b30f0ee20cb69",
       "build_cv.py": "686fc04c826e9f1c0d9a2eedd0838c0b6585b664055e203fb2bbef49fbefe292",
       "topdf.applescript": "4b18ade7d648f67ced812d0d6eb82fc5e657170b537b889fe53178c673f2e7a4",
       "site.privacy.json": "7038a531491ff540e8ebbb8cd7a8161dc0599aabc97d0428558d7197cd6b6808"

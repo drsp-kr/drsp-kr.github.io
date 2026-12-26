@@ -396,6 +396,20 @@ class FakeCvTests(unittest.TestCase):
             self.assertEqual(cv_privacy.strip_line(line, off), line)
 
 
+class PublicWordingTests(unittest.TestCase):
+    def test_the_public_cv_keeps_its_own_wording_at_any_depth(self):
+        master, public = export_cv.PUBLIC_WORDING[0]
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "cv_data.py"), "w", encoding="utf-8") as f:
+                f.write("EXPERIENCE = [{'bullets': [('det', 'Lead (120 staff, %s.'), 'other']}]\n" % master)
+            m = export_cv.load_cv_module(d)
+        self.assertEqual(m.EXPERIENCE, [{"bullets": [("det", "Lead (120 staff, %s." % public), "other"]}])
+
+    def test_wording_already_public_is_left_alone(self):
+        public = export_cv.PUBLIC_WORDING[0][1]
+        self.assertEqual(export_cv.public_wording(public), public)
+
+
 class LocalConfigTests(unittest.TestCase):
     """The CV folder is never written in the repository: --cvsrc, or cvSource in site.local.json."""
 

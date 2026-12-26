@@ -48,6 +48,24 @@ const links = setLinks([LINKEDIN, profiles.orcid, profiles.googleScholar, profil
     overflow-wrap: anywhere;
   }
 
+  /* touch widths: each link is 44px high to a finger (the row's padding plus
+     an unseen area over it), and the text keeps its underline */
+  @media (max-width: 1000px) {
+    .foot__links li {
+      padding: 10px 0;
+    }
+
+    .foot__links a {
+      position: relative;
+    }
+
+    .foot__links a::before {
+      content: '';
+      position: absolute;
+      inset: -12px 0;
+    }
+  }
+
   @media (max-width: 720px) {
     .foot__in {
       flex-direction: column;

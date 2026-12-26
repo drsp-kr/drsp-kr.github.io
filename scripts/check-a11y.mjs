@@ -9,7 +9,7 @@
         [data-theme selectors or a prefers-color-scheme query, the light and
         dark themes (data-theme set on <html> before the analysis); otherwise
         the site's one theme ("site");
-      - axe-core at WCAG 2.1 A and AA, in each theme, at 1280 and 375px wide,
+      - axe-core at WCAG 2.1 A and AA, in each theme, at 1280, 768 and 375px wide,
         with JavaScript on, once with normal motion and once with reduced motion;
         each violation is listed with page, theme, width, motion, rule and target;
       - keyboard, in each theme at each width: Tab through the page; every
@@ -18,6 +18,9 @@
         an outline 3:1 against the worst ground colour beside it, a ring that
         cannot be measured goes to review) and not be fully covered by the
         sticky bar; a theme button, when there is one, must work from the keyboard;
+      - layout, at every width of LAYOUT_WIDTHS (phones, tablets, laptops): no
+        page is wider than the window, and in the top bar no text runs over a
+        link or button it does not belong to;
       - print: when the built CSS has print styles (@media print), home and
         /cv/ are checked for text contrast (axe color-contrast, and the pixel
         check where axe cannot decide) with print media emulated;
@@ -38,6 +41,8 @@ const require = createRequire(import.meta.url);
 export const FONT_LIMIT = 220 * 1024;
 const AREA = 'Accessibility';
 const KEYS = 'Keyboard';
+/** Widths of the layout pass: both sides of the breakpoints, and upright tablets. */
+export const LAYOUT_WIDTHS = [320, 375, 600, 730, 768, 820, 910, 1024, 1280];
 
 /** One-selector exceptions for genuine axe false positives: {rule, selector, reason}. */
 export const EXCEPTIONS = [];
@@ -441,8 +446,36 @@ async function keyboard(page, probeRing = ringContrast) {
   return { problems, reviews, count: expected.length };
 }
 
+/** What is wrong with the layout at the page's present width: [text]. */
+function layoutProblems() {
+  const out = [];
+  const vw = document.documentElement.clientWidth;
+  const wide = document.documentElement.scrollWidth;
+  if (wide > vw) {
+    const el = [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > vw + 1).pop();
+    out.push(`the page is ${wide - vw}px wider than the window${el ? ` (${el.tagName.toLowerCase()}${el.classList[0] ? `.${el.classList[0]}` : ''}: "${el.textContent.trim().slice(0, 40)}")` : ''}`);
+  }
+  const bar = document.querySelector('header');
+  if (!bar) return out;
+  const targets = [...bar.querySelectorAll('a[href], button')].filter((e) => e.checkVisibility());
+  const walk = document.createTreeWalker(bar, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const node = walk.currentNode;
+    if (!node.data.trim() || !node.parentElement.checkVisibility()) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    for (const t of targets) {
+      if (t.contains(node)) continue;
+      const b = t.getBoundingClientRect();
+      const over = [...range.getClientRects()].some((r) => Math.min(r.right, b.right) - Math.max(r.left, b.left) > 1 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 1);
+      if (over) out.push(`in the top bar "${node.data.trim().slice(0, 50)}" runs over "${(t.getAttribute('aria-label') || t.textContent).trim().slice(0, 30)}"`);
+    }
+  }
+  return out;
+}
+
 /**
-  opts: {widths, themes, motions, chromium, pages, concurrency, onProgress}
+  opts: {widths, layoutWidths, themes, motions, chromium, pages, concurrency, onProgress}
 */
 export async function checkA11y(distDir, opts = {}) {
   const errors = [];
@@ -458,7 +491,8 @@ export async function checkA11y(distDir, opts = {}) {
   }
   const { chromium } = await import('playwright-core');
   const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-  const widths = opts.widths ?? [1280, 375];
+  const widths = opts.widths ?? [1280, 768, 375];
+  const layoutWidths = opts.layoutWidths ?? LAYOUT_WIDTHS;
   const themes = opts.themes ?? siteThemes(distDir);
   const printPaths = (opts.print ?? hasPrintStyles(distDir)) ? PRINT_PAGES : [];
   const motions = opts.motions ?? ['no-preference', 'reduce'];
@@ -473,6 +507,7 @@ export async function checkA11y(distDir, opts = {}) {
   let pixelChecked = 0;
   let focusables = 0;
   let printRuns = 0;
+  let layoutRuns = 0;
 
   const jobs = [];
   for (const path of pages) {
@@ -480,6 +515,7 @@ export async function checkA11y(distDir, opts = {}) {
       for (const theme of themes) for (const motion of motions) jobs.push({ kind: 'axe', path, width, theme, motion });
       for (const theme of themes) jobs.push({ kind: 'keys', path, width, theme, motion: 'reduce' });
     }
+    if (layoutWidths.length) jobs.push({ kind: 'layout', path, width: layoutWidths[0], theme: themes[0], motion: 'reduce' });
     if (printPaths.includes(path)) for (const theme of themes) jobs.push({ kind: 'print', path, width: 800, theme, motion: 'reduce' });
   }
 
@@ -549,6 +585,13 @@ export async function checkA11y(distDir, opts = {}) {
         }
         await page.waitForTimeout(300);
         if (job.kind === 'axe') fonts[job.path] = Math.max(fonts[job.path] ?? 0, fontBytes);
+      } else if (job.kind === 'layout') {
+        for (const width of layoutWidths) {
+          layoutRuns += 1;
+          await page.setViewportSize({ width, height: 900 });
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          for (const p of await page.evaluate(layoutProblems)) errors.push({ area: AREA, file: `${job.path} (${width}px)`, rule: 'layout', label: p });
+        }
       } else {
         keyboardRuns += 1;
         const k = await keyboard(page, opts.ringContrast ?? ringContrast);
@@ -599,5 +642,5 @@ export async function checkA11y(distDir, opts = {}) {
     const k = `${w.rule} ${w.excerpt}`;
     seen.set(k, { ...w, file: seen.has(k) ? `${seen.get(k).file.split(' (')[0]} (and other runs)` : w.file });
   }
-  return { errors, warnings: [...seen.values()], runs, keyboardRuns, printRuns, themes, focusables, pixelChecked, exceptions: applied, fonts, chromiumNote: found.note };
+  return { errors, warnings: [...seen.values()], runs, keyboardRuns, printRuns, layoutRuns, themes, focusables, pixelChecked, exceptions: applied, fonts, chromiumNote: found.note };
 }

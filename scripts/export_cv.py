@@ -146,15 +146,41 @@ def resolve_list(items, where):
     return [t for t in (resolve(i) for i in items) if t is not None]
 
 
+# Wording that the public CV (the page and the PDF) keeps although the master CV
+# has another: (master, public). Client's decision, 2026-12-26: the master CV
+# gives the budget in won only, the public CV also in dollars.
+PUBLIC_WORDING = [
+    ("annual budget of about KRW 5 billion)", "annual budget of about KRW 5 billion, about USD 4.2 million)"),
+]
+
+
+def public_wording(value, pairs=None):
+    """`value` (text, or lists, tuples and dicts of it) with PUBLIC_WORDING applied."""
+    pairs = PUBLIC_WORDING if pairs is None else pairs
+    if isinstance(value, str):
+        for master, public in pairs:
+            value = value.replace(master, public)
+        return value
+    if isinstance(value, (list, tuple)):
+        return type(value)(public_wording(v, pairs) for v in value)
+    if isinstance(value, dict):
+        return {k: public_wording(v, pairs) for k, v in value.items()}
+    return value
+
+
 def load_cv_module(cvsrc):
-    """Import cv_data.py from cvsrc without writing bytecode there."""
+    """Import cv_data.py from cvsrc without writing bytecode there, with the public wording."""
     if not os.path.isfile(os.path.join(cvsrc, "cv_data.py")):
         raise ExportError("cv_data.py not found in %s" % cvsrc)
     sys.dont_write_bytecode = True
     sys.modules.pop("cv_data", None)
     sys.path.insert(0, cvsrc)
     try:
-        return importlib.import_module("cv_data")
+        module = importlib.import_module("cv_data")
+        for name in dir(module):
+            if name.isupper() and not name.startswith("_"):
+                setattr(module, name, public_wording(getattr(module, name)))
+        return module
     finally:
         sys.path.remove(cvsrc)
         sys.modules.pop("cv_data", None)
