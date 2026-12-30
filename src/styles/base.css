@@ -25,7 +25,8 @@ body {
 }
 p, h1, h2, h3, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-h1, h2, h3 { font-weight: inherit; font-size: inherit; }
+/* balance: a wrapped title never leaves one word alone on its last line */
+h1, h2, h3 { font-weight: inherit; font-size: inherit; text-wrap: balance; }
 
 a {
   color: inherit;
@@ -76,6 +77,14 @@ a:hover { text-decoration-color: currentColor; }
   letter-spacing: var(--track-label); word-spacing: 0.1em;
 }
 
+/* The small label over a title or a statement: serif italic, sentence case
+   (DESIGN.md, Labels over titles). Uppercase sans is for controls and data. */
+.over {
+  font-family: var(--font-display); font-style: italic; font-weight: 400;
+  font-size: 1.0625rem; line-height: 1.625rem;
+  color: var(--ink-2);
+}
+
 .skip-link {
   position: absolute; left: 16px; top: -64px; z-index: 20;
   background: var(--paper); color: var(--ink); padding: 8px 16px;
@@ -104,7 +113,6 @@ a:hover { text-decoration-color: currentColor; }
 .sec__title {
   font-family: var(--font-display); font-weight: 400;
   font-size: 2.25rem; line-height: 2.75rem; letter-spacing: -0.015em;
-  text-wrap: balance;
   color: var(--heading);
 }
 /* a title over 20 characters (Section.astro adds the class): a step

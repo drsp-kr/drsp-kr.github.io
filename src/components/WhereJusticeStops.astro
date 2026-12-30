@@ -25,12 +25,12 @@ const sides = (l: (typeof levels)[number]) => [
         <li class="level">
           <div class="level__at">
             <p class:list={['level__word', i > 0 && `level__word--${i}`]} aria-hidden="true">Justice</p>
-            <p class="level__key">{l.level}</p>
-            <p class="level__where">{l.where}</p>
+            <p class="level__name">{l.level}</p>
+            <p class="over">{l.where}</p>
           </div>
           {sides(l).map(({ key, side, carries }) => (
             <div class:list={['level__side', carries && 'level__side--carries']}>
-              <p class="level__key">{key}</p>
+              <p class="over level__key">{key}</p>
               <h3 class="level__term">{side.href ? <a href={side.href}>{side.title}</a> : side.title}</h3>
               <p class="level__text">{side.text}</p>
             </div>
@@ -92,30 +92,19 @@ const sides = (l: (typeof levels)[number]) => [
     mask-image: var(--wear-2);
   }
 
-  .level__key {
-    font-family: var(--font-label);
-    font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.6875rem;
-    line-height: 1.25rem;
-    letter-spacing: var(--track-small);
-    color: var(--ink-2);
+  /* upright, so it reads as the level's name over its italic line */
+  .level__name {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    line-height: 1.75rem;
   }
 
-  .level__side .level__key {
-    padding-bottom: 10px;
+  .level__key {
+    padding-bottom: 6px;
   }
 
   .level__side--carries :is(.level__key, .level__term) {
     color: var(--heading);
-  }
-
-  .level__where {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 1.0625rem;
-    line-height: 1.625rem;
-    color: var(--ink-2);
   }
 
   .level__term {
@@ -123,7 +112,6 @@ const sides = (l: (typeof levels)[number]) => [
     font-weight: 400;
     font-size: 1.375rem;
     line-height: 1.875rem;
-    text-wrap: balance;
   }
 
   .level__text {
@@ -168,8 +156,8 @@ const sides = (l: (typeof levels)[number]) => [
       margin-top: -6px;
     }
 
-    .level__side .level__key {
-      padding-bottom: 4px;
+    .level__key {
+      padding-bottom: 2px;
     }
   }
 

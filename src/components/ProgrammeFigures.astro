@@ -40,6 +40,11 @@ const note = checkedFiguresContext();
     margin-bottom: 40px;
   }
 
+  /* the note wraps before the title does (it broke "By the / numbers" on tablets) */
+  .numbers .sec__title {
+    flex: none;
+  }
+
   /* the context line is a long phrase: Open Sans, not tracked capitals */
   .numbers__src {
     font-size: 0.9375rem;

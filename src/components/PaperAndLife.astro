@@ -13,11 +13,11 @@ const { paper, life, lead } = paperAndLife;
 <section class="pl" aria-label="On paper and in life">
   <dl class="pl__pair">
     <div>
-      <dt>On paper</dt>
+      <dt class="over">On paper</dt>
       <dd>{paper}</dd>
     </div>
     <div>
-      <dt>In life</dt>
+      <dt class="over">In life</dt>
       <dd>{life}</dd>
     </div>
   </dl>
@@ -36,10 +36,6 @@ const { paper, life, lead } = paperAndLife;
   }
 
   .pl dt {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 1.0625rem;
-    line-height: 1.625rem;
     color: var(--heading);
     padding-bottom: 8px;
   }

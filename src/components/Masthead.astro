@@ -50,7 +50,7 @@ const masked = words.map((w, i) => ({ w, i }));
     {
       home ? (
         <div class="mast__main">
-          {kicker && <p class="mast__kicker">{kicker}</p>}
+          {kicker && <p class="over mast__kicker">{kicker}</p>}
           <h1 id="page-title" class="mast__title mast__name">{title}{nameKo && <Fragment> <span class="mast__ko" lang="ko">{nameKo}</span></Fragment>}</h1>
           {claim && (
             <p class="mast__claim">
@@ -108,8 +108,7 @@ const masked = words.map((w, i) => ({ w, i }));
     position: relative;
   }
 
-  /* ---------- small uppercase lines: the kicker, the reference line ---------- */
-  .mast__kicker,
+  /* ---------- the reference line (the kicker's type is .over, base.css) ---------- */
   .mast__ref {
     font-family: var(--font-label);
     font-weight: 600;

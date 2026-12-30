@@ -30,7 +30,7 @@ const joiner = (i: number, n: number) => (i === 0 ? '' : i === n - 1 ? ' and ' :
     {
       ways.map((w) => (
         <li>
-          <p class="ways__area">{w.area}</p>
+          <p class="over">{w.area}</p>
           <h3 class="ways__title"><a href={w.href}>{w.title}</a></h3>
           <p class="ways__text">
             {w.outlets ? (
@@ -67,22 +67,12 @@ const joiner = (i: number, n: number) => (i === 0 ? '' : i === n - 1 ? ' and ' :
     padding-right: 0;
   }
 
-  .ways__area {
-    font-family: var(--font-label);
-    font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.6875rem;
-    line-height: 1.25rem;
-    letter-spacing: var(--track-small);
-    color: var(--ink-2);
-  }
-
   .ways__title {
     font-family: var(--font-display);
     font-weight: 400;
     font-size: 1.3125rem;
     line-height: 1.875rem;
-    padding: 10px 0 12px;
+    padding: 6px 0 12px;
   }
 
   .ways__text {
