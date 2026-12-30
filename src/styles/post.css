@@ -2,14 +2,14 @@
   Long-form prose for posts (src/pages/writing/[slug].astro), the Markdown
   that scripts/sync-posts.mjs brings from the vault. Follows DESIGN.md's type
   scale: prose 17/30 with a 34em measure
-  (--measure-post), headings in Open Sans (post
+  (--measure), headings in Open Sans (post
   headings can be long, so never tracked capitals), captions and footnotes
   at the secondary 15/24.
   Vertical measures are multiples of 8. No colour or font literals: tokens only.
 */
 /* long words and URLs wrap inside the column; code and tables scroll in
    their own boxes, so nothing widens the page from 320px up */
-.post { max-width: var(--measure-post); min-width: 0; font-size: 1.0625rem; line-height: 1.875rem; overflow-wrap: break-word; }
+.post { max-width: var(--measure); min-width: 0; font-size: 1.0625rem; line-height: 1.875rem; overflow-wrap: break-word; }
 .post > * + * { margin-top: 18px; }
 
 /* headings: h2 at 24px, h3 as an entry title, h4 to h6 at the body size */

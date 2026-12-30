@@ -23,10 +23,12 @@ interface Props {
 }
 
 const { caption, showCaption = false, columns, rows, stacked = false } = Astro.props;
+/* a word and its detail (skills, languages) */
+const pair = columns.length === 2 && !columns[1].kind;
 const cls = (c?: Column) => (c?.kind === 'meta' ? 'col-meta' : c?.kind === 'num' ? 'num' : undefined);
 ---
 
-<table class:list={['tbl', columns.length === 2 && !columns[1].kind && 'tbl--pair', stacked && 'tbl--stacked']} role="table">
+<table class:list={['tbl', pair && 'tbl--pair', stacked && 'tbl--stacked']} role="table">
   <caption class:list={[!showCaption && 'visually-hidden']}>{caption}</caption>
   <thead role="rowgroup">
     <tr role="row">
@@ -54,6 +56,8 @@ const cls = (c?: Column) => (c?.kind === 'meta' ? 'col-meta' : c?.kind === 'num'
                 <a href={c.href}>{c.text}</a>
               ) : c.cite ? (
                 <cite>{c.text}</cite>
+              ) : pair ? (
+                <span class="tbl__text">{c.text}</span>
               ) : (
                 c.text
               )}

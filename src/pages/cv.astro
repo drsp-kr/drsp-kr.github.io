@@ -108,7 +108,7 @@ const phdTitle = dissertation().title;
     </Section>
 
     <Section headingId="training-h" id="training" label="Training">
-      <ul class="plain">
+      <ul class="plain plain--records">
         {cv.training.map((t) => <li>{wordRanges(t)}</li>)}
       </ul>
     </Section>
@@ -130,6 +130,12 @@ const phdTitle = dissertation().title;
 </Base>
 
 <style>
+  /* level with the bullets below it */
+  .prose {
+    max-width: var(--measure);
+    text-wrap: pretty;
+  }
+
   .cv-actions {
     padding-top: 32px;
   }

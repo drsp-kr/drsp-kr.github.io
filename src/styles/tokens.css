@@ -159,7 +159,7 @@
 
   /* layout */
   --b: 8px;
-  --measure-post: calc(34 * 1.0625rem);  /* a post's text and what lines up with it: about 80 characters a line at most */
+  --measure: calc(34 * 1.0625rem);  /* the width of 17px reading text (posts, entries, lists): about 80 characters a line at most */
   --label-w: 232px;
   --gap: 32px;
   --wrap: 1216px;

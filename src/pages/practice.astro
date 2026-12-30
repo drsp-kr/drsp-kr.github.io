@@ -74,10 +74,10 @@ const toldAbove = (org: string) => /IDI Uganda/.test(org);
 
     <Section headingId="tools-h" label="Tools built with AI">
       <p class="tools__intro">I design and build working tools for my programme work with AI coding tools (Claude Code), without a dedicated IT team.</p>
-      <ul class="plain">
+      <ul class="plain tools">
         {tools.map((t) => (
           <li>
-            <strong>{t.name}.</strong> {t.text}
+            <p class="tools__text"><strong>{t.name}.</strong> {t.text}</p>
             {t.img && (
               <figure class="shot">
                 <img src={t.img.src} width={t.img.width} height={t.img.height} alt={t.img.alt} loading="lazy" decoding="async" />
@@ -96,9 +96,24 @@ const toldAbove = (org: string) => /IDI Uganda/.test(org);
 </Base>
 
 <style>
-  /* Tools built with AI: the intro sits above the plain list, at its measure */
+  /* level with the case and the entries below it */
+  .prose {
+    max-width: var(--measure);
+    text-wrap: pretty;
+  }
+
+  /* Tools built with AI: the text keeps the reading measure; the screenshots
+     run wider, so their small type stays legible */
+  .tools__intro,
+  .tools__text {
+    max-width: var(--measure);
+  }
+
+  .tools > li {
+    padding-right: 0;
+  }
+
   .tools__intro {
-    max-width: 52em;
     margin: 0 0 16px;
   }
 
