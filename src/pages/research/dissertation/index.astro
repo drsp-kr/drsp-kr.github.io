@@ -75,7 +75,7 @@ const cites = [
     <Section headingId="concepts-h" label="Key concepts">
       {/* src/data/concepts.ts: the author's own definitions, Chapter 1, pp. 18-19 */}
       <p class="concepts__lead">
-        The dissertation introduces these analytic terms. To cite one, cite the dissertation with the page of its definition, for example (Park, 2026, p.&nbsp;18).
+        The dissertation introduces these analytic terms. To cite one, cite the dissertation with the page of its definition, for example (Park,&nbsp;2026, p.&nbsp;18).
       </p>
       <dl class="concepts">
         {
@@ -118,6 +118,12 @@ const cites = [
 </Base>
 
 <style>
+  /* the abstract, level with the text below it */
+  .prose {
+    max-width: var(--measure);
+    text-wrap: pretty;
+  }
+
   /*
     How to cite: the label column holds the style's name (tracked, short) and
     a note; the citation sits in the content column. One click selects a whole
@@ -153,7 +159,7 @@ const cites = [
   }
 
   .cite__text {
-    max-width: 42em;
+    max-width: 34em;
     font-size: 1rem;
     line-height: 1.75rem;
     overflow-wrap: anywhere;
@@ -168,6 +174,7 @@ const cites = [
   /* BibTeX keeps its lines and indents: the platform monospace face (nothing
      downloaded), on the row tint as code is in posts */
   .cite__text--code {
+    max-width: var(--measure);
     font-family: var(--font-mono);
     font-size: 0.875rem;
     line-height: 1.5rem;
@@ -179,14 +186,16 @@ const cites = [
   /* Key concepts: the term in the serif as a minor entry title, its definition
      and where it is developed below, one hairline between concepts */
   .concepts__lead {
-    max-width: 42em;
+    max-width: var(--measure);
+    text-wrap: pretty;
     margin-bottom: 8px;
   }
 
   .concept {
     padding: 20px 0;
     border-bottom: 1px solid var(--rule);
-    max-width: 42em;
+    max-width: var(--measure);
+    text-wrap: pretty;
   }
 
   .concept__term {

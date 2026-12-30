@@ -142,7 +142,7 @@ Sizes are written here in px at the default text size; in the CSS every `font-si
 | figures | 120/1 (96 under 1000, 72 under 720), unit 0.42em raised | serif 400 |
 | entry title, publication title | 21/30 (minor 19/28; publication rows 21/30) | serif 400 |
 | table row header | 19/28 | serif 400 |
-| body, prose (`.prose`, `.post`) | 17/30, the reading measure 34em (`--measure`: posts and what lines up with them, entry text and bullets, `.plain` lists, the programme case, the Overview on /practice/ and the Profile on /cv/; about 80 characters a line at most; client's decision, 2026-12-30); prose on /about/, /research/ and the dissertation page keeps 38em, 18px between paragraphs | Open Sans 400 |
+| body, prose (`.prose`, `.post`) | 17/30, the reading measure 34em (`--measure`: posts and what lines up with them, entry text and bullets, `.plain` lists, the programme case, the Overview on /practice/, the Profile on /cv/ and the text of the dissertation page; about 80 characters a line at most; client's decision, 2026-12-30); prose on /about/ and /research/ keeps 38em, 18px between paragraphs | Open Sans 400 |
 | secondary, cells, captions | 15/24 or 15/28 | Open Sans 400 |
 | footer, notes, fact subs | 13/24, 13/20 | Open Sans 400 |
 
