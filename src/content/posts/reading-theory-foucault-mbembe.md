@@ -57,8 +57,6 @@ The second asks what Mbembe has really added. In a recent article in *Theory, Cu
 
 From the field there is a further caution. This theory can make people appear only as lives exposed to death. When compensation was slow to come, survivors and displaced residents of Kiteezi went to City Hall to protest. They are victims, and they are also citizens claiming their rights. “Necropolitics” is a strong word, too. If we attach it to every shortage and every failure, it loses its force in the places where it is really needed.
 
-Next in the series: Orlando Patterson on social death, and what it means to be alive and yet be treated as nobody’s family and nobody’s neighbour.
-
 ## Sources
 
 - AFP. (2025, August 6). [A year on, Ugandans still suffering from deadly garbage collapse](https://www.france24.com/en/live-news/20250806-a-year-on-ugandans-still-suffering-from-deadly-garbage-collapse). France 24.
